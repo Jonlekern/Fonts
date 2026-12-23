@@ -48,7 +48,7 @@ def test_diablotins_et_fixes():
 
 
 def test_regle_de_la_danse():
-    """Dans un mot, une lettre sur deux est courte : haute, courte, haute… Un espace ou un chiffre remet à zéro."""
+    """Dans un mot, on alterne les deux versions de chaque lettre. Un espace ou un chiffre remet à zéro."""
     import uharfbuzz as hb
     data = open(VAR, 'rb').read(); font = hb.Font(hb.Face(data)); ordre = TTFont(VAR).getGlyphOrder()
     def noms(texte):
@@ -58,4 +58,6 @@ def test_regle_de_la_danse():
     assert noms('NA CH')[:2] == ['N', 'A.bas'] and noms('NA CH')[3:] == ['C', 'H.bas']
     assert noms('A1B') == ['A', 'one', 'B']
     glyf = TTFont(VAR)['glyf']
-    assert glyf['H'].yMax == 714 and glyf['A.bas'].yMax == 682 and glyf['E'].yMax == 714 and glyf['E.bas'].yMax == 682
+    assert glyf['H'].yMax == 714 and glyf['A.bas'].yMax == 682          # la place exacte de l'enseigne
+    for n in 'EILRST':                                                  # les deux versions n'ont ni le même pied ni la même hauteur
+        assert (glyf[n].yMin, glyf[n].yMax) != (glyf[n + '.bas'].yMin, glyf[n + '.bas'].yMax)

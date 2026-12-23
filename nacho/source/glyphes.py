@@ -38,31 +38,31 @@ def deuxieme_decoupe(conts, c):
     return [[(x, (y - bas) * k) for x, y in p] for p in out]
 
 
-# La règle de la danse, relevée sur l'enseigne : une lettre sur deux est haute, l'autre est courte.
-# M, N, H montent à 705, 708, 714 ; A, C, O s'arrêtent à 682, 688, 695. Dans un mot, la première lettre est haute,
-# la deuxième courte, la troisième haute… Chaque lettre existe donc en deux tailles.
-HAUTE, COURTE = 714, 682        # les deux extrêmes de l'enseigne : le H et le A
-COURT = [False]              # vrai pendant qu'on fabrique les versions courtes
+# La danse. Sur l'enseigne, les lettres ne sont ni posées sur la même ligne ni de la même hauteur (le N flotte à 22,
+# le A fait 685 de haut, le H 715). Chaque lettre existe donc en deux versions, chacune avec son pied et sa hauteur
+# tirés au hasard ; dans un mot, on prend la première version, puis la deuxième, puis la première…
+SAUT, TAILLE = (-18, 26), (0.95, 1.035)
+COURT = [False]              # vrai pendant qu'on fabrique les deuxièmes versions
 
 
-def danse(conts, c=None):
-    """La lettre à sa taille du moment : haute ou courte. Le pied ne bouge pas."""
-    bas = min(y for y in (q[1] for q in conts[0])); haut = max(q[1] for q in conts[0])
-    k = ((COURTE if COURT[0] else HAUTE) - bas) / (haut - bas)
-    return [[(x, bas + (y - bas) * k) for x, y in p] for p in conts]
+def danse(conts, c):
+    """La lettre monte ou descend un peu et change un peu de hauteur. Le hasard est fixé par lettre et par version."""
+    rnd = random.Random(zlib.crc32(('danse' + c + ('2' if COURT[0] else '1')).encode()))
+    dy = rnd.uniform(*SAUT); k = rnd.uniform(*TAILLE)
+    return [[(x, y * k + dy) for x, y in p] for p in conts]
 
 
 def _lettre(c, bas=False):
     conts = LETTRES[c]
     if bas:
-        conts = danse(deuxieme_decoupe(conts, c))
+        conts = danse(deuxieme_decoupe(conts, c), c.lower())
     elif c in RELEVE and COURT[0] == (c in 'ACO'):
-        pass                                   # la taille relevée sur l'enseigne : M N H hautes, A C O courtes
+        pass                                   # la place exacte relevée sur l'enseigne : M N H en première version, A C O en deuxième
     else:
-        conts = danse(conts)
+        conts = danse(conts, c)
     p = P(*conts)
     if c == 'Q':
-        p = plus(p, poly(QUEUE_Q))
+        p = plus(p, poly(danse([QUEUE_Q], 'q' if bas else 'Q')[0]))
     return p
 
 
@@ -141,7 +141,7 @@ def _table():
         if c.lower() != c and len(c.lower()) == 1: lettres.append((c.lower(), _accentuee))
     lettres.append(('ÿ', _accentuee))
     for c, f in lettres: ajoute(c, f(c))
-    COURT[0] = True                             # chaque lettre une deuxième fois, en courte
+    COURT[0] = True                             # chaque lettre une deuxième fois, avec un autre tirage
     for c, f in lettres: ajoute(c, f(c), suffixe='.bas')
     COURT[0] = False
     for c, conts in CHIFFRES.items(): ajoute(c, P(*conts), _chiffre)
