@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flaquard</title>
+<meta name="description" content="Flaquard : Overshoot devenue liquide. Chaque lettre fond et se tord, au hasard, lettre par lettre. Variable : Remous, Fonte, Italique. Gratuit en perso. Par LaFleurStudio.">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+@font-face{font-family:"Flaquard";font-display:swap;src:url("fonts/woff2/Flaquard[FOND,REMO,slnt].woff2") format("woff2")}
+/* Flaquard partout sur sa propre page */
+.brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,#tester-text,.glyphs div,.demo .row span{font-family:"Flaquard",var(--sans)}
+.brand{font-size:17px;letter-spacing:.02em}
+section > .wrap > h2{font-size:clamp(22px,4vw,46px)}
+.step h3{font-size:clamp(18px,2.2vw,26px)}
+.card b{font-size:clamp(14px,3.8vw,20px);overflow-wrap:anywhere}
+.hero h1{font-family:"Flaquard";font-weight:400;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter))/9);line-height:1.3;
+  animation:coule 7s ease-in-out infinite alternate}
+@keyframes coule{0%,20%{font-variation-settings:"REMO" 35,"FOND" 100,"slnt" 0}60%{font-variation-settings:"REMO" 100,"FOND" 100,"slnt" 0}100%{font-variation-settings:"REMO" 70,"FOND" 0,"slnt" -12}}
+@media (prefers-reduced-motion:reduce){.hero h1{animation:none}}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/8.4);line-height:1.4}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/7.6)}}
+.glyphs div{font-size:30px}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin:0 0 12px}
+.axes label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.axes label b{color:var(--ink);font-weight:600}
+.axes input{width:100%}
+.demo{container-type:inline-size}
+.demo .row span{font-size:calc(100cqw/8.6);line-height:1.4}
+#tester-text{line-height:1.4}
+@font-face{font-family:"Overshoot Storm";font-display:swap;src:url("../overshoot/fonts/woff2/Overshoot-Storm.woff2") format("woff2")}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">FLAQUARD</a>
+    <a class="back" href="../">← Toutes les polices</a>
+    <ul>
+      <li><a href="#styles">Styles</a></li>
+      <li><a href="#testeur">Testeur</a></li>
+      <li><a href="#caracteres">Caractères</a></li>
+      <li><a href="#origine">Comment on l'a faite</a></li>
+      <li><a href="#telecharger">Télécharger</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">LaFleurStudio · 2026 · Techno liquide</p>
+      <h1 style="margin-top:18px">FLAQUARD</h1>
+      <div class="lede">
+        <p><strong>Overshoot, la grotesque sage, devenue liquide.</strong> Chaque lettre fond et se tord, comme du chrome qui coule. Le hasard est tiré lettre par lettre, et chaque lettre existe en deux tirages qui alternent. Trois curseurs : <strong>Remous</strong>, <strong>Fonte</strong> et <strong>Italique</strong>.</p>
+      </div>
+      <div class="facts">
+        <span>Techno liquide</span><span>D'après Overshoot Storm</span><span>Variable</span><span>Remous 35 → 100</span><span>Fonte 0 → 100</span><span>Italique 0 → 12°</span><span>Regular + Italic</span><span>Langues d'Europe de l'Ouest et plus</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="styles">
+    <div class="wrap">
+      <h2>Les styles</h2>
+      <p class="intro">Une seule graisse, la plus noire d'Overshoot. Les curseurs font le reste : la lettre se tord plus ou moins, ses coins fondent ou durcissent, elle se penche.</p>
+      <div class="weights" id="weights"></div>
+    </div>
+  </section>
+
+  <section id="testeur">
+    <div class="wrap">
+      <h2>Testeur</h2>
+      <p class="intro">Clique et écris. Glisse les curseurs.</p>
+      <div class="tester">
+        <div class="axes">
+          <label><span><b>Remous</b> <output id="or">35</output></span><input id="tr" type="range" min="35" max="100" value="35" aria-label="Remous"></label>
+          <label><span><b>Fonte</b> <output id="of">100</output></span><input id="tf" type="range" min="0" max="100" value="100" aria-label="Fonte"></label>
+          <label><span><b>Italique</b> <output id="oi">0</output>°</span><input id="ti" type="range" min="0" max="12" step="0.5" value="0" aria-label="Italique"></label>
+          <label><span><b>Taille</b></span><input id="tz" type="range" min="16" max="220" value="64" aria-label="Taille"></label>
+        </div>
+        <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
+      </div>
+      <p class="hint">Le Remous commence à 35 : il n'y a pas de version sage, la sage c'est Overshoot. À 100, la lettre est presque illisible, c'est voulu. Le hasard est fixé par lettre : le même mot donne toujours le même résultat.</p>
+    </div>
+  </section>
+
+  <section id="caracteres">
+    <div class="wrap">
+      <h2>Caractères</h2>
+      <p class="intro">Tous les caractères d'Overshoot : capitales, minuscules, chiffres, ponctuation, signes, lettres accentuées. 552 glyphes, parce que chaque lettre et chaque chiffre existent en deux tirages.</p>
+      <div class="glyph-controls" id="gw"></div>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
+  </section>
+
+  <section id="origine">
+    <div class="wrap">
+      <h2>Comment on l'a faite</h2>
+      <p class="intro"><strong>On est parti d'Overshoot Storm, notre grotesque la plus sage et la plus noire.</strong> On n'a rien redessiné à la main : on a écrit trois règles, et la police les applique à chaque lettre.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div>
+            <h3>Une courbe souple</h3>
+            <p>Le contour de chaque lettre est remplacé par des points posés à intervalle régulier, comme des perles sur un fil. La courbe passe entre les perles : <strong>plus un seul angle vif, plus une seule droite</strong>.</p>
+          </div>
+          <div class="demo" aria-label="Avant, après">
+            <div class="row"><small>Overshoot Storm</small><span style="font-family:'Overshoot Storm'">Verzasca</span></div>
+            <div class="row"><small>Flaquard</small><span>Verzasca</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>La Fonte</h3>
+            <p>On lisse les perles le long du fil : les coins fondent, les bouts s'arrondissent. Les petits contours (les trous des lettres, les points, les accents) fondent moins, pour ne pas disparaître. <strong>Fonte 0</strong> : les coins tiennent. <strong>Fonte 100</strong> : tout est mou.</p>
+          </div>
+          <div class="demo" aria-label="La Fonte">
+            <div class="row"><small>Fonte 0</small><span style="font-variation-settings:'FOND' 0">Lavertezzo</span></div>
+            <div class="row"><small>Fonte 100</small><span style="font-variation-settings:'FOND' 100">Lavertezzo</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le Remous</h3>
+            <p>Chaque perle est déplacée par quatre grandes ondes de travers, tirées au hasard pour la lettre. Les ondes sont plus grandes que la lettre : elle se tord d'un bloc, <strong>elle ne se froisse pas</strong>. Si un tirage fait se recouper la lettre, la police en tire un autre.</p>
+          </div>
+          <div class="demo" aria-label="Le Remous">
+            <div class="row"><small>Remous 35</small><span>Sonogno</span></div>
+            <div class="row"><small>Remous 70</small><span style="font-variation-settings:'REMO' 70">Sonogno</span></div>
+            <div class="row"><small>Remous 100</small><span style="font-variation-settings:'REMO' 100">Sonogno</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Deux tirages par lettre</h3>
+            <p>Chaque lettre et chaque chiffre existent deux fois, avec deux hasards différents. Dans un mot, la police alterne les deux : <strong>deux lettres pareilles côte à côte ne sont jamais tordues pareil</strong>. Une lettre et ses accents gardent le même tirage.</p>
+          </div>
+          <div class="demo" aria-label="Deux tirages">
+            <div class="row"><small>Les deux tirages alternent</small><span>ooooooo</span></div>
+            <div class="row"><small>Un seul tirage</small><span style="font-feature-settings:'calt' 0">ooooooo</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Italique</h3>
+            <p><strong>Italique</strong> penche la lettre jusqu'à 12°, après la fonte et le remous. Les mots gardent leur longueur, et l'espacement reste celui d'Overshoot.</p>
+          </div>
+          <div class="demo" aria-label="Italique">
+            <div class="row"><small>Italique 12°</small><span style="font-variation-settings:'slnt' -12">Brione</span></div>
+            <div class="row"><small>Italique 12° · Remous 70</small><span style="font-variation-settings:'slnt' -12,'REMO' 70">Brione</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+<section id="telecharger">
+    <div class="wrap">
+      <h2>Télécharger</h2>
+      <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
+      <div class="dl">
+        <a class="card" href="Flaquard.zip" download><b>FLAQUARD.ZIP</b><span>La variable, Regular et Italic (TTF) + licence</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/flaquard/fonts/variable"><b>VARIABLE</b><span>Un seul fichier, trois curseurs</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/flaquard/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/flaquard/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
+      </div>
+      <details class="code-web">
+<summary class="label">Installation sur un site web</summary>
+<pre><code>@font-face { font-family: "Flaquard";
+  src: url("Flaquard[FOND,REMO,slnt].woff2") format("woff2"); }
+h1 { font-family: "Flaquard";
+  /* REMO : remous de 35 (liquide) à 100 (presque illisible)
+     FOND : fonte de 0 (coins durs) à 100 (tout mou)
+     slnt : italique de 0 (droite) à -12 (penchée de 12°) */
+  font-variation-settings: "REMO" 70, "FOND" 100, "slnt" 0; }</code></pre>
+</details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Flaquard © 2026 LaFleurStudio · Jonathan Kern · <a href="LICENCE.txt">Licence : usage personnel gratuit, commercial sur autorisation</a></span>
+    <span>Construite en Python (fontTools, numpy).</span>
+  </div>
+</footer>
+
+<script>
+const fv = (r, f = 100, i = 0) => `'REMO' ${r}, 'FOND' ${f}, 'slnt' ${-i}`;
+window.SPECIMEN = {
+  family: "Flaquard",
+  sample: "Verzasca",
+  styles: [
+    {n: "Regular", w: 400, label: "Remous 35", fvs: fv(35)}, {n: "Italic", w: 400, label: "Italique 12°", fvs: fv(35, 100, 12)},
+    {n: "Remous 70", w: 400, label: "Remous 70", fvs: fv(70)}, {n: "Remous 100", w: 400, label: "Remous 100", fvs: fv(100)},
+    {n: "Dur", w: 400, label: "Fonte 0", fvs: fv(35, 0)}, {n: "Dur Remous", w: 400, label: "Fonte 0 · Remous 100", fvs: fv(100, 0)},
+    {n: "Remous Italic", w: 400, label: "Remous 70 · 12°", fvs: fv(70, 100, 12)}
+  ],
+  glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" +
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþœÿß" +
+    ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$€£°+−×÷=<>",
+  glyphChips: [0, 1, 2, 3, 4],
+  glyphDefault: 0
+};
+</script>
+<script src="../shared/specimen.js"></script>
+<script src="../shared/titres.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const r = $("tr"), f = $("tf"), i = $("ti"), z = $("tz"), t = $("tester-text");
+  const apply = () => {
+    t.style.fontVariationSettings = fv(r.value, f.value, i.value);
+    t.style.fontSize = z.value + "px";
+    $("or").textContent = r.value; $("of").textContent = f.value; $("oi").textContent = i.value;
+  };
+  z.value = Math.min(64, Math.max(16, Math.round((t.clientWidth || 340) / 17)));
+  [r, f, i, z].forEach(e => e.addEventListener("input", apply));
+  apply();
+})();
+</script>
+</body>
+</html>
