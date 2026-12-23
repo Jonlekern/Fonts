@@ -1,6 +1,6 @@
 # La ponctuation, les signes et les accents de Cabine. Même principe : des formes pleines.
 from formes import *
-from lettres import S, O, Cc, LCH
+from lettres import S, O, Cc, LCH, FUT, R as RAYON, bande, bande_v, bande_h
 
 PT = 86            # rayon d'un point
 
@@ -22,7 +22,7 @@ def point_virgule():
 
 
 def exclam():
-    return plus(ell(100, PT, PT), poly([(0, H), (200, H), (140, 230), (60, 230)]))
+    return plus(ell(FUT / 2, PT, PT), poly([(0, H), (FUT, H), (FUT / 2 + 45, PT * 2 + C), (FUT / 2 - 45, PT * 2 + C)]))
 
 
 def question():
@@ -31,7 +31,7 @@ def question():
 
 
 def exclamdown():
-    return tourne(exclam(), 100, 240)
+    return tourne(exclam(), FUT / 2, 240)
 
 
 def questiondown():
@@ -124,29 +124,27 @@ def pourcent():
 
 
 def degre():
-    return moins(ell(110, 580, 110, 120), cheveu(110, 440, 110, 720, 12))
+    return moins(ell(115, 580, 115, 120), bande_v(115, e=26))
 
 
 def esperluette():
-    return moins(plus(ell(230, 520, 190, 180), ell(250, 215, 250, 225), poly([(330, 330), (430, 380), (620, 0), (480, 0)]), rect(420, 300, 620, 380)),
-                 cheveu(160, 520, 300, 520), cheveu(150, 215, 340, 215))
+    """Deux disques l'un sur l'autre, et une jambe détachée à droite."""
+    h = (H - C) / 2
+    jambe = moins(poly([(360, 330), (480, 330), (680, 0), (520, 0)]), ell(260, h / 2 - 3, 260 + C, h / 2 + 3 + C))
+    return plus(ell(240, H - h / 2 + 3, 205, h / 2 + 3), ell(260, h / 2 - 3, 260, h / 2 + 3), jambe)
 
 
 def arobase():
-    """Un disque plein. Un cheveu en anneau détache le a du tour ; il s'ouvre à droite, là où le a rejoint le tour.
-    Un cheveu court fait l'œil du a, un autre coupe le bout du tour, en bas à droite."""
+    """Un disque au centre (le a), et un tour détaché autour, coupé en bas à droite."""
     import math
-    cx, cy, r = 360, 350, 224
-    anneau = moins(ell(cx, cy, r + C / 2, r + C / 2), ell(cx, cy, r - C / 2, r - C / 2))
-    a0, a1 = math.radians(-58), math.radians(8)
-    ouverture = poly([(cx, cy), (cx + 900 * math.cos(a0), cy + 900 * math.sin(a0)), (cx + 900, cy - 400), (cx + 900 * math.cos(a1), cy + 900 * math.sin(a1))])
-    px, py = math.sin(a0) * C / 2, -math.cos(a0) * C / 2          # le bout se cale sur le bord de l'anneau
-    bout = cheveu(cx + (r - C / 2) * math.cos(a0) + px, cy + (r - C / 2) * math.sin(a0) + py, cx + 400 * math.cos(a0) + px, cy + 400 * math.sin(a0) + py)
-    return moins(ell(cx, cy, 360, 360), moins(anneau, ouverture), bout, cheveu(cx - 100, cy, cx + 70, cy))
+    cx, cy = RAYON, H / 2; a0 = math.radians(-52)
+    tour = moins(ell(cx, cy, RAYON, RAYON), ell(cx, cy, 230, 230), bande(cx, cy, cx + math.cos(a0) * 100, cy + math.sin(a0) * 100, 50))
+    tour = plus(tour, dans(moins(ell(cx, cy, RAYON, RAYON), ell(cx, cy, 230, 230)), rect(-9000, -9000, cx, 9000)))      # la coupe ne mord que le côté droit
+    return plus(ell(cx, cy, 230 - C, 230 - C), tour)
 
 
 def euro():
-    return moins(plus(Cc(), rect(-60, 400, 330, 470), rect(-60, 230, 330, 300)), cheveu(300, 350, 640, 350))
+    return plus(Cc(), rect(-80, 400, 180, 470), rect(-80, 230, 180, 300))
 
 
 def dollar():
@@ -167,7 +165,7 @@ def cent():
 
 
 def paragraphe():
-    return moins(plus(demi(230, 470, 230, 230, 'g'), rect(230, -160, 520, H)), cheveu(380, -170, 380, H - 60))
+    return plus(demi(240, 460, 240, 240, 'g'), rect(240 + C, -160, 240 + C + 150, H), rect(240 + 2 * C + 150, -160, 240 + 2 * C + 300, H))
 
 
 def section():
@@ -175,12 +173,12 @@ def section():
 
 
 def copyright_():
-    return plus(moins(ell(400, 350, 400, 400), ell(400, 350, 335, 335)), bouge(Cc(), 190, 140, 0.6, 0.6))
+    return plus(moins(ell(400, 350, 400, 400), ell(400, 350, 335, 335)), bouge(Cc(), 228, 182, 0.48, 0.48))
 
 
 def registered():
-    from lettres import R
-    return plus(moins(ell(400, 350, 400, 400), ell(400, 350, 335, 335)), bouge(R(), 255, 140, 0.6, 0.6))
+    from lettres import R_
+    return plus(moins(ell(400, 350, 400, 400), ell(400, 350, 335, 335)), bouge(R_(), 250, 180, 0.48, 0.48))
 
 
 def trademark():
@@ -206,7 +204,9 @@ def a_caron(): return bouge(a_circonflexe(), 0, 170, 1, -1)
 def a_tilde(): return poly([(-150, 20), (-110, 130), (-30, 150), (50, 90), (90, 90), (110, 150), (150, 150), (110, 30), (30, 10), (-50, 70), (-90, 70), (-110, 20)])
 def a_trema(): return plus(ell(-90, 75, 72), ell(90, 75, 72))
 def a_point(): return ell(0, 75, 75)
-def a_rond(): return moins(ell(0, 90, 90), cheveu(0, -10, 0, 190, 12))
+def a_rond(): return moins(ell(0, 90, 90), rect(-11, -10, 11, 190))
+
+
 def a_macron(): return rect(-130, 30, 130, 120)
 def a_breve(): return demi(0, 150, 130, 140, 'b')
 def a_hongrois(): return plus(bouge(a_aigu(), -70), bouge(a_aigu(), 110))
