@@ -3,9 +3,12 @@
 import math
 from formes import *
 
+FUT = 245           # la largeur d'un fût, mesurée sur l'enseigne
+
 
 def P():
-    return moins(plus(rect(0, 0, F, H), rect(F, 300, 235, H), demi(235, 500, 200, 200, 'd')), cheveu(110, 400, 250, 400))
+    """Mesuré sur l'enseigne : le fût, et la panse à part, un demi-disque détaché du fût par une bande."""
+    return plus(rect(0, 0, FUT, H), demi(FUT + 40, H - 260, 290, 260, 'd'))
 
 
 def A():
@@ -40,7 +43,8 @@ def G():
 
 
 def Hh():
-    return moins(rect(0, 0, 450, H), cheveu(225, 430, 225, H + 10), cheveu(225, -10, 225, 290))
+    """Mesuré sur l'enseigne : deux blocs séparés par une bande ; la barre est un petit tenon qui sort du bloc de gauche."""
+    return plus(rect(0, 0, FUT, H), rect(FUT + 58, 0, 2 * FUT + 58, H), rect(FUT, 353, FUT + 29, 469))
 
 
 def I():
@@ -68,7 +72,8 @@ def N():
 
 
 def O():
-    return moins(ell(320, 350, 320, 360), cheveu(250, -20, 250, H + 20))
+    """Mesuré sur l'enseigne : un vrai cercle, fendu en son milieu par une bande verticale."""
+    return moins(ell(358, 350, 358, 358), rect(358 - 25, -20, 358 + 25, H + 20))
 
 
 def Q():
@@ -81,24 +86,24 @@ def R():
 
 
 def S(w=560, h=H):
-    """Comme sur l'enseigne : un 8 tranché en biais. Deux disques l'un sur l'autre, le petit en haut, le gros en bas ;
-    la même diagonale les coupe : le disque du haut garde ce qui est au-dessus, celui du bas ce qui est en dessous."""
-    a = math.radians(38.4); ux, uy = math.cos(a), math.sin(a); nx, ny = -uy, ux; G_ = 3000; g = C * 1.25
-    mx, my = 300, 0.792 * 300 + 137.8                              # un point de l'axe de la tranche
+    """Mesuré sur l'enseigne : un 8 tranché en biais. Deux disques l'un sur l'autre, le petit en haut, le gros en bas ;
+    une bande en diagonale les sépare : le disque du haut garde ce qui est au-dessus, celui du bas ce qui est en dessous."""
+    a = math.radians(38.4); ux, uy = math.cos(a), math.sin(a); nx, ny = -uy, ux; G_ = 3000; g = 50
+    mx = 300; my = 0.792 * mx + 168.4 - g / 2 / ux                 # un point de l'axe de la bande
     def cote(sg):
         px, py = mx + sg * nx * g / 2, my + sg * ny * g / 2
         p0 = (px - ux * G_, py - uy * G_); p1 = (px + ux * G_, py + uy * G_)
         return poly([p0, p1, (p1[0] + sg * nx * G_, p1[1] + sg * ny * G_), (p0[0] + sg * nx * G_, p0[1] + sg * ny * G_)])
-    haut = dans(ell(322, H + 6 - 226, 226), cote(1))
-    bas = dans(ell(280, 262, 268), cote(-1))
+    haut = dans(ell(322, H + 4 - 224, 224), cote(1))
+    bas = dans(ell(280, 266, 270), cote(-1))
     return bouge(plus(haut, bas), 0, 0, w / 560, h / H)
 
 
 def T():
-    """Comme sur l'enseigne : deux pièces. Une barre aux coins du bas arrondis, et le fût dessous, détaché d'un cheveu."""
-    w, yb, r = 510, 455, 42
+    """Mesuré sur l'enseigne : deux pièces. Une barre aux coins du bas arrondis, et le fût dessous, détaché."""
+    w, yb, r = 520, H - 235, 40
     barre = plus(rect(0, yb + r, w, H), rect(r, yb, w - r, H), ell(r, yb + r, r), ell(w - r, yb + r, r))
-    return plus(barre, rect(130, 0, 380, yb - C))
+    return plus(barre, rect(139, 0, 381, yb - 28))
 
 
 def U():
