@@ -80,18 +80,18 @@ def R():
                  cheveu(110, 400, 250, 400), cheveu(F + 9, -10, F + 9, 290))
 
 
-def S(w=580, h=H):
-    """Deux demi-disques qui glissent l'un contre l'autre le long de la tranche."""
-    cx, cy, rx, ry = w / 2, h / 2, w / 2 - 10, h / 2; a = math.radians(38); ux, uy = math.cos(a), math.sin(a); nx, ny = -uy, ux
-    g, dec, G_ = C * 0.6, 62 * w / 580, 3000
-    out = None
-    for sg in (1, -1):
-        d = ell(cx + sg * ux * dec, cy + sg * uy * dec, rx, ry)
-        p0 = (cx + sg * nx * g - ux * G_, cy + sg * ny * g - uy * G_); p1 = (cx + sg * nx * g + ux * G_, cy + sg * ny * g + uy * G_)
-        cote = poly([p0, p1, (p1[0] + sg * nx * G_, p1[1] + sg * ny * G_), (p0[0] + sg * nx * G_, p0[1] + sg * ny * G_)])
-        m = dans(d, cote)
-        out = m if out is None else plus(out, m)
-    return dans(out, rect(-G_, 0, G_, h))
+def S(w=560, h=H):
+    """Comme sur l'enseigne : un 8 tranché en biais. Deux disques l'un sur l'autre, le petit en haut, le gros en bas ;
+    la même diagonale les coupe : le disque du haut garde ce qui est au-dessus, celui du bas ce qui est en dessous."""
+    a = math.radians(38.4); ux, uy = math.cos(a), math.sin(a); nx, ny = -uy, ux; G_ = 3000; g = C * 1.25
+    mx, my = 300, 0.792 * 300 + 137.8                              # un point de l'axe de la tranche
+    def cote(sg):
+        px, py = mx + sg * nx * g / 2, my + sg * ny * g / 2
+        p0 = (px - ux * G_, py - uy * G_); p1 = (px + ux * G_, py + uy * G_)
+        return poly([p0, p1, (p1[0] + sg * nx * G_, p1[1] + sg * ny * G_), (p0[0] + sg * nx * G_, p0[1] + sg * ny * G_)])
+    haut = dans(ell(322, H + 6 - 226, 226), cote(1))
+    bas = dans(ell(280, 262, 268), cote(-1))
+    return bouge(plus(haut, bas), 0, 0, w / 560, h / H)
 
 
 def T():
