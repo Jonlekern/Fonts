@@ -95,7 +95,10 @@ def S(w=560, h=H):
 
 
 def T():
-    return plus(rect(70, 540, 480, H), demi(70, 620, 80, 80, 'g'), rect(170, 0, 370, H))
+    """Comme sur l'enseigne : deux pièces. Une barre aux coins du bas arrondis, et le fût dessous, détaché d'un cheveu."""
+    w, yb, r = 510, 455, 42
+    barre = plus(rect(0, yb + r, w, H), rect(r, yb, w - r, H), ell(r, yb + r, r), ell(w - r, yb + r, r))
+    return plus(barre, rect(130, 0, 380, yb - C))
 
 
 def U():
