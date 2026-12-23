@@ -1,4 +1,4 @@
-# Les formes de Nacho : rien que des polygones, comme du papier découpé au cutter.
+# Les formes de Nacho Display : rien que des polygones, comme du papier découpé au cutter.
 import math
 from pathops import Path, PathOp, op
 

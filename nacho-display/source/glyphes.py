@@ -1,4 +1,4 @@
-# Tous les glyphes de Nacho : nom -> (silhouette, chasse).
+# Tous les glyphes de Nacho Display : nom -> (silhouette, chasse).
 # Les capitales sont le dessin ; chaque minuscule est une deuxième découpe de la même lettre, un peu tournée et retaillée.
 import math, random, unicodedata, zlib
 from functools import lru_cache
