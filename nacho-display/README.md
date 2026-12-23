@@ -11,6 +11,7 @@ Police d'enseigne de LaFleurStudio, **dessinée à neuf**, d'après une enseigne
 - **Le O** : c'est le C refermé, avec une étoile à huit branches au milieu. L'étoile sert aussi d'astérisque.
 - **Deux découpes par lettre** : chaque minuscule est la capitale découpée une deuxième fois, tournée de 2 à 4,5° et chaque sommet déplacé de quelques unités.
 - **La danse** : sur l'enseigne, les lettres ne sont ni posées sur la même ligne ni de la même hauteur (le N flotte à 22 unités, le A fait 685 de haut, le H 715). Chaque lettre existe donc en deux versions, chacune avec son pied (de −18 à +26 unités) et sa hauteur (de 95 % à 103,5 %) tirés au hasard. Dans un mot, la police prend la première version, puis la deuxième, puis la première : deux lettres pareilles côte à côte ne sont jamais à la même place. Le hasard est fixé une fois pour toutes, le même mot donne toujours le même résultat. M, N, H (première version) et A, C, O (deuxième) gardent leur place exacte de l'enseigne. C'est la fonction OpenType `calt`, active par défaut ; on la coupe avec `font-feature-settings: "calt" 0`.
+- **Le @** : un anneau anguleux ouvert en bas à droite, avec l'étoile du O en noir au centre.
 - **Deux diablotins** : dessinés à neuf, sur les accolades `{` et `}`.
 - **Cinq curseurs** :
   - Italique (`slnt`, de 0 à −12, soit 12° de pente) ;
