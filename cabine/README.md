@@ -1,6 +1,6 @@
 # Cabine
 
-Police d'enseigne de LaFleurStudio, **dessinée à neuf**, d'après l'enseigne lumineuse d'une cabine de photomaton.
+Police d'enseigne de LaFleurStudio, **dessinée à neuf**, d'après l'enseigne lumineuse d'une cabine de photomaton trouvée à Budapest.
 
 ## La recette
 

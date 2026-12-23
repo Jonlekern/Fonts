@@ -133,9 +133,16 @@ def esperluette():
 
 
 def arobase():
-    return moins(
-        plus(moins(ell(400, 290, 400, 430), ell(400, 290, 330, 360)), ell(400, 290, 200, 220), rect(520, 70, 600, 510), rect(600, 70, 790, 150)),
-        cheveu(400, 290, 520, 290), rect(730, -200, 900, 60))
+    """Un disque plein. Un cheveu en anneau détache le a du tour ; il s'ouvre à droite, là où le a rejoint le tour.
+    Un cheveu court fait l'œil du a, un autre coupe le bout du tour, en bas à droite."""
+    import math
+    cx, cy, r = 360, 350, 224
+    anneau = moins(ell(cx, cy, r + C / 2, r + C / 2), ell(cx, cy, r - C / 2, r - C / 2))
+    a0, a1 = math.radians(-58), math.radians(8)
+    ouverture = poly([(cx, cy), (cx + 900 * math.cos(a0), cy + 900 * math.sin(a0)), (cx + 900, cy - 400), (cx + 900 * math.cos(a1), cy + 900 * math.sin(a1))])
+    px, py = math.sin(a0) * C / 2, -math.cos(a0) * C / 2          # le bout se cale sur le bord de l'anneau
+    bout = cheveu(cx + (r - C / 2) * math.cos(a0) + px, cy + (r - C / 2) * math.sin(a0) + py, cx + 400 * math.cos(a0) + px, cy + 400 * math.sin(a0) + py)
+    return moins(ell(cx, cy, 360, 360), moins(anneau, ouverture), bout, cheveu(cx - 100, cy, cx + 70, cy))
 
 
 def euro():
