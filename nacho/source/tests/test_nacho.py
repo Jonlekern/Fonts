@@ -45,3 +45,17 @@ def test_diablotins_et_fixes():
     for chemin in FIXES + [VAR]:
         cmap = TTFont(chemin).getBestCmap()
         assert ord('{') in cmap and ord('}') in cmap and ord('é') in cmap
+
+
+def test_regle_de_la_danse():
+    """Dans un mot, une lettre sur deux est courte : haute, courte, haute… Un espace ou un chiffre remet à zéro."""
+    import uharfbuzz as hb
+    data = open(VAR, 'rb').read(); font = hb.Font(hb.Face(data)); ordre = TTFont(VAR).getGlyphOrder()
+    def noms(texte):
+        buf = hb.Buffer(); buf.add_str(texte); buf.guess_segment_properties(); hb.shape(font, buf)
+        return [ordre[i.codepoint] for i in buf.glyph_infos]
+    assert noms('MANCHO') == ['M', 'A.bas', 'N', 'C.bas', 'H', 'O.bas']
+    assert noms('NA CH')[:2] == ['N', 'A.bas'] and noms('NA CH')[3:] == ['C', 'H.bas']
+    assert noms('A1B') == ['A', 'one', 'B']
+    glyf = TTFont(VAR)['glyf']
+    assert glyf['H'].yMax == 714 and glyf['A.bas'].yMax == 682 and glyf['E'].yMax == 714 and glyf['E.bas'].yMax == 682

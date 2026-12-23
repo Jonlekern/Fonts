@@ -38,25 +38,31 @@ def deuxieme_decoupe(conts, c):
     return [[(x, (y - bas) * k) for x, y in p] for p in out]
 
 
-SAUT, TAILLE = (-16, 24), (0.955, 1.03)     # sur l'enseigne, les lettres ne sont ni posées sur la même ligne ni de la même hauteur
+# La règle de la danse, relevée sur l'enseigne : une lettre sur deux est haute, l'autre est courte.
+# M, N, H montent à 705, 708, 714 ; A, C, O s'arrêtent à 682, 688, 695. Dans un mot, la première lettre est haute,
+# la deuxième courte, la troisième haute… Chaque lettre existe donc en deux tailles.
+HAUTE, COURTE = 714, 682        # les deux extrêmes de l'enseigne : le H et le A
+COURT = [False]              # vrai pendant qu'on fabrique les versions courtes
 
 
-def danse(conts, c):
-    """La lettre monte ou descend un peu et change un peu de hauteur, comme sur l'enseigne. Le hasard est fixé par lettre."""
-    rnd = random.Random(zlib.crc32(('danse' + c).encode()))
-    dy = rnd.uniform(*SAUT); k = rnd.uniform(*TAILLE)
-    return [[(x, y * k + dy) for x, y in p] for p in conts]
+def danse(conts, c=None):
+    """La lettre à sa taille du moment : haute ou courte. Le pied ne bouge pas."""
+    bas = min(y for y in (q[1] for q in conts[0])); haut = max(q[1] for q in conts[0])
+    k = ((COURTE if COURT[0] else HAUTE) - bas) / (haut - bas)
+    return [[(x, bas + (y - bas) * k) for x, y in p] for p in conts]
 
 
 def _lettre(c, bas=False):
     conts = LETTRES[c]
     if bas:
-        conts = danse(deuxieme_decoupe(conts, c), c.lower())
-    elif c not in RELEVE:                      # M A N C H O gardent la place exacte qu'ils ont sur l'enseigne
-        conts = danse(conts, c)
+        conts = danse(deuxieme_decoupe(conts, c))
+    elif c in RELEVE and COURT[0] == (c in 'ACO'):
+        pass                                   # la taille relevée sur l'enseigne : M N H hautes, A C O courtes
+    else:
+        conts = danse(conts)
     p = P(*conts)
     if c == 'Q':
-        p = plus(p, poly(danse([QUEUE_Q], 'q' if bas else 'Q')[0]))
+        p = plus(p, poly(QUEUE_Q))
     return p
 
 
@@ -118,28 +124,35 @@ def _accentuee(c):
 
 @lru_cache(None)
 def _table():
-    g, cmap = {}, {}
-    def ajoute(c, p, cale=_cale):
+    g, cmap, courtes = {}, {}, []
+    def ajoute(c, p, cale=_cale, suffixe=''):
         if p is None: return
-        n = nom_agl(c); g[n] = cale(p); cmap[ord(c)] = n
+        n = nom_agl(c) + suffixe; g[n] = cale(p)
+        if not suffixe: cmap[ord(c)] = n
+        else: courtes.append((nom_agl(c), n))
+    lettres = []
     for c in list(LETTRES) + list(EXTRA):
-        ajoute(c, _base(c))
+        lettres.append((c, _base))
         bas = c.lower() if c != 'ẞ' else 'ß'
-        if bas != c: ajoute(bas, _base(bas))
-    ajoute('ı', _base('ı')); ajoute('ȷ', _base('ȷ'))
-    for c, conts in CHIFFRES.items(): ajoute(c, P(*danse(conts, c)), _chiffre)
-    for c, f in SIGNES.items(): ajoute(c, f())
+        if bas != c: lettres.append((bas, _base))
+    lettres += [('ı', _base), ('ȷ', _base)]
     for c in ACCENTUEES:
-        ajoute(c, _accentuee(c))
-        if c.lower() != c and len(c.lower()) == 1: ajoute(c.lower(), _accentuee(c.lower()))
-    ajoute('ÿ', _accentuee('ÿ'))
+        lettres.append((c, _accentuee))
+        if c.lower() != c and len(c.lower()) == 1: lettres.append((c.lower(), _accentuee))
+    lettres.append(('ÿ', _accentuee))
+    for c, f in lettres: ajoute(c, f(c))
+    COURT[0] = True                             # chaque lettre une deuxième fois, en courte
+    for c, f in lettres: ajoute(c, f(c), suffixe='.bas')
+    COURT[0] = False
+    for c, conts in CHIFFRES.items(): ajoute(c, P(*conts), _chiffre)
+    for c, f in SIGNES.items(): ajoute(c, f())
     for c, m in ESPACANTS.items():
         a = ACCENTS[m](); ajoute(c, bouge(a, 0, 0 if m in DESSOUS else H - 170))
     g['space'] = (Path(), 250); cmap[0x20] = 'space'; cmap[0xA0] = 'space'
-    return g, cmap
+    return g, cmap, courtes
 
 
-GLYPHES, CMAP = _table()
+GLYPHES, CMAP, COURTES = _table()
 NOMS_CHIFFRES = {nom_agl(c) for c in CHIFFRES}
 
 
@@ -195,7 +208,7 @@ def crenage_paire(a, b):
 
 
 def familles():
-    """Les lettres accentuées se crènent comme leur lettre de base."""
+    """Les lettres accentuées se crènent comme leur lettre de base, et la courte comme la haute."""
     fam = {}
     for code, n in CMAP.items():
         c = chr(code)
@@ -204,4 +217,5 @@ def familles():
         base = nom_agl(d[0]) if (len(d) > 1 and nom_agl(d[0]) in GLYPHES) else n
         fam.setdefault(base, [])
         if n not in fam[base]: fam[base].append(n)
+        if n + '.bas' in GLYPHES and n + '.bas' not in fam[base]: fam[base].append(n + '.bas')
     return fam
