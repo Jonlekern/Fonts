@@ -7,8 +7,11 @@ from formes import *
 from lettres import LETTRES, CHIFFRES, QUEUE_Q
 from signes import SIGNES, ACCENTS, DESSOUS, ESPACANTS, P
 
-APP = 15                 # l'approche de chaque côté : 30 unités entre deux lettres, comme sur l'enseigne
-BLANC, MAXI = 30, 110    # le blanc entre deux encres ; de combien un bec peut passer par-dessus la voisine
+APP = 30                 # l'approche de chaque côté d'une lettre
+# Le crénage sur mesure, calé sur l'enseigne. Entre deux lettres de l'enseigne, le blanc moyen (chaque tranche de
+# 20 unités plafonnée à 90) vaut toujours 81 à 85, et les encres ne s'approchent jamais à moins de 36.
+PLAFOND, CIBLE = 90, 83  # le blanc moyen visé entre deux lettres
+MINI, SERRE = 36, 62     # le blanc le plus étroit : jamais moins que MINI, jamais plus que SERRE
 LCH = 590                # la chasse des chiffres (ils s'alignent en colonnes)
 ACCENTUEES = ('ÀÁÂÃÄÅĀĂĄÇĆĈĊČÈÉÊËĒĔĖĘĚĜĞĠĢĤÌÍÎÏĨĪĬĮİĴĶĹĻŃŅŇÑÒÓÔÕÖŌŎŐŔŖŘŚŜŞŠȘŢȚÙÚÛÜŨŪŬŮŰŲŴẀẂẄÝŶŸỲŹŻŽ')
 
@@ -165,15 +168,26 @@ def _etale(v, f=1):
 
 @lru_cache(None)
 def crenage_paire(a, b):
-    """De combien rapprocher b de a : le plus petit blanc entre les deux encres revient à BLANC, sans dépasser MAXI."""
+    """De combien déplacer b par rapport à a pour retrouver le rythme de l'enseigne."""
     if a in NOMS_CHIFFRES or b in NOMS_CHIFFRES or a == 'space' or b == 'space':
         return 0
-    da = _etale(profil(a)[1]); gb = _etale(profil(b)[0])
+    da, gb = profil(a)[1], profil(b)[0]
     libres = [x + y for x, y in zip(da, gb) if x is not None and y is not None]
-    if not libres:
+    if len(libres) < 3:                       # presque rien en face (un point et une apostrophe) : on ne touche pas
         return 0
-    k = BLANC - min(libres)
-    return int(round(max(-MAXI, min(0, k)) / 2) * 2)
+    moyen = lambda k: sum(min(max(w + k, 0), PLAFOND) for w in libres) / len(libres)
+    bas, haut = -400.0, 200.0
+    for _ in range(40):                       # le blanc moyen revient à CIBLE
+        k = (bas + haut) / 2
+        if moyen(k) < CIBLE: bas = k
+        else: haut = k
+    proches = [x + y for x, y in zip(_etale(da), _etale(gb)) if x is not None and y is not None]
+    etroit = min(proches)
+    k = max(k, MINI - etroit)                 # les encres ne s'approchent pas à moins de MINI…
+    k = min(k, SERRE - etroit)                # … et deux fûts droits ne s'écartent pas de plus de SERRE
+    k = max(-260, min(60, k))
+    k = max(k, -0.45 * min(GLYPHES[a][1], GLYPHES[b][1]))      # une lettre ne passe jamais à plus de moitié sous sa voisine
+    return int(round(k / 2) * 2)
 
 
 def familles():

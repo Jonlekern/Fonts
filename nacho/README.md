@@ -6,7 +6,8 @@ Police d'enseigne de LaFleurStudio, **dessinée à neuf**, d'après une enseigne
 
 - **Rien que des droites** : les lettres ont l'air découpées au cutter dans du papier noir. Pas une courbe dans toute la police.
 - **Six lettres relevées** : M, A, N, C, H et O sont mesurées sur la photo de l'enseigne, sommet par sommet (8 à 16 sommets par lettre). Les autres lettres, les chiffres et les signes sont dessinés sur les mêmes règles.
-- **Les règles** : des fûts très noirs (200 à 290 unités pour 700 de haut) qui s'évasent vers le pied ; des hauts et des bas qui penchent de quelques degrés ; des vides en coin (triangles, fentes) ; un bec en haut à droite du N et du H ; environ 30 unités entre deux lettres.
+- **Les règles** : des fûts très noirs (200 à 290 unités pour 700 de haut) qui s'évasent vers le pied ; des hauts et des bas qui penchent de quelques degrés ; des vides en coin (triangles, fentes) ; un bec en haut à droite du N et du H.
+- **Le crénage sur mesure** : entre deux lettres de l'enseigne, le blanc moyen (mesuré par tranches de 20 unités, chaque tranche plafonnée à 90) vaut toujours 81 à 85, et les encres ne s'approchent jamais à moins de 36. Chaque paire de la police est réglée pour retrouver ce blanc moyen de 83, sans descendre sous 36 ; deux fûts droits ne s'écartent pas de plus de 62. Les chiffres gardent leur chasse fixe.
 - **Le O** : c'est le C refermé, avec une étoile à huit branches au milieu. L'étoile sert aussi d'astérisque.
 - **Deux découpes par lettre** : chaque minuscule est la capitale découpée une deuxième fois, tournée de 2 à 4,5° et chaque sommet déplacé de quelques unités. Même hauteur.
 - **Deux diablotins** : dessinés à neuf, sur les accolades `{` et `}`.
