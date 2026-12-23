@@ -111,7 +111,7 @@ def code_kern():
     L.append('} kern;')
     hautes = ' '.join(h for h, _ in COURTES); courtes = ' '.join(c for _, c in COURTES)
     L += [f'@hautes = [{hautes}];', f'@courtes = [{courtes}];',
-          'feature calt {', "  sub @hautes @hautes' by @courtes;", '} calt;']      # la danse : dans un mot, une lettre sur deux est courte
+          'feature calt {', "  sub @hautes @hautes' by @courtes;", '} calt;']      # la danse : dans un mot, on alterne les deux versions de chaque lettre
     return 'languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n' + '\n'.join(L)
 
 
