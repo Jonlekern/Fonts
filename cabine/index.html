@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cabine</title>
+<meta name="description" content="Cabine : des capitales pleines, le vide réduit à un cheveu blanc, d'après une enseigne de photomaton. Variable : Italique et Hauteur. Gratuit en perso. Par LaFleurStudio.">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+@font-face{font-family:"Cabine";font-display:swap;src:url("fonts/woff2/Cabine[HAUT,slnt].woff2") format("woff2")}
+/* Cabine partout sur sa propre page */
+.brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,#tester-text,.glyphs div,.demo .row span{font-family:"Cabine",var(--sans)}
+.brand{font-size:18px;letter-spacing:.02em}
+section > .wrap > h2{font-size:clamp(24px,4.4vw,50px)}
+.step h3{font-size:clamp(20px,2.4vw,28px)}
+.card b{font-size:clamp(15px,4.2vw,22px);overflow-wrap:anywhere}
+.hero h1{font-family:"Cabine";font-weight:400;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter))/4.2);line-height:1.2;
+  animation:pose 6s ease-in-out infinite alternate}
+@keyframes pose{0%,20%{font-variation-settings:"slnt" 0,"HAUT" 0}80%,100%{font-variation-settings:"slnt" -14,"HAUT" -100}}
+@media (prefers-reduced-motion:reduce){.hero h1{animation:none}}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/7.2);line-height:1.3}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/7.2)}}
+.glyphs div{font-size:32px}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin:0 0 12px}
+.axes label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.axes label b{color:var(--ink);font-weight:600}
+.axes input{width:100%}
+.demo{container-type:inline-size}
+.demo .row span{font-size:calc(100cqw/6.2);line-height:1.3}
+.demo .row span.gros{font-size:calc(100cqw/3.4)}
+#tester-text{line-height:1.3}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">CABINE</a>
+    <a class="back" href="../">← Toutes les polices</a>
+    <ul>
+      <li><a href="#styles">Styles</a></li>
+      <li><a href="#testeur">Testeur</a></li>
+      <li><a href="#caracteres">Caractères</a></li>
+      <li><a href="#origine">Comment on l'a faite</a></li>
+      <li><a href="#telecharger">Télécharger</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">LaFleurStudio · 2026 · Enseigne</p>
+      <h1 style="margin-top:18px">CABINE</h1>
+      <div class="lede">
+        <p><strong>Des lettres pleines. Le vide n'est plus qu'un cheveu blanc.</strong> Dessinée à neuf, d'après l'enseigne d'une cabine de photomaton. Tout en capitales, avec deux curseurs : <strong>Italique</strong> et <strong>Hauteur</strong>.</p>
+      </div>
+      <div class="facts">
+        <span>Enseigne</span><span>Capitales</span><span>Variable</span><span>Italique 0 → 14°</span><span>Hauteur −100 → +40</span><span>Regular + Italic</span><span>Langues d'Europe de l'Ouest et plus</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="styles">
+    <div class="wrap">
+      <h2>Les styles</h2>
+      <p class="intro">Une seule graisse, la plus noire possible. Les deux curseurs font le reste : la lettre se penche, s'aplatit ou s'allonge.</p>
+      <div class="weights" id="weights"></div>
+    </div>
+  </section>
+
+  <section id="testeur">
+    <div class="wrap">
+      <h2>Testeur</h2>
+      <p class="intro">Clique et écris. Glisse les curseurs.</p>
+      <div class="tester">
+        <div class="axes">
+          <label><span><b>Italique</b> <output id="oi">0</output>°</span><input id="ti" type="range" min="0" max="14" step="0.5" value="0" aria-label="Italique"></label>
+          <label><span><b>Hauteur</b> <output id="oh">0</output></span><input id="th" type="range" min="-100" max="40" value="0" aria-label="Hauteur"></label>
+          <label><span><b>Taille</b></span><input id="tz" type="range" min="16" max="220" value="64" aria-label="Taille"></label>
+        </div>
+        <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
+      </div>
+      <p class="hint">Les minuscules donnent les mêmes lettres que les capitales. Hauteur −100 : la lettre fait 55 % de sa hauteur. Hauteur +40 : 118 %.</p>
+    </div>
+  </section>
+
+  <section id="caracteres">
+    <div class="wrap">
+      <h2>Caractères</h2>
+      <p class="intro">Capitales, chiffres, ponctuation, signes, capitales accentuées. 203 glyphes.</p>
+      <div class="glyph-controls" id="gw"></div>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
+  </section>
+
+  <section id="origine">
+    <div class="wrap">
+      <h2>Comment on l'a faite</h2>
+      <p class="intro"><strong>Une enseigne lumineuse, six lettres : PHOTOS.</strong> On en a gardé le principe, pas le tracé, et on a dessiné tout le reste de l'alphabet avec.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div>
+            <h3>Le vide en cheveu</h3>
+            <p>Chaque lettre est une silhouette pleine : un bloc, un disque, un demi-disque. Le blanc qui est d'habitude à l'intérieur est réduit à <strong>un trait fin</strong>. Le O est un disque fendu, le H un bloc avec deux entailles.</p>
+          </div>
+          <div class="demo" aria-label="Le vide en cheveu">
+            <div class="row"><small>Disques</small><span>OCGQ</span></div>
+            <div class="row"><small>Blocs</small><span>HEMN</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le S</h3>
+            <p>Deux demi-disques qui glissent l'un contre l'autre le long d'une tranche. Celui du haut file en haut à droite, celui du bas en bas à gauche.</p>
+          </div>
+          <div class="demo" aria-label="Le S">
+            <div class="row"><small>Le S</small><span class="gros">S</span></div>
+            <div class="row"><small>En mot</small><span>PHOTOS</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le F</h3>
+            <p>La barre du milieu du <strong>F</strong> part fine du fût et s'élargit un peu vers la droite. C'est le même geste que sur <a href="../slibard/">Slibard</a>.</p>
+          </div>
+          <div class="demo" aria-label="Le F">
+            <div class="row"><small>Le F</small><span class="gros">F</span></div>
+            <div class="row"><small>En mot</small><span>EFFET</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Deux curseurs</h3>
+            <p><strong>Italique</strong> penche la lettre jusqu'à 14°. <strong>Hauteur</strong> l'aplatit ou l'allonge sans toucher à sa largeur : les mots gardent leur longueur.</p>
+          </div>
+          <div class="demo" aria-label="Les curseurs">
+            <div class="row"><small>Hauteur +40</small><span style="font-variation-settings:'HAUT' 40">VEVEY</span></div>
+            <div class="row"><small>Hauteur −100</small><span style="font-variation-settings:'HAUT' -100">VEVEY</span></div>
+            <div class="row"><small>Italique 14° · Hauteur −50</small><span style="font-variation-settings:'slnt' -14,'HAUT' -50">4 POSES</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="wrap">
+      <h2>Télécharger</h2>
+      <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
+      <div class="dl">
+        <a class="card" href="Cabine.zip" download><b>CABINE.ZIP</b><span>La variable, Regular et Italic (TTF) + licence</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/cabine/fonts/variable"><b>VARIABLE</b><span>Un seul fichier, deux curseurs</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/cabine/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/cabine/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
+      </div>
+      <details class="code-web">
+<summary class="label">Installation sur un site web</summary>
+<pre><code>@font-face { font-family: "Cabine";
+  src: url("Cabine[HAUT,slnt].woff2") format("woff2"); }
+h1 { font-family: "Cabine";
+  /* slnt : italique de 0 (droite) à -14 (penchée de 14°)
+     HAUT : hauteur de -100 (aplatie) à 40 (allongée) */
+  font-variation-settings: "slnt" -14, "HAUT" -50; }</code></pre>
+</details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Cabine © 2026 LaFleurStudio · Jonathan Kern · <a href="LICENCE.txt">Licence : usage personnel gratuit, commercial sur autorisation</a></span>
+    <span>Construite en Python (fontTools, skia-pathops).</span>
+  </div>
+</footer>
+
+<script>
+const fv = (i, h) => `'slnt' ${-i}, 'HAUT' ${h}`;
+window.SPECIMEN = {
+  family: "Cabine",
+  sample: "PHOTOS",
+  styles: [
+    {n: "Regular", w: 400, label: "Hauteur 0", fvs: fv(0, 0)}, {n: "Italic", w: 400, label: "Italique 14°", fvs: fv(14, 0)},
+    {n: "Bas", w: 400, label: "Hauteur −100", fvs: fv(0, -100)}, {n: "Bas Italic", w: 400, label: "Hauteur −100 · 14°", fvs: fv(14, -100)},
+    {n: "Haut", w: 400, label: "Hauteur +40", fvs: fv(0, 40)}, {n: "Haut Italic", w: 400, label: "Hauteur +40 · 14°", fvs: fv(14, 40)}
+  ],
+  glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" +
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞ" +
+    ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$€£¥¢©®™§¶°+−×÷=<>",
+  glyphChips: [0, 1, 2, 4],
+  glyphDefault: 0
+};
+</script>
+<script src="../shared/specimen.js"></script>
+<script src="../shared/titres.js"></script>
+<script>
+(() => {
+  const i = document.getElementById("ti"), h = document.getElementById("th"), z = document.getElementById("tz");
+  const t = document.getElementById("tester-text"), oi = document.getElementById("oi"), oh = document.getElementById("oh");
+  const apply = () => {
+    t.style.fontVariationSettings = fv(i.value, h.value);
+    t.style.fontSize = z.value + "px";
+    oi.textContent = i.value; oh.textContent = +h.value > 0 ? "+" + h.value : String(h.value).replace("-", "−");
+  };
+  z.value = Math.min(64, Math.max(16, Math.round((t.clientWidth || 340) / 15)));
+  [i, h, z].forEach(e => e.addEventListener("input", apply));
+  apply();
+})();
+</script>
+</body>
+</html>
