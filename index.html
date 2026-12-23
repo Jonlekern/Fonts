@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LaFleurStudio Fonts</title>
 <meta name="description" content="Les polices de LaFleurStudio.">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="shared/accueil/Calebard-ExtremeBlack.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="shared/accueil/Calebard-Black.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="shared/accueil/Calebard-Medium.woff2">
 <link rel="stylesheet" href="shared/site.css">
+<script>document.documentElement.classList.add('paresse')</script>
 <style>
+/* chargement différé : une carte loin de l'écran attend dans la police du système ; sa police ne se télécharge qu'à son approche */
+.paresse .font-card:not(.vue) .name,.paresse .font-card:not(.vue) .sample{font-family:var(--sans) !important}
 @font-face{font-family:"Calebard";font-weight:400;font-display:swap;src:url(shared/accueil/Calebard-Regular.woff2) format("woff2")}
 @font-face{font-family:"Calebard";font-weight:500;font-display:swap;src:url(shared/accueil/Calebard-Medium.woff2) format("woff2")}
 @font-face{font-family:"Calebard";font-weight:900;font-display:swap;src:url(shared/accueil/Calebard-Black.woff2) format("woff2")}
@@ -448,6 +454,17 @@
     cards.forEach(c => c.hidden = f !== 'tout' && !c.dataset.fam.split(' ').includes(f));
   };
   bar.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) apply(b.dataset.f); });
+})();
+</script>
+<script>
+/* chargement différé : la police d'une carte se charge quand la carte arrive à moins d'un écran et demi */
+(() => {
+  const cards = document.querySelectorAll('.catalogue .font-card');
+  if (!('IntersectionObserver' in window)) { document.documentElement.classList.remove('paresse'); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vue'); io.unobserve(e.target); } }), { rootMargin: '150% 0px' });
+  cards.forEach(c => io.observe(c));
+  // une police qui arrive peut changer la largeur d'un nom : on refait le calage des titres (shared/titres.js l'écoute sur « resize »)
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => dispatchEvent(new Event('resize')));
 })();
 </script>
 <script src="shared/titres.js"></script>

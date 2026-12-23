@@ -28,6 +28,21 @@ def source(url):
         assert len(c) == 1, ('source introuvable', url, c); return os.path.relpath(c[0], ROOT)
     return url
 
+def textes_de(html, fam):
+    """les textes que l'accueil écrit dans cette police (nom et sous-titre de sa carte)"""
+    return [t for t in re.findall(r"font-family:'" + re.escape(fam) + r"'[^\"]*\">([^<]+)<", html) if t.strip()]
+
+def glyphes_vus(chemin, textes):
+    """Police à variantes automatiques (calt) : les glyphes que ces textes affichent vraiment.
+    Si un retour à la ligne relance les variantes, la lettre retombe sur une variante gardée : rien ne manque à l'écran."""
+    import io, uharfbuzz as hb
+    t = TTFont(chemin); t.flavor = None; b = io.BytesIO(); t.save(b)
+    font = hb.Font(hb.Face(b.getvalue())); ordre = t.getGlyphOrder(); vus = set()
+    for x in textes:
+        buf = hb.Buffer(); buf.add_str(x); buf.guess_segment_properties(); hb.shape(font, buf)
+        vus |= {ordre[g.codepoint] for g in buf.glyph_infos}
+    return vus
+
 def main():
     html = open(IDX).read(); T = textes(); os.makedirs(OUT, exist_ok=True)
     faces = re.findall(r'@font-face\{font-family:"([^"]+)";[^}]*?src:url\(([^)]+)\)', html)
@@ -43,7 +58,15 @@ def main():
         if dst not in fait:
             f = TTFont(os.path.join(ROOT, src)); n0 = os.path.getsize(os.path.join(ROOT, src))
             o = subset.Options(); o.layout_features = ['*']; o.name_IDs = ['*']; o.name_languages = ['*']; o.notdef_outline = True; o.glyph_names = True; o.flavor = 'woff2'; o.drop_tables = []
-            s = subset.Subsetter(o); s.populate(unicodes=[ord(c) for c in chars]); s.subset(f)
+            images = any(k in f for k in ('sbix', 'CBDT', 'SVG '))
+            if images and 'GSUB' in f and textes_de(html, fam):
+                # police en images, avec des variantes de chaque lettre : on ne garde que les variantes que l'accueil montre
+                vus = glyphes_vus(os.path.join(ROOT, src), textes_de(html, fam))
+                o.layout_closure = False
+                juste = set(''.join(textes_de(html, fam))) | {' '}          # sans marge : chaque lettre en trop pèse plusieurs kilo-octets
+                s = subset.Subsetter(o); s.populate(unicodes=[ord(c) for c in juste], glyphs=sorted(vus)); s.subset(f)
+            else:
+                s = subset.Subsetter(o); s.populate(unicodes=[ord(c) for c in chars]); s.subset(f)
             subset.save_font(f, dst, o); n1 = os.path.getsize(dst); fait[dst] = 1
             if n1 >= n0:                                      # rien à gagner : on garde le fichier complet
                 os.remove(dst); n1 = n0; dst_url = src
