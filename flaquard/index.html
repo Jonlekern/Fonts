@@ -108,8 +108,8 @@ section > .wrap > h2{font-size:clamp(22px,4vw,46px)}
             <p>Le contour de chaque lettre est remplacé par des points posés à intervalle régulier, comme des perles sur un fil. La courbe passe entre les perles : <strong>plus un seul angle vif, plus une seule droite</strong>.</p>
           </div>
           <div class="demo" aria-label="Avant, après">
-            <div class="row"><small>Overshoot Storm</small><span style="font-family:'Overshoot Storm'">Verzasca</span></div>
-            <div class="row"><small>Flaquard</small><span>Verzasca</span></div>
+            <div class="row"><small>Overshoot Storm</small><span style="font-family:'Overshoot Storm'">Aquaparc</span></div>
+            <div class="row"><small>Flaquard</small><span>Aquaparc</span></div>
           </div>
         </div>
 
@@ -119,8 +119,8 @@ section > .wrap > h2{font-size:clamp(22px,4vw,46px)}
             <p>On lisse les perles le long du fil : les coins fondent, les bouts s'arrondissent. Les petits contours (les trous des lettres, les points, les accents) fondent moins, pour ne pas disparaître. <strong>Fonte 0</strong> : les coins tiennent. <strong>Fonte 100</strong> : tout est mou.</p>
           </div>
           <div class="demo" aria-label="La Fonte">
-            <div class="row"><small>Fonte 0</small><span style="font-variation-settings:'FOND' 0">Lavertezzo</span></div>
-            <div class="row"><small>Fonte 100</small><span style="font-variation-settings:'FOND' 100">Lavertezzo</span></div>
+            <div class="row"><small>Fonte 0</small><span style="font-variation-settings:'FOND' 0">Bouveret</span></div>
+            <div class="row"><small>Fonte 100</small><span style="font-variation-settings:'FOND' 100">Bouveret</span></div>
           </div>
         </div>
 
@@ -130,9 +130,9 @@ section > .wrap > h2{font-size:clamp(22px,4vw,46px)}
             <p>Chaque perle est déplacée par quatre grandes ondes de travers, tirées au hasard pour la lettre. Les ondes sont plus grandes que la lettre : elle se tord d'un bloc, <strong>elle ne se froisse pas</strong>. Si un tirage fait se recouper la lettre, la police en tire un autre.</p>
           </div>
           <div class="demo" aria-label="Le Remous">
-            <div class="row"><small>Remous 35</small><span>Sonogno</span></div>
-            <div class="row"><small>Remous 70</small><span style="font-variation-settings:'REMO' 70">Sonogno</span></div>
-            <div class="row"><small>Remous 100</small><span style="font-variation-settings:'REMO' 100">Sonogno</span></div>
+            <div class="row"><small>Remous 35</small><span>toboggan</span></div>
+            <div class="row"><small>Remous 70</small><span style="font-variation-settings:'REMO' 70">toboggan</span></div>
+            <div class="row"><small>Remous 100</small><span style="font-variation-settings:'REMO' 100">toboggan</span></div>
           </div>
         </div>
 
@@ -153,8 +153,8 @@ section > .wrap > h2{font-size:clamp(22px,4vw,46px)}
             <p><strong>Italique</strong> penche la lettre jusqu'à 12°, après la fonte et le remous. Les mots gardent leur longueur, et l'espacement reste celui d'Overshoot.</p>
           </div>
           <div class="demo" aria-label="Italique">
-            <div class="row"><small>Italique 12°</small><span style="font-variation-settings:'slnt' -12">Brione</span></div>
-            <div class="row"><small>Italique 12° · Remous 70</small><span style="font-variation-settings:'slnt' -12,'REMO' 70">Brione</span></div>
+            <div class="row"><small>Italique 12°</small><span style="font-variation-settings:'slnt' -12">Léman</span></div>
+            <div class="row"><small>Italique 12° · Remous 70</small><span style="font-variation-settings:'slnt' -12,'REMO' 70">Léman</span></div>
           </div>
         </div>
 
@@ -197,7 +197,7 @@ h1 { font-family: "Flaquard";
 const fv = (r, f = 100, i = 0) => `'REMO' ${r}, 'FOND' ${f}, 'slnt' ${-i}`;
 window.SPECIMEN = {
   family: "Flaquard",
-  sample: "Verzasca",
+  sample: "Aquaparc",
   styles: [
     {n: "Regular", w: 400, label: "Remous 35", fvs: fv(35)}, {n: "Italic", w: 400, label: "Italique 12°", fvs: fv(35, 100, 12)},
     {n: "Remous 70", w: 400, label: "Remous 70", fvs: fv(70)}, {n: "Remous 100", w: 400, label: "Remous 100", fvs: fv(100)},
