@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nacho</title>
+<meta name="description" content="Nacho : des lettres en papier découpé, rien que des droites, six d'entre elles mesurées sur une enseigne. Variable : Italique, Hauteur et trois curseurs sauvages. Gratuit en perso. Par LaFleurStudio.">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+@font-face{font-family:"Nacho";font-display:swap;src:url("fonts/woff2/Nacho[DANS,GRIF,HAUT,TREM,slnt].woff2") format("woff2")}
+/* Nacho partout sur sa propre page */
+.brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,#tester-text,.glyphs div,.demo .row span{font-family:"Nacho",var(--sans)}
+.brand{font-size:18px;letter-spacing:.02em}
+section > .wrap > h2{font-size:clamp(24px,4.4vw,50px)}
+.step h3{font-size:clamp(20px,2.4vw,28px)}
+.card b{font-size:clamp(15px,4.2vw,22px);overflow-wrap:anywhere}
+.hero h1{font-family:"Nacho";font-weight:400;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter))/3.6);line-height:1.25;
+  animation:pose 6s ease-in-out infinite alternate}
+@keyframes pose{0%,25%{font-variation-settings:"slnt" 0,"HAUT" 0,"TREM" 0,"DANS" 0,"GRIF" 0}50%{font-variation-settings:"slnt" 0,"HAUT" 0,"TREM" 0,"DANS" 100,"GRIF" 0}75%,100%{font-variation-settings:"slnt" -12,"HAUT" 20,"TREM" 100,"DANS" 0,"GRIF" 100}}
+@media (prefers-reduced-motion:reduce){.hero h1{animation:none}}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/9.6);line-height:1.3}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/9.2)}}
+.glyphs div{font-size:32px}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin:0 0 12px}
+.axes label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.axes label b{color:var(--ink);font-weight:600}
+.axes input{width:100%}
+.demo{container-type:inline-size}
+.demo .row span{font-size:calc(100cqw/6.2);line-height:1.3}
+.demo .row span.gros{font-size:calc(100cqw/3.4)}
+#tester-text{line-height:1.3}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">NACHO</a>
+    <a class="back" href="../">← Toutes les polices</a>
+    <ul>
+      <li><a href="#styles">Styles</a></li>
+      <li><a href="#testeur">Testeur</a></li>
+      <li><a href="#caracteres">Caractères</a></li>
+      <li><a href="#origine">Comment on l'a faite</a></li>
+      <li><a href="#telecharger">Télécharger</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">LaFleurStudio · 2026 · Enseigne</p>
+      <h1 style="margin-top:18px">NACHO</h1>
+      <div class="lede">
+        <p><strong>Des lettres en papier découpé : rien que des droites, pas une courbe.</strong> Dessinée à neuf, d'après une enseigne lumineuse de six lettres, mesurée sommet par sommet. Capitales et minuscules sont deux découpes de la même lettre. Cinq curseurs : <strong>Italique</strong>, <strong>Hauteur</strong> et trois <strong>sauvages</strong>.</p>
+      </div>
+      <div class="facts">
+        <span>Enseigne</span><span>Papier découpé</span><span>Variable</span><span>Italique 0 → 12°</span><span>Hauteur −100 → +40</span><span>Sauvages : Tremble, Danse, Griffes</span><span>Regular + Italic</span><span>Langues d'Europe de l'Ouest et plus</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="styles">
+    <div class="wrap">
+      <h2>Les styles</h2>
+      <p class="intro">Une seule graisse, très noire. Les curseurs font le reste : la lettre se penche, s'aplatit, s'allonge, tremble, danse ou sort les griffes.</p>
+      <div class="weights" id="weights"></div>
+    </div>
+  </section>
+
+  <section id="testeur">
+    <div class="wrap">
+      <h2>Testeur</h2>
+      <p class="intro">Clique et écris. Glisse les curseurs.</p>
+      <div class="tester">
+        <div class="axes">
+          <label><span><b>Italique</b> <output id="oi">0</output>°</span><input id="ti" type="range" min="0" max="12" step="0.5" value="0" aria-label="Italique"></label>
+          <label><span><b>Hauteur</b> <output id="oh">0</output></span><input id="th" type="range" min="-100" max="40" value="0" aria-label="Hauteur"></label>
+          <label><span><b>Tremble</b> <output id="ob">0</output></span><input id="tb" type="range" min="0" max="100" value="0" aria-label="Tremble"></label>
+          <label><span><b>Danse</b> <output id="or">0</output></span><input id="tr" type="range" min="0" max="100" value="0" aria-label="Danse"></label>
+          <label><span><b>Griffes</b> <output id="oa">0</output></span><input id="ta" type="range" min="0" max="100" value="0" aria-label="Griffes"></label>
+          <label><span><b>Taille</b></span><input id="tz" type="range" min="16" max="220" value="64" aria-label="Taille"></label>
+        </div>
+        <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
+      </div>
+      <p class="hint">Les minuscules sont une deuxième découpe des capitales : en mélangeant les deux, une lettre répétée ne se ressemble pas. Tape { et } pour les deux diablotins. Hauteur −100 : la lettre fait 55 % de sa hauteur. Hauteur +40 : 118 %.</p>
+    </div>
+  </section>
+
+  <section id="caracteres">
+    <div class="wrap">
+      <h2>Caractères</h2>
+      <p class="intro">Capitales, minuscules, chiffres, ponctuation, signes, lettres accentuées, deux diablotins. 316 glyphes.</p>
+      <div class="glyph-controls" id="gw"></div>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
+  </section>
+
+  <section id="origine">
+    <div class="wrap">
+      <h2>Comment on l'a faite</h2>
+      <p class="intro"><strong>Une enseigne lumineuse, six lettres : MANCHO.</strong> On a relevé leur contour sommet par sommet, on en a tiré les règles, et on a dessiné tout le reste avec.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div>
+            <h3>Rien que des droites</h3>
+            <p>Sur l'enseigne, pas une courbe : les lettres ont l'air découpées au cutter dans du papier noir. Chacune tient en 8 à 16 sommets. Les fûts s'évasent vers le pied, les hauts et les bas penchent de quelques degrés, <strong>rien n'est d'équerre</strong>.</p>
+          </div>
+          <div class="demo" aria-label="Les six lettres de l'enseigne">
+            <div class="row"><small>Les six lettres relevées</small><span>MANCHO</span></div>
+            <div class="row"><small>Le N et le H ont un bec</small><span>NH</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Des vides en coin</h3>
+            <p>Les vides ne sont pas des trous ronds, ce sont des coins : un petit triangle dans le A, une fente dans le N, une bouche en triangle dans le C. Le O est le C refermé, avec une <strong>étoile à huit branches</strong> au milieu. L'étoile sert aussi d'astérisque.</p>
+          </div>
+          <div class="demo" aria-label="Les vides">
+            <div class="row"><small>Coins et triangles</small><span>ABDPR</span></div>
+            <div class="row"><small>L'étoile</small><span>O*Q</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Deux découpes par lettre</h3>
+            <p>Les capitales sont le dessin. Chaque minuscule est <strong>la même lettre, découpée une deuxième fois</strong> : un peu tournée, chaque sommet un peu déplacé. Même hauteur, même graisse. En mélangeant les deux, deux lettres pareilles ne se ressemblent pas.</p>
+          </div>
+          <div class="demo" aria-label="Deux découpes">
+            <div class="row"><small>Capitale, puis minuscule</small><span>AaEeSs</span></div>
+            <div class="row"><small>Mélangées</small><span>dIaBLeReTs</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les diablotins</h3>
+            <p>L'enseigne est gardée par deux diablotins. Les nôtres sont dessinés à neuf, en papier découpé comme les lettres. Ils se tapent avec les accolades : <strong>{</strong> pour celui de gauche, <strong>}</strong> pour celui de droite.</p>
+          </div>
+          <div class="demo" aria-label="Les diablotins">
+            <div class="row"><small>{ et }</small><span class="gros">{}</span></div>
+            <div class="row"><small>En garde</small><span>{OLLON}</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Italique et Hauteur</h3>
+            <p><strong>Italique</strong> penche la lettre jusqu'à 12°. <strong>Hauteur</strong> l'aplatit ou l'allonge sans toucher à sa largeur : les mots gardent leur longueur.</p>
+          </div>
+          <div class="demo" aria-label="Italique et Hauteur">
+            <div class="row"><small>Hauteur +40</small><span style="font-variation-settings:'HAUT' 40">GRYON</span></div>
+            <div class="row"><small>Hauteur −100</small><span style="font-variation-settings:'HAUT' -100">GRYON</span></div>
+            <div class="row"><small>Italique 12°</small><span style="font-variation-settings:'slnt' -12">3209 M</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Trois curseurs sauvages</h3>
+            <p><strong>Tremble</strong> : chaque sommet part dans une direction au hasard, comme une découpe ratée. <strong>Danse</strong> : chaque lettre penche d'un côté ou de l'autre et saute ou descend. <strong>Griffes</strong> : un sommet sur deux s'écarte, l'autre rentre, et la lettre devient piquante. Le hasard est fixé par lettre : le même mot donne toujours le même résultat.</p>
+          </div>
+          <div class="demo" aria-label="Les trois curseurs sauvages">
+            <div class="row"><small>Tremble 100</small><span style="font-variation-settings:'TREM' 100">QUILLE</span></div>
+            <div class="row"><small>Danse 100</small><span style="font-variation-settings:'DANS' 100">QUILLE</span></div>
+            <div class="row"><small>Griffes 100</small><span style="font-variation-settings:'GRIF' 100">QUILLE</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  
+<section id="telecharger">
+    <div class="wrap">
+      <h2>Télécharger</h2>
+      <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
+      <div class="dl">
+        <a class="card" href="Nacho.zip" download><b>NACHO.ZIP</b><span>La variable, Regular et Italic (TTF) + licence</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/nacho/fonts/variable"><b>VARIABLE</b><span>Un seul fichier, cinq curseurs</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/nacho/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/nacho/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
+      </div>
+      <details class="code-web">
+<summary class="label">Installation sur un site web</summary>
+<pre><code>@font-face { font-family: "Nacho";
+  src: url("Nacho[DANS,GRIF,HAUT,TREM,slnt].woff2") format("woff2"); }
+h1 { font-family: "Nacho";
+  /* slnt : italique de 0 (droite) à -12 (penchée de 12°)
+     HAUT : hauteur de -100 (aplatie) à 40 (allongée)
+     TREM, DANS, GRIF : les trois sauvages, de 0 à 100 */
+  font-variation-settings: "slnt" -12, "DANS" 60, "GRIF" 40; }</code></pre>
+</details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Nacho © 2026 LaFleurStudio · Jonathan Kern · <a href="LICENCE.txt">Licence : usage personnel gratuit, commercial sur autorisation</a></span>
+    <span>Construite en Python (fontTools, skia-pathops).</span>
+  </div>
+</footer>
+
+<script>
+const fv = (i, h, b = 0, r = 0, a = 0) => `'slnt' ${-i}, 'HAUT' ${h}, 'TREM' ${b}, 'DANS' ${r}, 'GRIF' ${a}`;
+window.SPECIMEN = {
+  family: "Nacho",
+  sample: "{Diablerets}",
+  styles: [
+    {n: "Regular", w: 400, label: "Hauteur 0", fvs: fv(0, 0)}, {n: "Italic", w: 400, label: "Italique 12°", fvs: fv(12, 0)},
+    {n: "Bas", w: 400, label: "Hauteur −100", fvs: fv(0, -100)}, {n: "Bas Italic", w: 400, label: "Hauteur −100 · 12°", fvs: fv(12, -100)},
+    {n: "Haut", w: 400, label: "Hauteur +40", fvs: fv(0, 40)}, {n: "Haut Italic", w: 400, label: "Hauteur +40 · 12°", fvs: fv(12, 40)},
+    {n: "Tremble", w: 400, label: "Tremble 100", fvs: fv(0, 0, 100)}, {n: "Danse", w: 400, label: "Danse 100", fvs: fv(0, 0, 0, 100)},
+    {n: "Griffes", w: 400, label: "Griffes 100", fvs: fv(0, 0, 0, 0, 100)}
+  ],
+  glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" +
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþœÿß" +
+    ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$€£°+−×÷=<>",
+  glyphChips: [0, 1, 2, 7, 8],
+  glyphDefault: 0
+};
+</script>
+<script src="../shared/specimen.js"></script>
+<script src="../shared/titres.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const i = $("ti"), h = $("th"), b = $("tb"), r = $("tr"), a = $("ta"), z = $("tz"), t = $("tester-text");
+  const apply = () => {
+    t.style.fontVariationSettings = fv(i.value, h.value, b.value, r.value, a.value);
+    t.style.fontSize = z.value + "px";
+    $("oi").textContent = i.value; $("oh").textContent = +h.value > 0 ? "+" + h.value : String(h.value).replace("-", "−");
+    $("ob").textContent = b.value; $("or").textContent = r.value; $("oa").textContent = a.value;
+  };
+  z.value = Math.min(64, Math.max(16, Math.round((t.clientWidth || 340) / 15)));
+  [i, h, b, r, a, z].forEach(e => e.addEventListener("input", apply));
+  apply();
+})();
+</script>
+</body>
+</html>
