@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
       const m = {};
       const tf = (t, cs) => cs.textTransform === 'uppercase' ? t.toUpperCase() : cs.textTransform === 'lowercase' ? t.toLowerCase() : t;
       document.querySelectorAll('[hidden]').forEach(e => e.removeAttribute('hidden'));
+      document.documentElement.classList.remove('paresse');          // toutes les cartes dans leur vraie police, même loin de l'écran
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       while (walk.nextNode()) {
         const n = walk.currentNode; if (!n.textContent.trim()) continue; const el = n.parentElement; const cs = getComputedStyle(el);
