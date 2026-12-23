@@ -3,7 +3,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-VAR = os.path.join(RACINE, 'fonts', 'variable', 'Nacho[DANS,GRIF,HAUT,TREM,slnt].ttf')
+VAR = os.path.join(RACINE, 'fonts', 'variable', 'NachoDisplay[DANS,GRIF,HAUT,TREM,slnt].ttf')
 FIXES = sorted(glob.glob(os.path.join(RACINE, 'fonts', 'ttf', '*.ttf')))
 
 

@@ -1,4 +1,4 @@
-# Les lettres et les chiffres de Nacho : des polygones, rien que des droites.
+# Les lettres et les chiffres de Nacho Display : des polygones, rien que des droites.
 # M A N C H O sont relevés sur l'enseigne, sommet par sommet. Le reste est dessiné sur les mêmes règles :
 # des fûts qui s'évasent, des hauts et des bas qui penchent, des vides en coin, des becs qui dépassent.
 # Chaque entrée : le contour, puis les vides.

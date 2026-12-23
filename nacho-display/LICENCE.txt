@@ -1,9 +1,9 @@
-LICENCE D'UTILISATION — NACHO
+LICENCE D'UTILISATION — NACHO DISPLAY
 © 2026 LaFleurStudio. Tous droits réservés.
-Cette licence couvre la police Nacho.
+Cette licence couvre la police Nacho Display.
 
 1. Usage personnel : gratuit
-Vous pouvez télécharger, installer et utiliser Nacho gratuitement pour un usage
+Vous pouvez télécharger, installer et utiliser Nacho Display gratuitement pour un usage
 personnel et non commercial : projets personnels, études, essais, maquettes, site
 personnel sans activité commerciale.
 
@@ -26,7 +26,7 @@ est donnée par écrit et précise le projet qu'elle couvre.
   permette de les récupérer.
 
 4. Propriété
-Nacho reste la propriété de LaFleurStudio. Cette licence donne un droit
+Nacho Display reste la propriété de LaFleurStudio. Cette licence donne un droit
 d'utilisation, pas un droit de propriété.
 
 5. Aucune garantie
@@ -40,12 +40,12 @@ Signé : Jonathan Kern
 
 -----------------------------------------------------------------------------------
 
-END USER LICENSE — NACHO
+END USER LICENSE — NACHO DISPLAY
 © 2026 LaFleurStudio. All rights reserved.
-This license covers Nacho.
+This license covers Nacho Display.
 
 1. Personal use: free
-You may download, install and use Nacho free of charge for personal,
+You may download, install and use Nacho Display free of charge for personal,
 non-commercial use: personal projects, studies, tests, mock-ups, a personal website
 with no commercial activity.
 
@@ -68,7 +68,7 @@ writing and names the project it covers.
   extracted.
 
 4. Ownership
-Nacho remains the property of LaFleurStudio. This license grants a right of use,
+Nacho Display remains the property of LaFleurStudio. This license grants a right of use,
 not ownership.
 
 5. No warranty

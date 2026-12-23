@@ -1,4 +1,4 @@
-# Nacho
+# Nacho Display
 
 Police d'enseigne de LaFleurStudio, **dessinée à neuf**, d'après une enseigne lumineuse de six lettres.
 
@@ -23,8 +23,8 @@ Police d'enseigne de LaFleurStudio, **dessinée à neuf**, d'après une enseigne
 
 | Fichier | Ce que c'est |
 |---|---|
-| `fonts/variable/Nacho[DANS,GRIF,HAUT,TREM,slnt].ttf` | La variable, cinq curseurs |
-| `fonts/ttf/Nacho-Regular.ttf`, `Nacho-Italic.ttf` | Les deux fixes |
+| `fonts/variable/NachoDisplay[DANS,GRIF,HAUT,TREM,slnt].ttf` | La variable, cinq curseurs |
+| `fonts/ttf/NachoDisplay-Regular.ttf`, `NachoDisplay-Italic.ttf` | Les deux fixes |
 | `fonts/woff2/` | Les mêmes, pour le web |
 | `source/` | Le moteur : `lettres.py` (les polygones), `signes.py`, `glyphes.py`, `fabrique.py` |
 

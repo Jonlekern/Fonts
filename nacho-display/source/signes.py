@@ -1,4 +1,4 @@
-# La ponctuation, les signes, les accents et le diablotin de Nacho. Toujours des polygones.
+# La ponctuation, les signes, les accents et le diablotin de Nacho Display. Toujours des polygones.
 from formes import *
 from lettres import ETOILE, LETTRES
 

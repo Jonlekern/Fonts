@@ -1,4 +1,4 @@
-# La fabrique de Nacho : la police variable (Italique, Hauteur et trois curseurs sauvages) et les deux fixes (Regular, Italic).
+# La fabrique de Nacho Display : la police variable (Italique, Hauteur et trois curseurs sauvages) et les deux fixes (Regular, Italic).
 import os, math
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -14,7 +14,8 @@ from fontTools.varLib import instancer
 from glyphes import GLYPHES, CMAP, COURTES, familles, crenage_paire, NOMS_CHIFFRES
 from formes import H
 
-FAMILLE = 'Nacho'
+FAMILLE = 'Nacho Display'
+PS = 'NachoDisplay'              # le nom sans espace, pour les fichiers et le nom PostScript
 VERSION = '1.000'
 LICENCE = 'Free for personal use. Commercial use requires prior written permission from LaFleurStudio'
 PENTE = 12.0                       # degrés, à Italique plein
@@ -116,13 +117,13 @@ def code_kern():
 
 
 def _noms(italique, variable):
-    ps = f'{FAMILLE}-{"Italic" if italique else "Regular"}'
+    ps = f'{PS}-{"Italic" if italique else "Regular"}'
     return {'copyright': '© 2026 LaFleurStudio. All rights reserved.', 'familyName': FAMILLE,
             'styleName': 'Italic' if italique else 'Regular', 'uniqueFontIdentifier': f'{VERSION};LFST;{ps}',
             'fullName': FAMILLE + (' Italic' if italique else ''), 'version': f'Version {VERSION}',
             'psName': ps, 'manufacturer': 'LaFleurStudio', 'designer': 'Jonathan Kern',
             'vendorURL': 'https://jonlekern.github.io/Fonts/', 'licenseDescription': LICENCE,
-            'licenseInfoURL': 'https://github.com/Jonlekern/Fonts/blob/main/nacho/LICENCE.txt'}
+            'licenseInfoURL': 'https://github.com/Jonlekern/Fonts/blob/main/nacho-display/LICENCE.txt'}
 
 
 def master(base, pente, haut, kern, quoi=None):
@@ -173,19 +174,19 @@ def variable(sortie):
         s = SourceDescriptor(); s.font = master(base, 0, 0, kern, tag); s.location = {'Slant': 0, 'Hauteur': 0, **zero, nom: 100}
         s.name = 'g' + tag; ds.addSource(s)
     for nom, pente in (('Regular', 0), ('Italic', 1)):
-        i = InstanceDescriptor(); i.styleName = nom; i.familyName = FAMILLE; i.postScriptFontName = f'{FAMILLE}-{nom}'
+        i = InstanceDescriptor(); i.styleName = nom; i.familyName = FAMILLE; i.postScriptFontName = f'{PS}-{nom}'
         i.location = {'Slant': -PENTE * pente, 'Hauteur': 0, **zero}; ds.addInstance(i)
     vf, _, _ = varLib.build(ds, exclude=['STAT'])
     buildStatTable(vf, [
-        {'tag': 'slnt', 'name': 'Slant', 'values': [{'value': 0, 'name': 'Upright', 'flags': 2}, {'value': -PENTE, 'name': 'Tilt'}]},
-        {'tag': 'HAUT', 'name': 'Hauteur', 'values': [{'value': HAUT_MIN, 'name': 'Bas'}, {'value': 0, 'name': 'Normal', 'flags': 2}, {'value': HAUT_MAX, 'name': 'Haut'}]},
-    ] + [{'tag': tag, 'name': nom, 'values': [{'value': 0, 'name': 'Normal', 'flags': 2}, {'value': 100, 'name': tag.capitalize()}]} for tag, nom in GLITCHS],
+        {'tag': 'slnt', 'name': 'Slant', 'values': [{'value': 0, 'name': 'Upright', 'flags': 2}, {'value': -PENTE, 'name': 'T'}]},
+        {'tag': 'HAUT', 'name': 'Hauteur', 'values': [{'value': HAUT_MIN, 'name': 'B'}, {'value': 0, 'name': 'Normal', 'flags': 2}, {'value': HAUT_MAX, 'name': 'H'}]},
+    ] + [{'tag': tag, 'name': nom, 'values': [{'value': 0, 'name': 'Normal', 'flags': 2}, {'value': 100, 'name': tag[:2].capitalize()}]} for tag, nom in GLITCHS],
         elidedFallbackName=2, macNames=False)
     av = newTable('avar'); av.segments = {ax.axisTag: {-1.0: -1.0, 0.0: 0.0, 1.0: 1.0} for ax in vf['fvar'].axes}; vf['avar'] = av
-    _finitions(vf); vf['name'].setName(FAMILLE, 25, 3, 1, 0x409)
+    _finitions(vf); vf['name'].setName(PS, 25, 3, 1, 0x409)
     os.makedirs(os.path.join(sortie, 'variable'), exist_ok=True); os.makedirs(os.path.join(sortie, 'woff2'), exist_ok=True)
-    out = os.path.join(sortie, 'variable', f'{FAMILLE}[{AXES}].ttf'); vf.save(out)
-    w = TTFont(out); w.flavor = 'woff2'; w.save(os.path.join(sortie, 'woff2', f'{FAMILLE}[{AXES}].woff2'))
+    out = os.path.join(sortie, 'variable', f'{PS}[{AXES}].ttf'); vf.save(out)
+    w = TTFont(out); w.flavor = 'woff2'; w.save(os.path.join(sortie, 'woff2', f'{PS}[{AXES}].woff2'))
     return out
 
 
