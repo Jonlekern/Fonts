@@ -11,7 +11,7 @@ from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 from fontTools.designspaceLib import DesignSpaceDocument, AxisDescriptor, SourceDescriptor, InstanceDescriptor
 from fontTools import varLib
 from fontTools.varLib import instancer
-from glyphes import GLYPHES, CMAP, familles, crenage_paire, NOMS_CHIFFRES
+from glyphes import GLYPHES, CMAP, COURTES, familles, crenage_paire, NOMS_CHIFFRES
 from formes import H
 
 FAMILLE = 'Nacho'
@@ -109,6 +109,9 @@ def code_kern():
             k = crenage_paire(a, b)
             if k: L.append(f"  pos {cl('k', a)} {cl('k', b)} {k};")
     L.append('} kern;')
+    hautes = ' '.join(h for h, _ in COURTES); courtes = ' '.join(c for _, c in COURTES)
+    L += [f'@hautes = [{hautes}];', f'@courtes = [{courtes}];',
+          'feature calt {', "  sub @hautes @hautes' by @courtes;", '} calt;']      # la danse : dans un mot, une lettre sur deux est courte
     return 'languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n' + '\n'.join(L)
 
 

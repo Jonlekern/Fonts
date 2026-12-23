@@ -3,7 +3,8 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
 from fontTools.pens.recordingPen import RecordingPen
-from glyphes import GLYPHES, nom_de, crenage_paire
+from glyphes import GLYPHES, COURTES, nom_de, crenage_paire
+HAUTES = {h for h, _ in COURTES}
 
 
 def polys(p):
@@ -23,9 +24,10 @@ def ligne(txt, s, K=3):
     x = 40; pos = []; prec = None
     for c in txt:
         n = nom_de(c)
+        if n and prec in HAUTES and n in HAUTES: n = n + '.bas'      # la règle de la danse
         if n is None or n not in GLYPHES: continue
         p, ch = GLYPHES[n]
-        if prec: x += crenage_paire(prec, n)
+        if prec: x += crenage_paire(prec.replace('.bas', ''), n.replace('.bas', ''))
         pos.append((p, x)); x += ch; prec = n
     im = Image.new('L', (int((x + 40) * s * K), int(1250 * s * K)), 255); d = ImageDraw.Draw(im)
     for p, x0 in pos:
