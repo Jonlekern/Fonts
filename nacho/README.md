@@ -9,7 +9,8 @@ Police d'enseigne de LaFleurStudio, **dessinée à neuf**, d'après une enseigne
 - **Les règles** : des fûts très noirs (200 à 290 unités pour 700 de haut) qui s'évasent vers le pied ; des hauts et des bas qui penchent de quelques degrés ; des vides en coin (triangles, fentes) ; un bec en haut à droite du N et du H.
 - **Le crénage sur mesure** : entre deux lettres de l'enseigne, le blanc moyen (mesuré par tranches de 20 unités, chaque tranche plafonnée à 90) vaut toujours 81 à 85, et les encres ne s'approchent jamais à moins de 36. Chaque paire de la police est réglée pour retrouver ce blanc moyen de 83, sans descendre sous 36 ; deux fûts droits ne s'écartent pas de plus de 62. Les chiffres gardent leur chasse fixe.
 - **Le O** : c'est le C refermé, avec une étoile à huit branches au milieu. L'étoile sert aussi d'astérisque.
-- **Deux découpes par lettre** : chaque minuscule est la capitale découpée une deuxième fois, tournée de 2 à 4,5° et chaque sommet déplacé de quelques unités. Même hauteur.
+- **Deux découpes par lettre** : chaque minuscule est la capitale découpée une deuxième fois, tournée de 2 à 4,5° et chaque sommet déplacé de quelques unités.
+- **Des hauteurs qui dansent** : sur l'enseigne, les lettres ne sont ni posées sur la même ligne ni de la même hauteur (le N flotte à 22 unités, le A fait 685 de haut, le H 715). Chaque lettre dessinée monte ou descend donc un peu (de −16 à +24 unités) et change un peu de hauteur (de 95,5 % à 103 %). M, A, N, C, H et O gardent leur place exacte de l'enseigne.
 - **Deux diablotins** : dessinés à neuf, sur les accolades `{` et `}`.
 - **Cinq curseurs** :
   - Italique (`slnt`, de 0 à −12, soit 12° de pente) ;

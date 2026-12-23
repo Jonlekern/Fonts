@@ -4,7 +4,7 @@ import math, random, unicodedata, zlib
 from functools import lru_cache
 from fontTools import agl
 from formes import *
-from lettres import LETTRES, CHIFFRES, QUEUE_Q
+from lettres import LETTRES, RELEVE, CHIFFRES, QUEUE_Q
 from signes import SIGNES, ACCENTS, DESSOUS, ESPACANTS, P
 
 APP = 30                 # l'approche de chaque côté d'une lettre
@@ -38,21 +38,25 @@ def deuxieme_decoupe(conts, c):
     return [[(x, (y - bas) * k) for x, y in p] for p in out]
 
 
-def _pose(conts):
-    """Le relevé de l'enseigne n'est pas toujours posé sur la ligne : on le pose."""
-    bas = min(y for _, y in conts[0])
-    return [[(x, y - bas) for x, y in p] for p in conts] if bas > 10 else conts
+SAUT, TAILLE = (-16, 24), (0.955, 1.03)     # sur l'enseigne, les lettres ne sont ni posées sur la même ligne ni de la même hauteur
+
+
+def danse(conts, c):
+    """La lettre monte ou descend un peu et change un peu de hauteur, comme sur l'enseigne. Le hasard est fixé par lettre."""
+    rnd = random.Random(zlib.crc32(('danse' + c).encode()))
+    dy = rnd.uniform(*SAUT); k = rnd.uniform(*TAILLE)
+    return [[(x, y * k + dy) for x, y in p] for p in conts]
 
 
 def _lettre(c, bas=False):
-    conts = _pose(LETTRES[c])
+    conts = LETTRES[c]
     if bas:
-        conts = deuxieme_decoupe(conts, c)
+        conts = danse(deuxieme_decoupe(conts, c), c.lower())
+    elif c not in RELEVE:                      # M A N C H O gardent la place exacte qu'ils ont sur l'enseigne
+        conts = danse(conts, c)
     p = P(*conts)
     if c == 'Q':
-        q = QUEUE_Q if not bas else deuxieme_decoupe([QUEUE_Q], 'q')[0]
-        q = QUEUE_Q
-        p = plus(p, poly(q))
+        p = plus(p, poly(danse([QUEUE_Q], 'q' if bas else 'Q')[0]))
     return p
 
 
@@ -123,7 +127,7 @@ def _table():
         bas = c.lower() if c != 'ẞ' else 'ß'
         if bas != c: ajoute(bas, _base(bas))
     ajoute('ı', _base('ı')); ajoute('ȷ', _base('ȷ'))
-    for c, conts in CHIFFRES.items(): ajoute(c, P(*conts), _chiffre)
+    for c, conts in CHIFFRES.items(): ajoute(c, P(*danse(conts, c)), _chiffre)
     for c, f in SIGNES.items(): ajoute(c, f())
     for c in ACCENTUEES:
         ajoute(c, _accentuee(c))
