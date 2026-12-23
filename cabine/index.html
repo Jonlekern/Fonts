@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cabine</title>
-<meta name="description" content="Cabine : des capitales pleines, le vide réduit à un cheveu blanc, d'après une enseigne de photomaton. Variable : Italique et Hauteur. Gratuit en perso. Par LaFleurStudio.">
+<meta name="description" content="Cabine : des capitales en deux pièces séparées par une bande, mesurées sur l'enseigne d'un photomaton de Budapest. Variable : Italique, Hauteur et trois curseurs glitch. Gratuit en perso. Par LaFleurStudio.">
 <link rel="stylesheet" href="../shared/site.css">
 <style>
-@font-face{font-family:"Cabine";font-display:swap;src:url("fonts/woff2/Cabine[HAUT,slnt].woff2") format("woff2")}
+@font-face{font-family:"Cabine";font-display:swap;src:url("fonts/woff2/Cabine[ANGL,BAND,HAUT,TOUR,slnt].woff2") format("woff2")}
 /* Cabine partout sur sa propre page */
 .brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,#tester-text,.glyphs div,.demo .row span{font-family:"Cabine",var(--sans)}
 .brand{font-size:18px;letter-spacing:.02em}
@@ -16,7 +16,7 @@ section > .wrap > h2{font-size:clamp(24px,4.4vw,50px)}
 .card b{font-size:clamp(15px,4.2vw,22px);overflow-wrap:anywhere}
 .hero h1{font-family:"Cabine";font-weight:400;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter))/4.2);line-height:1.2;
   animation:pose 6s ease-in-out infinite alternate}
-@keyframes pose{0%,20%{font-variation-settings:"slnt" 0,"HAUT" 0}80%,100%{font-variation-settings:"slnt" -14,"HAUT" -100}}
+@keyframes pose{0%,25%{font-variation-settings:"slnt" 0,"HAUT" 0,"BAND" 0,"TOUR" 0,"ANGL" 0}50%{font-variation-settings:"slnt" 0,"HAUT" 0,"BAND" 0,"TOUR" 100,"ANGL" 0}75%,100%{font-variation-settings:"slnt" -14,"HAUT" -40,"BAND" 70,"TOUR" 0,"ANGL" 100}}
 @media (prefers-reduced-motion:reduce){.hero h1{animation:none}}
 .wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/7.2);line-height:1.3}
 @media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/7.2)}}
@@ -53,10 +53,10 @@ section > .wrap > h2{font-size:clamp(24px,4.4vw,50px)}
       <p class="label">LaFleurStudio · 2026 · Enseigne</p>
       <h1 style="margin-top:18px">CABINE</h1>
       <div class="lede">
-        <p><strong>Des lettres pleines. Le vide n'est plus qu'un cheveu blanc.</strong> Dessinée à neuf, d'après l'enseigne d'une cabine de photomaton trouvée à Budapest. Tout en capitales, avec deux curseurs : <strong>Italique</strong> et <strong>Hauteur</strong>.</p>
+        <p><strong>Chaque lettre est faite de deux pièces, séparées par une bande.</strong> Dessinée à neuf, d'après l'enseigne d'une cabine de photomaton trouvée à Budapest et mesurée lettre par lettre. Tout en capitales, avec cinq curseurs : <strong>Italique</strong>, <strong>Hauteur</strong> et trois <strong>glitchs</strong>.</p>
       </div>
       <div class="facts">
-        <span>Enseigne</span><span>Capitales</span><span>Variable</span><span>Italique 0 → 14°</span><span>Hauteur −100 → +40</span><span>Regular + Italic</span><span>Langues d'Europe de l'Ouest et plus</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+        <span>Enseigne</span><span>Capitales</span><span>Variable</span><span>Italique 0 → 14°</span><span>Hauteur −100 → +40</span><span>Glitch : Bande, Rotation, Angles</span><span>Regular + Italic</span><span>Langues d'Europe de l'Ouest et plus</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
       </div>
     </div>
   </div>
@@ -64,7 +64,7 @@ section > .wrap > h2{font-size:clamp(24px,4.4vw,50px)}
   <section id="styles">
     <div class="wrap">
       <h2>Les styles</h2>
-      <p class="intro">Une seule graisse, la plus noire possible. Les deux curseurs font le reste : la lettre se penche, s'aplatit ou s'allonge.</p>
+      <p class="intro">Une seule graisse, la plus noire possible. Les curseurs font le reste : la lettre se penche, s'aplatit, s'allonge, ou se détraque.</p>
       <div class="weights" id="weights"></div>
     </div>
   </section>
@@ -77,11 +77,14 @@ section > .wrap > h2{font-size:clamp(24px,4.4vw,50px)}
         <div class="axes">
           <label><span><b>Italique</b> <output id="oi">0</output>°</span><input id="ti" type="range" min="0" max="14" step="0.5" value="0" aria-label="Italique"></label>
           <label><span><b>Hauteur</b> <output id="oh">0</output></span><input id="th" type="range" min="-100" max="40" value="0" aria-label="Hauteur"></label>
+          <label><span><b>Bande</b> <output id="ob">0</output></span><input id="tb" type="range" min="0" max="100" value="0" aria-label="Bande"></label>
+          <label><span><b>Rotation</b> <output id="or">0</output></span><input id="tr" type="range" min="0" max="100" value="0" aria-label="Rotation"></label>
+          <label><span><b>Angles</b> <output id="oa">0</output></span><input id="ta" type="range" min="0" max="100" value="0" aria-label="Angles"></label>
           <label><span><b>Taille</b></span><input id="tz" type="range" min="16" max="220" value="64" aria-label="Taille"></label>
         </div>
         <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
       </div>
-      <p class="hint">Les minuscules donnent les mêmes lettres que les capitales. Hauteur −100 : la lettre fait 55 % de sa hauteur. Hauteur +40 : 118 %.</p>
+      <p class="hint">Les minuscules donnent les mêmes lettres que les capitales. Hauteur −100 : la lettre fait 55 % de sa hauteur. Hauteur +40 : 118 %. Les trois glitchs : une bande noire traverse le mot, un morceau de chaque lettre tourne, ou tous les morceaux prennent un angle au hasard.</p>
     </div>
   </section>
 
@@ -97,29 +100,29 @@ section > .wrap > h2{font-size:clamp(24px,4.4vw,50px)}
   <section id="origine">
     <div class="wrap">
       <h2>Comment on l'a faite</h2>
-      <p class="intro"><strong>Une enseigne lumineuse à Budapest, six lettres : PHOTOS.</strong> On en a gardé le principe, pas le tracé, et on a dessiné tout le reste de l'alphabet avec.</p>
+      <p class="intro"><strong>Une enseigne lumineuse à Budapest, six lettres : PHOTOS.</strong> On l'a mesurée lettre par lettre, on en a tiré la règle, et on a dessiné tout le reste de l'alphabet avec.</p>
 
       <div class="steps">
 
         <div class="step">
           <div>
-            <h3>Le vide en cheveu</h3>
-            <p>Chaque lettre est une silhouette pleine : un bloc, un disque, un demi-disque. Le blanc qui est d'habitude à l'intérieur est réduit à <strong>un trait fin</strong>. Le O est un disque fendu, le H un bloc avec deux entailles.</p>
+            <h3>Deux pièces et une bande</h3>
+            <p>Sur l'enseigne, aucune lettre n'a de vide à l'intérieur. Chacune est faite de <strong>deux pièces pleines</strong> séparées par une bande. Le P : un fût, et sa panse à part. Le O : un vrai cercle coupé en deux. Le T : une barre, et le fût détaché dessous.</p>
           </div>
-          <div class="demo" aria-label="Le vide en cheveu">
-            <div class="row"><small>Disques</small><span>OCGQ</span></div>
-            <div class="row"><small>Blocs</small><span>HEMN</span></div>
+          <div class="demo" aria-label="Les cinq lettres de l'enseigne">
+            <div class="row"><small>L'enseigne</small><span>PHOTOS</span></div>
+            <div class="row"><small>Le H : deux blocs et un tenon</small><span>HAUT</span></div>
           </div>
         </div>
 
         <div class="step">
           <div>
-            <h3>Le S</h3>
-            <p>Un 8 tranché en biais, comme sur l'enseigne. Deux disques l'un sur l'autre, le petit en haut, le gros en bas. La même diagonale les coupe : celui du haut garde le dessus, celui du bas le dessous.</p>
+            <h3>Le reste de l'alphabet</h3>
+            <p>Les 21 autres lettres suivent la même règle. Le B : un fût et deux demi-disques. Le N et le Z : un bloc tranché en biais. Le M : deux blocs et un coin entre eux. Le S de l'enseigne est un 8 tranché en biais ; le zéro reprend l'idée pour ne pas être confondu avec le O.</p>
           </div>
-          <div class="demo" aria-label="Le S">
-            <div class="row"><small>Le S</small><span class="gros">S</span></div>
-            <div class="row"><small>En mot</small><span>BUDAPEST</span></div>
+          <div class="demo" aria-label="Le reste de l'alphabet">
+            <div class="row"><small>Fûts et demi-disques</small><span>BDPR</span></div>
+            <div class="row"><small>Tranchés en biais</small><span>NZS0</span></div>
           </div>
         </div>
 
@@ -136,13 +139,25 @@ section > .wrap > h2{font-size:clamp(24px,4.4vw,50px)}
 
         <div class="step">
           <div>
-            <h3>Deux curseurs</h3>
+            <h3>Italique et Hauteur</h3>
             <p><strong>Italique</strong> penche la lettre jusqu'à 14°. <strong>Hauteur</strong> l'aplatit ou l'allonge sans toucher à sa largeur : les mots gardent leur longueur.</p>
           </div>
-          <div class="demo" aria-label="Les curseurs">
+          <div class="demo" aria-label="Italique et Hauteur">
             <div class="row"><small>Hauteur +40</small><span style="font-variation-settings:'HAUT' 40">VEVEY</span></div>
             <div class="row"><small>Hauteur −100</small><span style="font-variation-settings:'HAUT' -100">VEVEY</span></div>
             <div class="row"><small>Italique 14° · Hauteur −50</small><span style="font-variation-settings:'slnt' -14,'HAUT' -50">4 POSES</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Trois glitchs</h3>
+            <p>Comme les pièces sont détachées, on peut les déranger. <strong>Bande</strong> : une bande noire traverse le mot à mi-hauteur. <strong>Rotation</strong> : un seul morceau de chaque lettre tourne, le reste ne bouge pas. <strong>Angles</strong> : chaque morceau prend un angle au hasard.</p>
+          </div>
+          <div class="demo" aria-label="Les trois glitchs">
+            <div class="row"><small>Bande 100</small><span style="font-variation-settings:'BAND' 100">BUDAPEST</span></div>
+            <div class="row"><small>Rotation 100</small><span style="font-variation-settings:'TOUR' 100">BUDAPEST</span></div>
+            <div class="row"><small>Angles 100</small><span style="font-variation-settings:'ANGL' 100">BUDAPEST</span></div>
           </div>
         </div>
 
@@ -156,18 +171,19 @@ section > .wrap > h2{font-size:clamp(24px,4.4vw,50px)}
       <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
       <div class="dl">
         <a class="card" href="Cabine.zip" download><b>CABINE.ZIP</b><span>La variable, Regular et Italic (TTF) + licence</span></a>
-        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/cabine/fonts/variable"><b>VARIABLE</b><span>Un seul fichier, deux curseurs</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/cabine/fonts/variable"><b>VARIABLE</b><span>Un seul fichier, cinq curseurs</span></a>
         <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/cabine/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
         <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/cabine/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
       </div>
       <details class="code-web">
 <summary class="label">Installation sur un site web</summary>
 <pre><code>@font-face { font-family: "Cabine";
-  src: url("Cabine[HAUT,slnt].woff2") format("woff2"); }
+  src: url("Cabine[ANGL,BAND,HAUT,TOUR,slnt].woff2") format("woff2"); }
 h1 { font-family: "Cabine";
   /* slnt : italique de 0 (droite) à -14 (penchée de 14°)
-     HAUT : hauteur de -100 (aplatie) à 40 (allongée) */
-  font-variation-settings: "slnt" -14, "HAUT" -50; }</code></pre>
+     HAUT : hauteur de -100 (aplatie) à 40 (allongée)
+     BAND, TOUR, ANGL : les trois glitchs, de 0 à 100 */
+  font-variation-settings: "slnt" -14, "HAUT" -50, "TOUR" 60; }</code></pre>
 </details>
     </div>
   </section>
@@ -181,19 +197,21 @@ h1 { font-family: "Cabine";
 </footer>
 
 <script>
-const fv = (i, h) => `'slnt' ${-i}, 'HAUT' ${h}`;
+const fv = (i, h, b = 0, r = 0, a = 0) => `'slnt' ${-i}, 'HAUT' ${h}, 'BAND' ${b}, 'TOUR' ${r}, 'ANGL' ${a}`;
 window.SPECIMEN = {
   family: "Cabine",
   sample: "PHOTOS",
   styles: [
     {n: "Regular", w: 400, label: "Hauteur 0", fvs: fv(0, 0)}, {n: "Italic", w: 400, label: "Italique 14°", fvs: fv(14, 0)},
     {n: "Bas", w: 400, label: "Hauteur −100", fvs: fv(0, -100)}, {n: "Bas Italic", w: 400, label: "Hauteur −100 · 14°", fvs: fv(14, -100)},
-    {n: "Haut", w: 400, label: "Hauteur +40", fvs: fv(0, 40)}, {n: "Haut Italic", w: 400, label: "Hauteur +40 · 14°", fvs: fv(14, 40)}
+    {n: "Haut", w: 400, label: "Hauteur +40", fvs: fv(0, 40)}, {n: "Haut Italic", w: 400, label: "Hauteur +40 · 14°", fvs: fv(14, 40)},
+    {n: "Bande", w: 400, label: "Glitch Bande 100", fvs: fv(0, 0, 100)}, {n: "Rotation", w: 400, label: "Glitch Rotation 100", fvs: fv(0, 0, 0, 100)},
+    {n: "Angles", w: 400, label: "Glitch Angles 100", fvs: fv(0, 0, 0, 0, 100)}
   ],
   glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" +
     "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞ" +
     ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$€£¥¢©®™§¶°+−×÷=<>",
-  glyphChips: [0, 1, 2, 4],
+  glyphChips: [0, 1, 2, 7, 8],
   glyphDefault: 0
 };
 </script>
@@ -201,15 +219,16 @@ window.SPECIMEN = {
 <script src="../shared/titres.js"></script>
 <script>
 (() => {
-  const i = document.getElementById("ti"), h = document.getElementById("th"), z = document.getElementById("tz");
-  const t = document.getElementById("tester-text"), oi = document.getElementById("oi"), oh = document.getElementById("oh");
+  const $ = id => document.getElementById(id);
+  const i = $("ti"), h = $("th"), b = $("tb"), r = $("tr"), a = $("ta"), z = $("tz"), t = $("tester-text");
   const apply = () => {
-    t.style.fontVariationSettings = fv(i.value, h.value);
+    t.style.fontVariationSettings = fv(i.value, h.value, b.value, r.value, a.value);
     t.style.fontSize = z.value + "px";
-    oi.textContent = i.value; oh.textContent = +h.value > 0 ? "+" + h.value : String(h.value).replace("-", "−");
+    $("oi").textContent = i.value; $("oh").textContent = +h.value > 0 ? "+" + h.value : String(h.value).replace("-", "−");
+    $("ob").textContent = b.value; $("or").textContent = r.value; $("oa").textContent = a.value;
   };
   z.value = Math.min(64, Math.max(16, Math.round((t.clientWidth || 340) / 15)));
-  [i, h, z].forEach(e => e.addEventListener("input", apply));
+  [i, h, b, r, a, z].forEach(e => e.addEventListener("input", apply));
   apply();
 })();
 </script>

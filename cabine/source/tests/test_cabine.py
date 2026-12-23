@@ -6,7 +6,7 @@ from fontTools.ttLib import TTFont
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(ICI))
 RACINE = os.path.dirname(os.path.dirname(ICI))
-VAR = os.path.join(RACINE, 'fonts', 'variable', 'Cabine[HAUT,slnt].ttf')
+VAR = os.path.join(RACINE, 'fonts', 'variable', 'Cabine[ANGL,BAND,HAUT,TOUR,slnt].ttf')
 FIXES = sorted(glob.glob(os.path.join(RACINE, 'fonts', 'ttf', '*.ttf')))
 
 
@@ -16,7 +16,7 @@ def test_deux_fixes():
 
 def test_axes():
     axes = {a.axisTag: (a.minValue, a.defaultValue, a.maxValue) for a in TTFont(VAR)['fvar'].axes}
-    assert axes == {'slnt': (-14, 0, 0), 'HAUT': (-100, 0, 40)}
+    assert axes == {'slnt': (-14, 0, 0), 'HAUT': (-100, 0, 40), 'BAND': (0, 0, 100), 'TOUR': (0, 0, 100), 'ANGL': (0, 0, 100)}
 
 
 @pytest.mark.parametrize('chemin', FIXES + [VAR])
@@ -38,5 +38,19 @@ def test_chiffres_chasse_fixe():
 
 def test_hauteur_garde_la_largeur():
     from fontTools.varLib.instancer import instantiateVariableFont
-    a = TTFont(VAR)['hmtx']; b = instantiateVariableFont(TTFont(VAR), {'slnt': 0, 'HAUT': -100})['hmtx']
+    a = TTFont(VAR)['hmtx']; b = instantiateVariableFont(TTFont(VAR), {'HAUT': -100})['hmtx']
     assert all(a[g][0] == b[g][0] for g in ('A', 'O', 'S', 'M'))
+
+
+def test_glitchs_gardent_la_largeur():
+    from fontTools.varLib.instancer import instantiateVariableFont
+    a = TTFont(VAR)['hmtx']
+    for axe in ('BAND', 'TOUR', 'ANGL'):
+        b = instantiateVariableFont(TTFont(VAR), {axe: 100})['hmtx']
+        assert all(a[g][0] == b[g][0] for g in ('A', 'O', 'S', 'M')), axe
+
+
+def test_fixes_sans_bande():
+    """Dans les fixes, le grain de la bande est retiré : le O a deux contours, ses deux moitiés."""
+    for chemin in FIXES:
+        assert TTFont(chemin)['glyf']['O'].numberOfContours == 2

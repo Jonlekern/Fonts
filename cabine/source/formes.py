@@ -3,8 +3,8 @@ import math
 from pathops import Path, PathOp, op
 
 H = 700             # hauteur des capitales
-C = 18              # le cheveu : l'épaisseur du trait blanc
-F = 200             # un fût
+C = 44              # la bande : le blanc qui sépare les deux pièces d'une lettre (mesuré sur l'enseigne : de 28 à 58)
+F = 245             # un fût (mesuré sur l'enseigne)
 K = 0.5522847498    # arc de cercle en courbe
 
 

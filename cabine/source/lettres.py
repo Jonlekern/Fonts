@@ -1,95 +1,66 @@
 # Les lettres et les chiffres de Cabine. Chaque fonction rend la silhouette de la lettre, posée à gauche sur x = 0.
-# Le principe : la lettre est pleine, son vide est réduit à un cheveu blanc.
+# Le principe, mesuré sur l'enseigne : une lettre est faite de deux ou trois pièces pleines (bloc, disque, demi-disque,
+# triangle), séparées par une bande blanche. Il n'y a pas de vide intérieur.
 import math
 from formes import *
 
-FUT = 245           # la largeur d'un fût, mesurée sur l'enseigne
+FUT = F             # la largeur d'un fût
+R = 358             # le rayon d'un rond : un vrai cercle, un peu plus haut que les capitales
+G_ = 4000
 
+
+def bande_v(x, y0=-G_, y1=G_, e=C):
+    return rect(x - e / 2, y0, x + e / 2, y1)
+
+
+def bande_h(y, x0=-G_, x1=G_, e=C):
+    return rect(x0, y - e / 2, x1, y + e / 2)
+
+
+def bande(x0, y0, x1, y1, e=C):
+    """Une bande droite, prolongée loin au-delà de ses deux points."""
+    d = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / d, (y1 - y0) / d
+    return cheveu(x0 - ux * G_, y0 - uy * G_, x1 + ux * G_, y1 + uy * G_, e)
+
+
+def rond():
+    return ell(R, H / 2, R, R)
+
+
+def peigne(x0, x1, court=40):
+    """Un bloc à trois dents vers la droite (E) : deux fentes, la dent du milieu un peu plus courte."""
+    d = (H - 2 * C) / 3
+    return moins(rect(0, 0, x1, H), rect(x0, d, G_, d + C), rect(x0, 2 * d + C, G_, 2 * d + 2 * C), rect(x1 - court, d + C, G_, 2 * d + C))
+
+
+# --- les cinq lettres de l'enseigne, mesurées
 
 def P():
-    """Mesuré sur l'enseigne : le fût, et la panse à part, un demi-disque détaché du fût par une bande."""
+    """Le fût, et la panse à part : un demi-disque détaché du fût."""
     return plus(rect(0, 0, FUT, H), demi(FUT + 40, H - 260, 290, 260, 'd'))
 
 
-def A():
-    """Deux entailles sur l'axe : celle du bas sépare les jambes, celle du haut est le contrepoinçon."""
-    return moins(poly([(0, 0), (225, H), (375, H), (600, 0)]), cheveu(300, -10, 300, 235), cheveu(300, 325, 300, 520))
-
-
-def B():
-    return moins(plus(rect(0, 0, 230, H), demi(230, 520, 180, 180, 'd'), demi(230, 205, 205, 205, 'd')),
-                 cheveu(115, 520, 270, 520), cheveu(115, 205, 290, 205))
-
-
-def Cc():
-    return moins(ell(310, 350, 310, 360), cheveu(300, 350, 640, 350))
-
-
-def D():
-    return moins(plus(rect(0, 0, 160, H), demi(160, 350, 340, 350, 'd')), cheveu(185, 150, 185, 550))
-
-
-def E():
-    return moins(rect(0, 0, 400, H), cheveu(170, 470, 410, 470), cheveu(170, 230, 410, 230))
-
-
-def Ff():
-    """La barre du milieu s'élargit un peu vers la droite."""
-    return plus(rect(0, 0, F, H), rect(F, 540, 400, H), poly([(F, 335), (390, 305), (390, 430), (F, 400)]))
-
-
-def G():
-    return moins(ell(310, 350, 310, 360), cheveu(300, 350, 640, 350), cheveu(309, 350, 309, 170))
-
-
 def Hh():
-    """Mesuré sur l'enseigne : deux blocs séparés par une bande ; la barre est un petit tenon qui sort du bloc de gauche."""
+    """Deux blocs séparés par une bande ; la barre est un petit tenon qui sort du bloc de gauche."""
     return plus(rect(0, 0, FUT, H), rect(FUT + 58, 0, 2 * FUT + 58, H), rect(FUT, 353, FUT + 29, 469))
 
 
-def I():
-    return rect(0, 0, F, H)
-
-
-def J():
-    return moins(plus(rect(190, 200, 390, H), demi(195, 200, 195, 200, 'b')), cheveu(190, 210, 190, 110))
-
-
-def Kk():
-    return plus(rect(0, 0, F, H), poly([(190, 250), (190, 470), (370, H), (560, H)]), poly([(200, 380), (330, 440), (580, 0), (400, 0)]))
-
-
-def L():
-    return plus(rect(0, 0, F, H), rect(F, 0, 400, 160))
-
-
-def M():
-    return moins(rect(0, 0, 660, H), cheveu(330, 330, 330, H + 10), cheveu(215, -10, 215, 300), cheveu(445, -10, 445, 300))
-
-
-def N():
-    return moins(rect(0, 0, 500, H), cheveu(180, -10, 180, 400), cheveu(320, 300, 320, H + 10))
-
-
 def O():
-    """Mesuré sur l'enseigne : un vrai cercle, fendu en son milieu par une bande verticale."""
-    return moins(ell(358, 350, 358, 358), rect(358 - 25, -20, 358 + 25, H + 20))
+    """Un vrai cercle, fendu en son milieu."""
+    return moins(rond(), bande_v(R, e=50))
 
 
-def Q():
-    return moins(plus(ell(320, 350, 320, 360), poly([(360, 150), (480, 150), (660, -70), (540, -70)])), cheveu(250, -20, 250, H + 20))
-
-
-def R():
-    return moins(plus(rect(0, 0, F, H), rect(F, 300, 235, H), demi(235, 500, 200, 200, 'd'), poly([(F, 330), (350, 330), (490, 0), (310, 0)])),
-                 cheveu(110, 400, 250, 400), cheveu(F + 9, -10, F + 9, 290))
+def T():
+    """Une barre aux coins du bas arrondis, et le fût dessous, détaché."""
+    w, yb, r = 520, H - 235, 40
+    barre = plus(rect(0, yb + r, w, H), rect(r, yb, w - r, H), ell(r, yb + r, r), ell(w - r, yb + r, r))
+    return plus(barre, rect(139, 0, 381, yb - 28))
 
 
 def S(w=560, h=H):
-    """Mesuré sur l'enseigne : un 8 tranché en biais. Deux disques l'un sur l'autre, le petit en haut, le gros en bas ;
-    une bande en diagonale les sépare : le disque du haut garde ce qui est au-dessus, celui du bas ce qui est en dessous."""
-    a = math.radians(38.4); ux, uy = math.cos(a), math.sin(a); nx, ny = -uy, ux; G_ = 3000; g = 50
-    mx = 300; my = 0.792 * mx + 168.4 - g / 2 / ux                 # un point de l'axe de la bande
+    """Un 8 tranché en biais : deux disques l'un sur l'autre, le petit en haut, le gros en bas, séparés par une bande."""
+    a = math.radians(38.4); ux, uy = math.cos(a), math.sin(a); nx, ny = -uy, ux; g = 50
+    mx = 300; my = 0.792 * mx + 168.4 - g / 2 / ux
     def cote(sg):
         px, py = mx + sg * nx * g / 2, my + sg * ny * g / 2
         p0 = (px - ux * G_, py - uy * G_); p1 = (px + ux * G_, py + uy * G_)
@@ -99,114 +70,219 @@ def S(w=560, h=H):
     return bouge(plus(haut, bas), 0, 0, w / 560, h / H)
 
 
-def T():
-    """Mesuré sur l'enseigne : deux pièces. Une barre aux coins du bas arrondis, et le fût dessous, détaché."""
-    w, yb, r = 520, H - 235, 40
-    barre = plus(rect(0, yb + r, w, H), rect(r, yb, w - r, H), ell(r, yb + r, r), ell(w - r, yb + r, r))
-    return plus(barre, rect(139, 0, 381, yb - 28))
+# --- le reste de l'alphabet, sur la même règle
+
+def A():
+    """Comme le H : deux moitiés séparées par une bande, et un tenon pour la barre."""
+    w = 660; t = poly([(0, 0), (250, H), (w - 250, H), (w, 0)])
+    return plus(moins(t, bande_v(w / 2, e=50)), rect(w / 2 - 25, 150, w / 2 + 4, 266))
+
+
+def B():
+    """Le fût, et deux demi-disques détachés, l'un sur l'autre."""
+    h = (H - C) / 2
+    return plus(rect(0, 0, FUT, H), demi(FUT + 40, H - h / 2, 250, h / 2, 'd'), demi(FUT + 40, h / 2, 285, h / 2, 'd'))
+
+
+def Cc():
+    """Le O, avec une bouche à droite."""
+    return moins(O(), rect(R, 235, G_, 465))
+
+
+def D():
+    """Le fût, et un demi-disque de toute la hauteur."""
+    return plus(rect(0, 0, FUT, H), demi(FUT + 40, H / 2, 320, H / 2, 'd'))
+
+
+def E():
+    return peigne(FUT, 500)
+
+
+def Ff():
+    """Le bras du haut tient au fût ; la barre du milieu s'élargit un peu vers la droite."""
+    d = (H - 2 * C) / 3
+    return plus(rect(0, 0, FUT, H), rect(FUT, 2 * d + 2 * C, 500, H), poly([(FUT, d + C + 50), (450, d + C - 6), (450, 2 * d + C), (FUT, 2 * d + C)]))
+
+
+def G():
+    """Le C, dont la mâchoire du bas remonte en barre."""
+    return plus(Cc(), dans(rond(), rect(R + 25, 235, G_, 330)))
+
+
+def I():
+    return rect(0, 0, FUT, H)
+
+
+def J():
+    """Le fût, et le crochet dessous : un demi-disque détaché."""
+    r = 262
+    return plus(rect(2 * r - FUT, r + C, 2 * r, H), demi(r, r, r, r, 'b'))
+
+
+def _bras(haut):
+    p = poly([(0, C / 2), (0, 210), (118, H / 2), (330, H / 2)])
+    return bouge(p, FUT + 40, H / 2) if haut else bouge(p, FUT + 40, H / 2, 1, -1)
+
+
+def Kk():
+    """Le fût, et deux bras détachés, l'un vers le haut, l'autre vers le bas."""
+    return plus(rect(0, 0, FUT, H), _bras(True), _bras(False))
+
+
+def L():
+    """Le fût, et le pied à part."""
+    return plus(rect(0, 0, FUT, H), rect(FUT + 40, 0, 500, 200))
+
+
+def M():
+    """Deux blocs, et un coin qui descend entre eux."""
+    b = 225; l = 250
+    return plus(rect(0, 0, b, H), rect(b + 2 * C + l, 0, 2 * b + 2 * C + l, H), poly([(b + C, H), (b + C + l, H), (b + C + l / 2, 250)]))
+
+
+def N():
+    """Un bloc tranché en biais, du haut à gauche au bas à droite."""
+    return moins(rect(0, 0, 560, H), bande(190, H, 370, 0, 50))
+
+
+def Q():
+    """Le O, et une queue détachée, en bas à droite."""
+    queue = moins(poly([(430, 150), (570, 150), (760, -80), (620, -80)]), ell(R, H / 2, R + C, R + C))
+    return plus(O(), queue)
+
+
+def R_():
+    """Le P, et une jambe détachée sous la panse."""
+    y = H - 520 - C
+    return plus(P(), poly([(FUT + 40, y), (FUT + 190, y), (FUT + 360, 0), (FUT + 40, 0)]))
 
 
 def U():
-    return moins(plus(rect(0, 240, 480, H), demi(240, 240, 240, 250, 'b')), cheveu(240, 250, 240, H + 10))
+    """Deux moitiés, comme le O, mais droites en haut."""
+    r = 270
+    return moins(plus(rect(0, r, 2 * r, H), demi(r, r, r, r + 4, 'b')), bande_v(r, e=50))
 
 
 def V():
-    return moins(poly([(0, H), (225, 0), (375, 0), (600, H)]), cheveu(300, 330, 300, H + 10))
+    """Un triangle sur la pointe, fendu au milieu."""
+    w = 660
+    return moins(poly([(0, H), (w, H), (w / 2 + 70, 0), (w / 2 - 70, 0)]), bande_v(w / 2, e=50))
 
 
 def W():
-    return moins(poly([(0, H), (150, 0), (690, 0), (840, H)]), cheveu(290, 370, 290, H + 10), cheveu(550, 370, 550, H + 10), cheveu(420, -10, 420, 330))
+    """Le M à l'envers : deux blocs en biais, et un coin qui monte entre eux."""
+    b = 225; l = 250
+    return plus(rect(0, 0, b, H), rect(b + 2 * C + l, 0, 2 * b + 2 * C + l, H), poly([(b + C, 0), (b + C + l, 0), (b + C + l / 2, 450)]))
 
 
 def X():
-    a = poly([(0, 0), (190, 0), (580, H), (390, H)])
-    return plus(a, miroir(a, 290))
+    """Deux triangles pointe contre pointe."""
+    w = 600; y = H / 2
+    return plus(poly([(0, H), (w, H), (w / 2 + 60, y + C / 2), (w / 2 - 60, y + C / 2)]), poly([(0, 0), (w, 0), (w / 2 + 60, y - C / 2), (w / 2 - 60, y - C / 2)]))
 
 
 def Y():
-    return moins(poly([(0, H), (580, H), (390, 320), (390, 0), (190, 0), (190, 320)]), cheveu(290, 410, 290, H + 10))
+    """Un triangle sur la pointe, et le fût dessous, détaché."""
+    w = 620; y = 320
+    return plus(poly([(0, H), (w, H), (w / 2 + FUT / 2, y + C), (w / 2 - FUT / 2, y + C)]), rect(w / 2 - FUT / 2, 0, w / 2 + FUT / 2, y))
 
 
 def Z():
-    return poly([(0, H), (520, H), (520, 545), (250, 155), (520, 155), (520, 0), (0, 0), (0, 155), (270, 545), (0, 545)])
+    """Un bloc tranché en biais, du bas à gauche au haut à droite."""
+    return moins(rect(0, 0, 540, H), bande(60, 0, 480, H, 50))
 
 
 # --- les lettres en plus
 
 def AE():
-    return moins(poly([(0, 0), (270, H), (760, H), (760, 0)]), cheveu(330, -10, 330, 235), cheveu(330, 325, 330, 520),
-                 cheveu(530, 470, 770, 470), cheveu(530, 230, 770, 230))
+    g = moins(poly([(0, 0), (250, H), (330, H), (330, 0)]), rect(330, -G_, G_, G_))
+    return plus(g, rect(330, 150, 330 + 29, 266), bouge(peigne(190, 420), 330 + 50))
 
 
 def OE():
-    return moins(plus(demi(320, 350, 320, 360, 'g'), rect(320, 0, 760, H)), cheveu(250, -20, 250, H + 20),
-                 cheveu(530, 470, 770, 470), cheveu(530, 230, 770, 230))
+    return plus(demi(R - 25, H / 2, R, R, 'g'), bouge(peigne(190, 420), R + 25))
 
 
 def Oslash():
-    return plus(O(), poly([(40, -60), (110, -60), (600, H + 60), (530, H + 60)]))
+    return plus(O(), dans(bande(120, -60, 600, H + 60, 70), rect(-G_, -70, G_, H + 70)))
 
 
 def Eth():
-    return plus(D(), rect(-70, 310, 100, 390))
+    return plus(D(), rect(-80, 305, 110, 395))
 
 
 def Lslash():
-    return plus(L(), poly([(-70, 250), (-70, 340), (290, 480), (290, 390)]))
+    return plus(L(), dans(bande(-60, 250, 300, 470, 80), rect(-80, 0, FUT + 110, H)))
 
 
 def Thorn():
-    return moins(plus(rect(0, 0, F, H), demi(F, 350, 210, 210, 'd')), cheveu(110, 350, 260, 350))
+    return plus(rect(0, 0, FUT, H), demi(FUT + 40, H / 2, 270, 215, 'd'))
 
 
 def Germandbls():
-    return moins(B(), rect(-10, -10, 115, 100))
+    """Comme le B, mais la panse du haut tient au fût."""
+    h = (H - C) / 2
+    return plus(rect(0, 0, FUT, H), demi(FUT, H - h / 2, 270, h / 2, 'd'), demi(FUT + 40, h / 2, 285, h / 2, 'd'))
 
 
 def Hbar():
-    return plus(Hh(), rect(-50, 520, 500, 580))
+    return plus(Hh(), rect(-60, 540, 2 * FUT + 58 + 60, 610))
 
 
 # --- les chiffres : tous dans la même largeur
 
-LCH = 520
+LCH = 540
 
 
 def zero():
-    return moins(ell(LCH / 2, 350, 245, 360), cheveu(LCH / 2, 170, LCH / 2, 530))
+    """Un ovale tranché en biais : on ne le confond pas avec le O."""
+    return moins(ell(LCH / 2, H / 2, LCH / 2 - 10, R), bande(LCH / 2 - 110, 0, LCH / 2 + 110, H, 50))
 
 
 def un():
-    return plus(rect(200, 0, 400, H), poly([(200, H), (200, 520), (60, 470), (60, 570)]))
+    return plus(rect(190, 0, 190 + FUT, H), poly([(190 - C, H), (190 - C, 470), (30, 470)]))
 
 
 def deux():
-    return moins(plus(demi(260, 450, 255, 260, 'h'), poly([(250, 450), (515, 450), (265, 150), (0, 150)]), rect(0, 0, 520, 150)),
-                 cheveu(140, 530, 300, 530))
+    """Un dôme et sa pente d'un côté de la bande, le socle de l'autre."""
+    return plus(demi(LCH / 2, 430, LCH / 2, 270, 'h'), poly([(LCH / 2 - 10, 430), (LCH, 430), (300, 200 + C), (30, 200 + C)]), rect(0, 0, LCH, 200))
 
 
 def trois():
-    return plus(rect(40, 560, 240, H), demi(240, 520, 180, 180, 'd'), rect(40, 0, 240, 150), demi(240, 205, 215, 205, 'd'), rect(130, 300, 240, 420))
+    """Deux demi-disques l'un sur l'autre : le B sans son fût."""
+    h = (H - C) / 2
+    return plus(demi(130, H - h / 2, 370, h / 2, 'd'), demi(110, h / 2, 420, h / 2, 'd'))
 
 
 def quatre():
-    return moins(plus(poly([(0, 300), (250, H), (300, H), (300, 300)]), rect(0, 170, 520, 300), rect(290, 0, 480, H)), cheveu(225, 340, 225, 560))
+    """Un triangle, et le fût à part."""
+    x = LCH - FUT
+    return plus(poly([(0, 210), (x - C, H), (x - C, 210)]), rect(x, 0, LCH, H))
 
 
 def cinq():
-    return plus(rect(60, 560, 490, H), rect(60, 400, 250, H), demi(250, 215, 235, 215, 'd'), rect(40, 0, 250, 140))
+    """Le drapeau en haut, la panse en bas."""
+    y = 372
+    return plus(rect(40, 520, 500, H), rect(40, y + C, 290, H), demi(190, y / 2, 340, y / 2, 'd'), rect(30, 0, 190, 160))
 
 
 def six():
-    return moins(plus(ell(LCH / 2, 245, 250, 255), poly([(12, 300), (270, H), (470, H), (250, 420)])), cheveu(170, 245, 350, 245))
+    """Un disque, et une corne détachée qui monte."""
+    r = LCH / 2; d = ell(r, r - 4, r, r)
+    corne = moins(poly([(0, r), (0, 470), (250, H), (470, H), (300, 520), (r, r)]), ell(r, r - 4, r + C, r + C))
+    return plus(d, corne)
 
 
 def sept():
-    return plus(rect(0, 550, 520, H), poly([(290, 550), (520, 550), (290, 0), (80, 0)]))
+    """La barre, et la jambe détachée."""
+    y = H - 215
+    return plus(rect(0, y, LCH, H), poly([(250, y - C), (LCH, y - C), (300, 0), (50, 0)]))
 
 
 def huit():
-    return moins(plus(ell(260, 520, 205, 190), ell(260, 215, 255, 225)), cheveu(180, 520, 340, 520), cheveu(160, 215, 360, 215))
+    """Deux disques l'un sur l'autre."""
+    h = (H - C) / 2
+    return plus(ell(LCH / 2, H - h / 2 + 3, 225, h / 2 + 3), ell(LCH / 2, h / 2 - 3, LCH / 2, h / 2 + 3))
 
 
 def neuf():
@@ -214,6 +290,6 @@ def neuf():
 
 
 LETTRES = {'A': A, 'B': B, 'C': Cc, 'D': D, 'E': E, 'F': Ff, 'G': G, 'H': Hh, 'I': I, 'J': J, 'K': Kk, 'L': L, 'M': M, 'N': N,
-           'O': O, 'P': P, 'Q': Q, 'R': R, 'S': S, 'T': T, 'U': U, 'V': V, 'W': W, 'X': X, 'Y': Y, 'Z': Z,
+           'O': O, 'P': P, 'Q': Q, 'R': R_, 'S': S, 'T': T, 'U': U, 'V': V, 'W': W, 'X': X, 'Y': Y, 'Z': Z,
            'Æ': AE, 'Œ': OE, 'Ø': Oslash, 'Ð': Eth, 'Đ': Eth, 'Ł': Lslash, 'Þ': Thorn, 'ẞ': Germandbls, 'Ħ': Hbar}
 CHIFFRES = {'0': zero, '1': un, '2': deux, '3': trois, '4': quatre, '5': cinq, '6': six, '7': sept, '8': huit, '9': neuf}
