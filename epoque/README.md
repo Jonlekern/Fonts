@@ -4,7 +4,8 @@ Lettrage de course de LaFleurStudio, **dessiné à neuf**. Le corps vient des an
 
 ## La recette
 
-- **La droite grasse, la gauche en filet** : c'est le contraste Art déco des affiches de Grand Prix. Dans chaque lettre, le trait de droite porte le poids ; le trait de gauche et toutes les barres sont des filets.
+- **La droite grasse, la gauche en filet** : c'est le contraste Art déco des affiches de Grand Prix. Dans chaque lettre, le trait de droite porte le poids ; le trait de gauche et les barres sont des filets.
+- **Le noir au bout des bras** : C, E, F, L n'ont qu'un fût, à gauche. Leurs bras partent fins du fût et finissent larges, en coin. Le noir reste à droite.
 - **Une signature par lettre** : comme sur un emblème chromé de carrosserie, chaque lettre a un petit geste à elle, jamais deux fois le même. A : une aile à gauche. Q : la queue file à l'horizontale. R : la jambe se détache. T : la barre finit en pointe. g : la queue part loin à gauche. i : le point est un trait de vitesse.
 - **Deux curseurs** : Graisse (`wght`, 300 à 900) et Vitesse (`VITE`, 0 à 100). À Vitesse 100, la lettre penche de 14° vers l'avant : c'est le style Course.
 

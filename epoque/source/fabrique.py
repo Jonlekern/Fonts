@@ -17,7 +17,7 @@ from fontTools.ttLib.tables._g_l_y_f import GlyphComponent
 import crenage
 
 FAMILLE = 'Epoque'
-VERSION = '1.000'
+VERSION = '1.100'
 LICENCE = 'Free for personal use. Commercial use requires prior written permission from LaFleurStudio'
 ASC, DESC = 960, -260
 MAITRES = (300, 400, 650, 900)          # les graisses dessinées de la variable
@@ -106,6 +106,7 @@ def _commun(fb, poids, italique, larg, noms):
                 fsSelection=fs, version=4, ulCodePageRange1=1, sFamilyClass=0)
     fb.setupPost(italicAngle=-PENTE if italique else 0, underlinePosition=-150, underlineThickness=60)
     f = fb.font
+    f['head'].fontRevision = float(VERSION)
     f['head'].macStyle = 2 if italique else 0
     f['hhea'].caretSlopeRise = 1000 if italique else 1
     f['hhea'].caretSlopeRun = round(1000 * TAN) if italique else 0

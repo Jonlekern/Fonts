@@ -42,3 +42,32 @@ def test_chiffres_chasse_fixe():
         h = TTFont(chemin)['hmtx']
         assert len({h[g][0] for g in ('zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine')}) == 1
 
+
+
+def _noir(n, poids):
+    """L'encre d'une lettre, rapportée à sa chasse."""
+    from glyphes import tous
+    p, ch, _ = tous(poids)[n]
+    return abs(p.area) / ch
+
+
+@pytest.mark.parametrize('poids', (300, 500, 900))
+def test_pas_de_lettre_fantome(poids):
+    """C, E, F, L et c n'ont qu'un fût, à gauche (un filet) : ce sont leurs bras qui portent le noir.
+    Aucune ne doit descendre sous la plus légère des autres capitales."""
+    h, n = _noir('H', poids), _noir('n', poids)
+    for g in 'CEFL':
+        assert _noir(g, poids) >= 0.50 * h, (g, poids, round(_noir(g, poids) / h, 2))
+    assert _noir('c', poids) >= 0.50 * n, ('c', poids, round(_noir('c', poids) / n, 2))
+
+
+def test_bras_a_plat():
+    """Les bras en coin gardent leur bord extérieur à plat : sur la ligne de base et à la hauteur des capitales."""
+    from glyphes import dessine
+    for poids in (300, 400, 650, 900):
+        for g, haut in (('E', 700), ('F', 700), ('L', None)):
+            cs, _ = dessine(g, poids)
+            ys = [p[1] for c in cs[:1] for s in c for p in s[1:]]
+            assert abs(min(ys)) < 0.01, (g, poids, min(ys))
+            if haut:
+                assert abs(max(ys) - haut) < 0.01, (g, poids, max(ys))

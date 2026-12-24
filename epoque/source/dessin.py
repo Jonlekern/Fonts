@@ -45,6 +45,19 @@ class D:
         u = _u(np.subtract(p1, p0)); s = abs(u[1])
         return self.B + (self.F - self.B) * s * s
 
+    def coin(self, x0, x1, y, w, cote, ev=None):
+        """Un bras en coin : un filet au départ (x0), épais de w à l'arrivée (x1). Le noir va à droite.
+        Son bord extérieur reste à plat sur y (cote = +1 : le plat est en haut, le bras pend dessous ; -1 : en bas).
+        Rend la hauteur de l'axe en x0, sa hauteur en x1, et le k à donner au point d'arrivée.
+        ev : l'épaisseur des verticales là où passe le bras (le fût moyen au milieu d'une lettre)."""
+        ev = self.F if ev is None else ev
+        dx = abs(x1 - x0); b = 0.0
+        for _ in range(12):                    # l'axe penche d'un rien : on cherche cette pente
+            w0 = self.B + (ev - self.B) * math.sin(b) ** 2
+            b = math.asin(max(-1.0, min(1.0, (w - w0) * math.cos(b) ** 2 / (2 * dx))))
+        w0 = self.B + (ev - self.B) * math.sin(b) ** 2
+        return y - cote * w0 / 2 * math.cos(b), y - cote * w / 2 * math.cos(b), w / w0
+
     def sillage(self, xs, y, contre=None):
         """Le trait de vitesse : la barre du milieu file derrière la lettre, à gauche du fût d'axe xs.
         À Vitesse 0 il a une longueur nulle. contre : (p0, p1) du tronçon penché contre lequel il bute (A)."""

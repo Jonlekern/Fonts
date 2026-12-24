@@ -35,10 +35,12 @@ def b(d, h=None):
 
 
 def c(d):
-    """Signature : le bout du bas finit en pointe."""
+    """Signature : deux mâchoires en coin, le noir au bout."""
     W, xl, xr, top, bas, R = _rond(d, 440 + d.g * 0.7)
     xe = d.Lr + W
-    return [T([(xe, top), (xl, top), (xl, bas), (xe + 20, bas)], r=R, k=[1, 1, 1, 0], debut='v')], d.Lr + W + d.Lr * 0.6
+    yt0, yt1, k = d.coin(xl, xe, d.x + d.d, d.Fd * 0.36, +1)
+    yb0, yb1, _ = d.coin(xl, xe, -d.d, d.Fd * 0.36, -1)
+    return [T([(xe, yt1), (xl, yt0), (xl, yb0), (xe, yb1)], r=R, k=[k, 1, 1, k], debut='v', fin='v')], d.Lr + W + d.Lr * 0.8
 
 
 def dd(d):
@@ -50,10 +52,11 @@ def dd(d):
 
 
 def e(d):
-    """Signature : la barre traverse et sort à droite en pointe."""
+    """Signature : la barre traverse et sort à droite en pointe ; le bras du bas finit en coin."""
     W, xl, xr, top, bas, R = _rond(d)
-    ym = d.x * 0.50
-    return [T([(xr, ym), (xr, top), (xl, top), (xl, bas), (d.Lr + W - 6, bas)], r=[min(R, top - ym - 2), R, R], debut='h', fin='v'),
+    ym = d.x * 0.50; xe = d.Lr + W - 6
+    yb0, yb1, kb = d.coin(xl, xe, -d.d, d.Fd * 0.30, -1)
+    return [T([(xr, ym), (xr, top), (xl, top), (xl, yb0), (xe, yb1)], r=[min(R, top - ym - 2), R, R], k=[1, 1, 1, 1, kb], debut='h', fin='v'),
             _signe(T([(xl + d.Fg / 2 - J, ym), (xr + d.Fd / 2 + 56, ym)], k=[1.5, 0]))], d.Lr + W + d.Lr * 0.8
 
 
@@ -175,9 +178,12 @@ def q(d):
 
 
 def r(d):
-    """Signature : le bras s'effile en pointe."""
-    W = 300 + d.g * 0.5; xl = d.L + d.Fm / 2; xr = d.L + W; top = d.haut(d.x, True)
-    return [T([(xl, 0), (xl, top), (xr + 30, top)], r=min(d.R(2 * (xr - xl)), xr - xl - 8), k=[1, 1.6, 0], fin='v', ep=(d.Fm, d.B))], d.L + W + 8
+    """Signature : le bras est un drapeau, un filet au fût et un coin au bout."""
+    W = 300 + d.g * 0.9; xl = d.L + d.Fm / 2; xr = d.L + W
+    x0 = xl + d.Fm / 2 - J
+    y0, y1, k = d.coin(x0, xr, d.x, d.Fd * 0.46, +1, ev=d.B)
+    return [fut(xl, 0, d.x, ep=(d.Fm, d.B)),
+            T([(x0, y0), (xr, y1)], k=[1, k], fin='v', ep=d.B)], d.L + W + d.Lr * 0.5
 
 
 def _s(d, h=None, W=None):
@@ -265,6 +271,12 @@ def z(d):
 
 # --- les lettres en plus
 
+def _pied(d, x0, xe):
+    """Le bras du bas d'un e collé à une autre lettre (æ, œ) : en coin, comme celui du e."""
+    y0, y1, k = d.coin(x0, xe, 0, d.Fd * 0.30, -1, ev=d.B)
+    return T([(x0, y0), (xe, y1)], k=[1, k], fin='v', ep=d.B)
+
+
 def germandbls(d):
     W = 480 + d.g * 0.85; xl, xr = d.gd(W); xa = xl + (xr - xl) * 0.60
     top = d.haut(d.asc, True); bas = d.bas(True); ym = d.x * 0.84
@@ -279,7 +291,7 @@ def ae(d):
     return [fut(xc, 0, d.x),
             T([(xc - d.F / 2 + J, top), (xl, top), (xl, bas), (xc - d.F / 2 + J, bas)], r=R),
             T([(xr, ym), (xr, top), (xc + d.F / 2 - J, top)], r=min(R, top - ym - 2), debut='h'),
-            barre(xc + d.F / 2 - J, d.Lr + W - 6, d.bas()),
+            _pied(d, xc + d.F / 2 - J, d.Lr + W - 6),
             _signe(T([(xc + d.F / 2 - J, ym), (xr + d.Fd / 2 + 56, ym)], k=[1.5, 0]))], d.Lr + W + d.Lr * 0.8
 
 
@@ -288,7 +300,7 @@ def oe(d):
     top = d.haut(d.x, True); bas = d.bas(True); R = d.R(xc - xl); ym = d.x * 0.50
     return [T([(xl, bas), (xl, top), (xc, top), (xc, bas)], r=R, ferme=True),
             T([(xr, ym), (xr, top), (xc + d.F / 2 - J, top)], r=min(R, top - ym - 2), debut='h'),
-            barre(xc + d.F / 2 - J, d.Lr + W - 6, d.bas()),
+            _pied(d, xc + d.F / 2 - J, d.Lr + W - 6),
             _signe(T([(xc + d.F / 2 - J, ym), (xr + d.Fd / 2 + 56, ym)], k=[1.5, 0]))], d.Lr + W + d.Lr * 0.8
 
 
