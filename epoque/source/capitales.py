@@ -1,6 +1,6 @@
 # Les capitales d'Époque. Chaque fonction rend (tuyaux, chasse).
 # La structure : le contraste Art déco (fût de gauche en filet, fût de droite gras, barres en filet).
-# Les lettres qui n'ont qu'un fût, à gauche (C, E, F, L), portent leur noir au bout des bras : un coin, large à droite.
+# Un bras qui finit libre vers la droite (C, E, F, G, L, S, Z) porte son noir au bout : un coin, fin au départ, large à droite.
 # La signature : chaque lettre a un geste à elle, pris aux emblèmes chromés des années 50.
 from tuyaux import Tuyau as T
 from dessin import D, fut, barre, JOINT as J
@@ -61,20 +61,25 @@ def E(d):
 
 
 def F(d):
-    """Signature : la barre du milieu flotte, détachée du fût, sous un bras en coin."""
+    """Signature : la barre du milieu flotte, détachée du fût : un petit coin sous le grand."""
     W = 460 + d.g * 0.8; xs, _, top, bas = _rep(d, W); xr = d.L + W
     yt0, yt1, kt = d.coin(xs, xr, d.cap, d.Fd * 0.70, +1)
     return [T([(xr, yt1), (xs, yt0), (xs, 0)], r=d.c, k=[kt, 1, 1], debut='v'),
-            barre(xs + d.Fg / 2 + 40, xr - 40, d.taille(), k=[1.5, 1.5])], d.L + W + d.Lr * 0.6
+            T([(xs + d.Fg / 2 + 40, d.taille()), (xr - 40, d.taille())], k=[1, 0.6 + 0.28 * d.Fd / d.B], fin='v')], d.L + W + d.Lr * 0.6
 
 
 def G(d):
-    """Signature : la barre intérieure traverse et sort à droite en pointe."""
+    """Signature : la barre intérieure traverse et sort à droite en pointe. La mâchoire du haut finit en coin, comme celle du C."""
     W = 660 + d.g; xl, xr, top, bas = _rep(d, W, True)
     xe = d.Lr + W - 10; ym = max(d.taille() * 1.1, bas + 120)
     R = d.R(xr - xl, d.cap, 0.42)
-    return [T([(xe, top), (xl, top), (xl, bas), (xr, bas), (xr, ym - d.B * 0.4)], r=[R, R, min(R, ym - bas - 4 - d.B * 0.4)], fin='h'),
-            _signe(T([(xr - (xr - xl) * 0.42, ym), (xr, ym), (xr + d.Fd / 2 + 60, ym)], k=[1.5, 1.5, 0]))], d.Lr + W + d.Lr * 0.9
+    yt0, yt1, kt = d.coin(xl, xe, d.cap + d.d, d.Fd * 0.52, +1)
+    xp = xr + d.Fd / 2 + 60                                                         # la pointe de la barre
+    ev = d.F * (1 - d.m['ecart'] + 2 * d.m['ecart'] * (xr - xl) / (xe - xl))        # l'épaisseur du trait de droite
+    yf = ym - d.B * 0.75 * (xp - xr - ev / 2) / (xp - xr) + 2                       # il s'arrête au ras du dessous de la barre : pas de fente
+    return [T([(xe, yt1), (xl, yt0), (xl, bas), (xr, bas), (xr, yf)], r=[R, R, min(R, yf - bas - 4)],
+              k=[kt, 1, 1, 1, 1], debut='v', fin='h'),
+            _signe(T([(xr - (xr - xl) * 0.42, ym), (xr, ym), (xp, ym)], k=[1.5, 1.5, 0]))], d.Lr + W + d.Lr * 0.9
 
 
 def H(d):
@@ -105,7 +110,7 @@ def K(d):
 def Ll(d):
     """Signature : le pied monte en rampe, le noir à droite."""
     W = 440 + d.g * 0.7; xs = d.L + d.Fg / 2; xr = d.L + W
-    yb0, yb1, kb = d.coin(xs, xr, 0, d.Fd * 0.72, -1)
+    yb0, yb1, kb = d.coin(xs, xr, 0, d.Fd * 0.80, -1)
     return [T([(xs, d.cap), (xs, yb0), (xr, yb1)], r=d.c, k=[1, 1, kb], fin='v')], d.L + W + d.Lr * 0.8
 
 
@@ -155,7 +160,7 @@ def R(d):
 
 def S(d):
     """Signature : les deux bouts sont tranchés en biais."""
-    return _s(d, d.cap, 540 + d.g * 0.9)
+    return _s(d, d.cap, 540 + d.g * 0.9, 0.36)
 
 
 def Tt(d):
@@ -198,7 +203,7 @@ def Y(d):
 
 def Z(d):
     """Signature : une barre fine au milieu, comme un éclair."""
-    return _z(d, d.cap, 560 + d.g * 0.9, d.Lr * 0.8)
+    return _z(d, d.cap, 560 + d.g * 0.9, d.Lr * 0.8, 0.40)
 
 
 # --- les capitales en plus

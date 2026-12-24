@@ -43,7 +43,6 @@ def test_chiffres_chasse_fixe():
         assert len({h[g][0] for g in ('zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine')}) == 1
 
 
-
 def _noir(n, poids):
     """L'encre d'une lettre, rapportée à sa chasse."""
     from glyphes import tous
@@ -51,23 +50,58 @@ def _noir(n, poids):
     return abs(p.area) / ch
 
 
+# Le noir que chaque lettre doit porter au moins : les capitales en part du H, les minuscules en part du n,
+# les chiffres en part du 0. Sans mention, le plancher commun.
+PLANCHER = 0.50
+PLANCHERS = {'C': 0.62, 'E': 0.65, 'F': 0.58, 'G': 0.65, 'S': 0.68, 'c': 0.55, 'h': 0.80, 'two': 0.62, 'five': 0.62}
+
+
 @pytest.mark.parametrize('poids', (300, 500, 900))
 def test_pas_de_lettre_fantome(poids):
-    """C, E, F, L et c n'ont qu'un fût, à gauche (un filet) : ce sont leurs bras qui portent le noir.
-    Aucune ne doit descendre sous la plus légère des autres capitales."""
-    h, n = _noir('H', poids), _noir('n', poids)
-    for g in 'CEFL':
-        assert _noir(g, poids) >= 0.50 * h, (g, poids, round(_noir(g, poids) / h, 2))
-    assert _noir('c', poids) >= 0.50 * n, ('c', poids, round(_noir('c', poids) / n, 2))
+    """Aucune lettre n'est faite que de filets. Celles qui n'ont pas de fût à droite (C, E, F, G, L, S, c, 2, 5)
+    portent leur noir au bout de leurs bras."""
+    from glyphes import nom, NOMS_CHIFFRES
+    for lettres, ref in (('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'H'), ('abcdefghijklmnopqrstuvwxyz', 'n'), (NOMS_CHIFFRES, 'zero')):
+        r = _noir(ref, poids)
+        for g in lettres:
+            g = nom(g)
+            part = _noir(g, poids) / r
+            assert part >= PLANCHERS.get(g, PLANCHER), (g, poids, round(part, 2))
+
+
+# Les bras libres vers la droite : (glyphe, hauteur de la lettre, côté du bras).
+BRAS = [('C', 700, 'haut'), ('C', 700, 'bas'), ('E', 700, 'haut'), ('E', 700, 'bas'), ('F', 700, 'haut'), ('G', 700, 'haut'),
+        ('L', 700, 'bas'), ('S', 700, 'haut'), ('Z', 700, 'bas'), ('two', 700, 'bas'), ('five', 700, 'haut'),
+        ('c', 480, 'haut'), ('c', 480, 'bas'), ('e', 480, 'bas'), ('r', 480, 'haut'), ('s', 480, 'haut'), ('z', 480, 'bas')]
+
+
+@pytest.mark.parametrize('poids', (500, 900))
+def test_les_bras_finissent_en_coin(poids):
+    """Un bras qui finit libre vers la droite y porte du noir : près de son bout, il est bien plus épais qu'un filet."""
+    from glyphes import corps
+    from formes import coupe
+    from mesures import mesures
+    filet = mesures(poids)['barre']
+    for g, h, cote in BRAS:
+        p = corps(poids)[g][0]                                   # le corps de la lettre, sans sa signature
+        bord = coupe(p, -500, h - 4, 3000, h + 14) if cote == 'haut' else coupe(p, -500, -14, 3000, 4)
+        bout = bord.bounds[2]                                    # là où finit le bras
+        y0, y1 = (h * 0.7, h + 20) if cote == 'haut' else (-20, h * 0.3)
+        epais = abs(coupe(p, bout - 64, y0, bout - 56, y1).area) / 8
+        assert epais >= 1.8 * filet, (g, cote, poids, round(epais / filet, 2))
 
 
 def test_bras_a_plat():
-    """Les bras en coin gardent leur bord extérieur à plat : sur la ligne de base et à la hauteur des capitales."""
+    """Les bras en coin gardent leur bord extérieur à plat : sur la ligne de base et à la hauteur de la lettre
+    (les rondes dépassent de 10, comme partout)."""
     from glyphes import dessine
+    plats = (('E', 0, 700), ('F', 0, 700), ('L', 0, None), ('Z', 0, 700), ('z', 0, 480), ('two', 0, None), ('five', None, 700),
+             ('C', -10, 710), ('G', None, 710), ('S', None, 710), ('c', -10, 490), ('s', None, 490))
     for poids in (300, 400, 650, 900):
-        for g, haut in (('E', 700), ('F', 700), ('L', None)):
+        for g, bas, haut in plats:
             cs, _ = dessine(g, poids)
             ys = [p[1] for c in cs[:1] for s in c for p in s[1:]]
-            assert abs(min(ys)) < 0.01, (g, poids, min(ys))
-            if haut:
+            if bas is not None:
+                assert abs(min(ys) - bas) < 0.01, (g, poids, min(ys))
+            if haut is not None:
                 assert abs(max(ys) - haut) < 0.01, (g, poids, max(ys))

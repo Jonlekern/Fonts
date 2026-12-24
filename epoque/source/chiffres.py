@@ -28,10 +28,13 @@ def un(d):
 
 
 def deux(d):
+    """Le pied finit en coin, comme celui du L."""
     W, xl, xr, top, bas = _rep(d)
     ym = d.cap * 0.56; R = d.R(xr - xl, d.cap, 0.30)
-    return [T([(xl, top - R - 20), (xl, top), (xr, top), (xr, ym), (xl + 10, d.bas()), (d.Lr + W + 10, d.bas())],
-              r=[R, R, R * 0.9, d.c * 0.3], debut='h', k=[0.3, 1, 1, 1, 1, 1])], _chasse(d)
+    x0, x1 = xl + 10, d.Lr + W + 10
+    y0, y1, kb = d.coin(x0, x1, 0, d.Fd * 0.46, -1, boite=(xl, x1))
+    return [T([(xl, top - R - 20), (xl, top), (xr, top), (xr, ym), (x0, y0), (x1, y1)],
+              r=[R, R, R * 0.9, d.c * 0.3], debut='h', k=[0.3, 1, 1, 1, 1, kb], fin='v')], _chasse(d)
 
 
 def trois(d):
@@ -50,11 +53,13 @@ def quatre(d):
 
 
 def cinq(d):
+    """Le drapeau finit en coin, comme le bras du F."""
     W, xl, xr, top, bas = _rep(d)
     ym = d.cap * 0.60; R = max((ym - bas) / 2 - 1, 1)
-    xl2 = xl + (xr - xl) * 0.08
-    return [T([(d.Lr + W - 20, d.haut(d.cap)), (xl2, d.haut(d.cap)), (xl2, ym), (xr, ym), (xr, bas), (xl - 10, bas)],
-              r=[d.c * 0.3, d.c * 0.3, R, R], k=[1, 1, 1, 1, 1, 0], fin='v')], _chasse(d)
+    xl2 = xl + (xr - xl) * 0.08; x1 = d.Lr + W - 20
+    y0, y1, kt = d.coin(xl2, x1, d.cap, d.Fd * 0.46, +1, boite=(xl - 10, x1))
+    return [T([(x1, y1), (xl2, y0), (xl2, ym), (xr, ym), (xr, bas), (xl - 10, bas)],
+              r=[d.c * 0.3, d.c * 0.3, R, R], k=[kt, 1, 1, 1, 1, 0], debut='v', fin='v')], _chasse(d)
 
 
 def six(d):
