@@ -29,6 +29,12 @@ Les mots déjà pris sur les pages des polices, pour ne pas se répéter.
 | flaquard | Aquaparc, Le Bouveret, au bord du Léman (lieu, plus de canton libre ; un parc aquatique, pour l'eau) | Aquaparc | Aquaparc (avant, après) · Bouveret · toboggan · ooooooo · Léman |
 | nacho-display | Les Diablerets et les Alpes vaudoises (lieu, plus de canton libre ; pour les diablotins) | {Diablerets} | MANCHO (l'enseigne) · NH · ABDPR · O*Q · AaEeSs · dIaBLeReTs · EEEEEE · {} · {OLLON} · GRYON · 3209 M · QUILLE |
 | cabine | Vevey, ville d'images (lieu, plus de canton libre) | PHOTOS | VEVEY · 4 POSES · EFFET · HAUT · BDPR · NZS0 · F · BUDAPEST (où l'enseigne a été trouvée) |
+| mutz | L'ours de Berne (« Mutz », en bernois) et sa fosse : chose suisse, plus de canton libre | Bärengraben | BÄRENPARK · Bärenpark · Bärenplatz · 1513 · BB RR 11 · BÄRENPLATZ · Zähringerbrunnen · Nydeggbrücke |
+| waggis | Le carnaval de Bâle (Basler Fasnacht) et sa figure du Waggis : chose suisse, plus de canton libre | Morgestraich | MORGESTRAICH · Morgestraich · Die drey scheenschte Dääg · Räppli · CORTÈGE · Mählsuppe · GG PP 44 · Guggemusig · WAGGISWAGEN |
+| alti-dante | Le carnaval de Bâle (Basler Fasnacht) et sa figure de l'Alti Dante, la vieille tante : chose suisse, plus de canton libre | Schnitzelbangg | SCHNITZELBANGG · Schnitzelbangg · Ladäärne · LARVE · EE DD 44 · Zeedel · FASNACHT · Blätzlibajass · Stänzler |
+| vreneli | Le Vreneli, la pièce d'or de 20 francs (1897–1949), et la chanson du Guggisberg : chose suisse, plus de canton libre | Goldvreneli | GOLDVRENELI · Goldvreneli · Helvetia · GG EE 99 · Guggisberg · Simelibärg · Hans-Joggeli · EDELWEISS · 1897–1949 · 20 FR · 6,45 g · Münzstätte |
+| pingu | Les manchots : la Pinguinparade du zoo de Zurich (quand il fait moins de 10 °C) et Russikon, où Pingu a été tourné : chose suisse, plus de canton libre | Pinguinparade | PINGUINPARADE · Pinguinparade · Eispalast · MWGŒ · NN II 00 · Königspinguin · WATSCHELN · < 10 °C · Russikon · Südpol |
+| globi | Globi, le perroquet des livres d'enfants suisses (1932), mascotte de Lenzerheide : chose suisse, plus de canton libre | Papagei | PAPAGEI · Papagei · Béret · EE 33 · Reime · KAROHOSE · 1932 · Schnabel · Bücher · Baskenmütze |
 | shearline | Schwyz | Einsiedeln | Klosterkirche · Mythen · Messe in Einsiedeln · Schwyzer-Platz · † ✠ ℣ ℟ ☩ · MCCXCI · 1291 · 01.08.1291 |
 | psalter | Obwald | Engelberg | Titlis · Sachseln · Psalter |
 | trap | Nidwald | Stanserhorn | BÜRGENSTOCK · Stans · Hergiswil ? · STANSERHORN |

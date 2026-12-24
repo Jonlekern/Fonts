@@ -94,6 +94,19 @@
 @font-face{font-family:"SHEARLINE";font-weight:900;font-display:swap;src:url(shared/accueil/SHEARLINE-Aplat.woff2) format("woff2")}
 @font-face{font-family:"SHEARLINE";font-weight:600;font-display:swap;src:url(shared/accueil/SHEARLINE-Tirage.woff2) format("woff2")}
 @font-face{font-family:"LAMINAR V";font-display:swap;src:url(shared/accueil/LAMINAR-090Italic.woff2) format("woff2")}
+/* six fontes à deux encres : le trait suit la couleur du texte, le rouge est dans la palette */
+@font-face{font-family:"Mutz";font-display:swap;src:url(mutz/fonts/woff2/Mutz-Regular.woff2) format("woff2")}
+@font-face{font-family:"Waggis";font-display:swap;src:url(waggis/fonts/woff2/Waggis-Regular.woff2) format("woff2")}
+@font-face{font-family:"Alti Dante";font-display:swap;src:url(alti-dante/fonts/woff2/AltiDante-Regular.woff2) format("woff2")}
+@font-face{font-family:"Vreneli";font-display:swap;src:url(vreneli/fonts/woff2/Vreneli-Regular.woff2) format("woff2")}
+@font-face{font-family:"Pingu";font-display:swap;src:url(pingu/fonts/woff2/Pingu-Regular.woff2) format("woff2")}
+@font-face{font-family:"Globi";font-display:swap;src:url(globi/fonts/woff2/Globi-Regular.woff2) format("woff2")}
+@font-palette-values --waggis{font-family:"Waggis";override-colors:1 #f4f1ec}
+@font-palette-values --waggis-nuit{font-family:"Waggis";override-colors:1 #121110}
+.waggis{font-palette:--waggis}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .waggis{font-palette:--waggis-nuit}}
+:root[data-theme="dark"] .waggis{font-palette:--waggis-nuit}
+/* fin des six */
 /* Firefox ne lit pas les images des polices : il prend les versions Vecteur (couches de gris) */
 @supports (-moz-appearance:none){@font-face{font-family:"The Forever Font";font-weight:400;font-display:swap;src:url(shared/accueil/TheForeverFontVecteur-Apercu.woff2) format("woff2")}@font-face{font-family:"Typefive";font-weight:400;font-display:swap;src:url(shared/accueil/TypefiveVecteur-Apercu.woff2) format("woff2")}}
 /* Polices à l'encre (images avec halo) : encre noire en clair, retournée en blanc en sombre (le halo suit) */
@@ -143,13 +156,13 @@
       <h2>Polices</h2>
       <p class="intro">Clique sur une police pour voir toutes ses graisses, la tester et la télécharger.</p>
       <div class="glyph-controls filtre" role="group" aria-label="Filtrer les polices">
-        <button class="chip" type="button" data-f="tout" aria-pressed="true">Tout <small>40</small></button>
+        <button class="chip" type="button" data-f="tout" aria-pressed="true">Tout <small>48</small></button>
         <button class="chip" type="button" data-f="sans" aria-pressed="false">Sans <small>7</small></button>
         <button class="chip" type="button" data-f="serif" aria-pressed="false">Serif <small>5</small></button>
-        <button class="chip" type="button" data-f="display" aria-pressed="false">Display <small>16</small></button>
+        <button class="chip" type="button" data-f="display" aria-pressed="false">Display <small>24</small></button>
         <button class="chip" type="button" data-f="main" aria-pressed="false">Écrite à la main <small>7</small></button>
         <button class="chip" type="button" data-f="machine" aria-pressed="false">Machine à écrire <small>3</small></button>
-        <button class="chip" type="button" data-f="experimental" aria-pressed="false">Expérimental <small>12</small></button>
+        <button class="chip" type="button" data-f="experimental" aria-pressed="false">Expérimental <small>18</small></button>
         <button class="chip" type="button" data-f="cyrillique" aria-pressed="false" lang="ru">Кириллица <small>6</small></button>
       </div>
       <div class="catalogue">
@@ -429,6 +442,42 @@
           <div class="name" style="font-family:'Nacho Display';line-height:1.25">NACHO DISPLAY</div>
           <div class="sample" style="--k:1.25;font-family:'Nacho Display';font-variation-settings:'DANS' 100;line-height:1.45">{Diablerets}</div>
           <div class="meta"><span>Enseigne</span><span>Papier découpé</span><span>Variable</span><span>5 curseurs</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+        <a class="font-card" href="mutz/" data-fam="display experimental">
+          <div class="name" style="font-family:'Mutz';line-height:1.25">Mutz</div>
+          <div class="sample" style="--k:1.3;font-family:'Mutz';line-height:1.45;opacity:1">Bärengraben</div>
+          <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>2 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+        <a class="font-card" href="waggis/" data-fam="display experimental">
+          <div class="name waggis" style="font-family:'Waggis';line-height:1.25">Waggis</div>
+          <div class="sample waggis" style="--k:1.3;font-family:'Waggis';line-height:1.45;opacity:1">Morgestraich</div>
+          <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>3 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+        <a class="font-card" href="alti-dante/" data-fam="display experimental">
+          <div class="name" style="font-family:'Alti Dante';line-height:1.25">Alti Dante</div>
+          <div class="sample" style="--k:1.3;font-family:'Alti Dante';line-height:1.45;opacity:1">Schnitzelbangg</div>
+          <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>2 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+        <a class="font-card" href="vreneli/" data-fam="display experimental">
+          <div class="name" style="font-family:'Vreneli';line-height:1.25">Vreneli</div>
+          <div class="sample" style="--k:1.3;font-family:'Vreneli';line-height:1.45;opacity:1">Goldvreneli</div>
+          <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>2 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+        <a class="font-card" href="pingu/" data-fam="display experimental">
+          <div class="name" style="font-family:'Pingu';line-height:1.25">Pingu</div>
+          <div class="sample" style="--k:1.3;font-family:'Pingu';line-height:1.45;opacity:1">Pinguinparade</div>
+          <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>2 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+        <a class="font-card" href="globi/" data-fam="display experimental">
+          <div class="name" style="font-family:'Globi';line-height:1.25">Globi</div>
+          <div class="sample" style="--k:1.3;font-family:'Globi';line-height:1.45;opacity:1">Papagei</div>
+          <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>2 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
