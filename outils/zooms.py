@@ -2,7 +2,8 @@
 import sys, json, math
 from PIL import Image, ImageDraw, ImageFont, ImageChops
 from fontTools.ttLib import TTFont
-from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.basePen import decomposeQuadraticSegment
 font, js, outp = sys.argv[1:4]
 kinds = set(sys.argv[4].split(',')) if len(sys.argv) > 4 else {'echarde', 'fente', 'marche'}
 only = set(sys.argv[5:])
@@ -11,7 +12,7 @@ LAB = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
 WIN, SC, CELL = 200, 1.3, 260
 
 def polys(g):
-    rp = RecordingPen(); gs[g].draw(rp); out = []; cur = []
+    rp = DecomposingRecordingPen(gs); gs[g].draw(rp); out = []; cur = []          # les composants sont dépliés
     for op, a in rp.value:
         if op == 'moveTo': cur = [a[0]]
         elif op == 'lineTo': cur.append(a[0])
@@ -20,6 +21,15 @@ def polys(g):
             for i in range(1, 25):
                 s = i / 24; m = 1 - s
                 cur.append(tuple(m**3*p0[j] + 3*m*m*s*p1[j] + 3*m*s*s*p2[j] + s**3*p3[j] for j in (0, 1)))
+        elif op == 'qCurveTo':
+            # TrueType : courbes à plusieurs points de contrôle, et contours sans point sur la courbe
+            if a[-1] is None:
+                dep = tuple((a[-2][j] + a[0][j]) / 2 for j in (0, 1)); cur = [dep]; a = a[:-1] + (dep,)
+            for q1, p2 in decomposeQuadraticSegment(a):
+                p0 = cur[-1]
+                for i in range(1, 13):
+                    s = i / 12; m = 1 - s
+                    cur.append(tuple(m*m*p0[j] + 2*m*s*q1[j] + s*s*p2[j] for j in (0, 1)))
         elif op in ('closePath', 'endPath'):
             if len(cur) > 2: out.append(cur)
             cur = []

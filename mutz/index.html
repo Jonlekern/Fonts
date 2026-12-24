@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutz</title>
+<meta name="description" content="Mutz : une sérigraphie à deux encres dans une fonte. Rouge dedans, cerné de noir, un reflet de papier par lettre. En couleur ou en plaques à empiler : tu choisis les encres. Gratuit en perso. Par LaFleurStudio.">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+@font-face{font-family:"Mutz";font-display:swap;src:url(fonts/woff2/Mutz-Regular.woff2) format("woff2")}
+@font-face{font-family:"Mutz Aplat";font-display:block;src:url(fonts/woff2/MutzAplat-Regular.woff2) format("woff2")}
+@font-face{font-family:"Mutz Trait";font-display:block;src:url(fonts/woff2/MutzTrait-Regular.woff2) format("woff2")}
+/* fonte en couleur : la page garde le papier clair, même en mode sombre (on voit les vraies encres) */
+:root{color-scheme:light;--rouge:#e43324;--noir:#161513}
+@font-palette-values --t1{font-family:"Mutz";override-colors:0 #f7c600}
+@font-palette-values --t2{font-family:"Mutz";override-colors:0 #e29a1c}
+@font-palette-values --t3{font-family:"Mutz";override-colors:0 #e43324}
+/* Mutz partout sur sa propre page */
+.brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,.glyphs div,.demo .row span,.version b,.teinte .mot{font-family:"Mutz",var(--sans)}
+.brand{font-size:22px;font-weight:400;letter-spacing:0;line-height:1.3}
+section > .wrap > h2{font-weight:400;font-size:clamp(26px,4.4vw,50px);line-height:1.25}
+.step h3{font-weight:400;font-size:clamp(20px,2.4vw,28px);line-height:1.35}
+.step h3::before{color:var(--ink);font-weight:400}
+.card b{font-weight:400;font-size:clamp(18px,4.2vw,24px);line-height:1.35}
+.hero h1{font-family:"Mutz";font-weight:400;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter))/4.60);line-height:1.2;letter-spacing:0}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/7.90);line-height:1.4;overflow:visible}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/7.90)}}
+#weights .wrow:nth-child(2) .sample{color:var(--rouge)}
+.glyphs{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.glyphs div{font-size:44px;line-height:1.3}
+/* le testeur : les plaques empilées, une couleur chacune */
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 24px;margin:0 0 18px}
+.axes label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.axes label b{color:var(--ink);font-weight:600}
+.axes output{font-family:var(--mono);font-size:12px}
+.axes input{width:100%}
+.axes input.encre{-webkit-appearance:none;appearance:none;height:16px;margin:3px 0;border-radius:999px;border:1px solid var(--line);cursor:pointer}
+.axes input.encre::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.axes input.encre::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.axes input.encre::-moz-range-track{background:transparent}
+.feuille{border-radius:10px;padding:clamp(14px,3vw,30px);background:#f4f1ec;overflow:hidden}
+.pile{position:relative;line-height:1.3}
+.pile .couche{font-size:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:break-word;font-kerning:normal}
+.pile .miroir{position:absolute;left:0;top:0;right:0;pointer-events:none;user-select:none;-webkit-user-select:none}
+#tester-text{position:relative;caret-color:var(--ink);line-height:inherit;min-height:1.3em}
+#tester-text{font-family:"Mutz Aplat";color:#e43324}
+.pile .miroir.trait{font-family:"Mutz Trait";color:#161513}
+/* les démos */
+.demo .row span{line-height:1.35;font-size:calc(100cqw/9)}
+.demo .row .empile{position:relative;display:inline-block}
+.demo .row .empile span{font-size:inherit;line-height:inherit;display:block}
+.demo .row .empile span + span{position:absolute;left:0;top:0}
+.demo .row .p-aplat{font-family:"Mutz Aplat";color:#e43324}
+.demo .row .p-trait{font-family:"Mutz Trait";color:inherit}
+/* tes encres */
+.versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:clamp(28px,4vw,48px)}
+.version{border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.version b{display:block;font-weight:400;font-size:26px;line-height:1.35;margin-bottom:6px}
+.version p{margin:.4em 0 0;color:var(--muted)}
+.version p strong{color:var(--ink);font-weight:600}
+.version code{font-family:var(--mono);font-size:13px}
+.teintes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.teinte .papier{border-radius:12px;padding:22px 18px;container-type:inline-size;overflow:hidden}
+.teinte .mot{display:block;white-space:nowrap;line-height:1.35}
+.teinte small{display:block;margin-top:8px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.teinte small b{font-family:var(--sans);font-size:13px;color:var(--ink);font-weight:600}
+.serie{text-align:center;border-bottom:0}
+.serie p{color:var(--muted);max-width:none}
+.serie a{color:var(--ink);font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Mutz</a>
+    <a class="back" href="../">← Toutes les polices</a>
+    <ul>
+      <li><a href="#plaques">Plaques</a></li>
+      <li><a href="#testeur">Testeur</a></li>
+      <li><a href="#caracteres">Caractères</a></li>
+      <li><a href="#encres">Tes encres</a></li>
+      <li><a href="#origine">Comment on l'a faite</a></li>
+      <li><a href="#telecharger">Télécharger</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">LaFleurStudio · 2026 · Sérigraphie à deux encres</p>
+      <h1 style="margin-top:18px">Mutz</h1>
+      <div class="lede">
+        <p><strong>Une sérigraphie à deux encres, dans une fonte.</strong> Rouge dedans, cerné de noir, un reflet de papier par lettre. Les deux plaques ne tombent pas pile l'une sur l'autre : c'est fait exprès.</p>
+        <p><strong>Tu choisis les encres.</strong> Le trait prend la couleur de ton texte, l'aplat se change dans la palette. Ou tu empiles les plaques, une couleur chacune.</p>
+        <p><strong>« Mutz »</strong>, c'est l'ours, en bernois. Les mots d'exemple viennent de sa fosse, à Berne.</p>
+      </div>
+      <div class="facts">
+        <span>Sérigraphie à deux encres</span><span>Fonte en couleur</span><span>2 plaques à empiler</span><span>Encres au choix</span><span>2 tirages par lettre</span><span>Capitales et petites capitales</span><span>Crénage sur mesure</span><span>Langues d&#x27;Europe en alphabet latin</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="plaques">
+    <div class="wrap">
+      <h2>Les plaques</h2>
+      <p class="intro">Une sérigraphie, c'est une plaque par encre. Ici il y en a deux : <strong>l'aplat</strong> rouge et <strong>le trait</strong> noir. La fonte en couleur porte les deux. Chaque plaque existe aussi seule : tu les empiles, et tu choisis tes encres.</p>
+      <div class="weights" id="weights"></div>
+    </div>
+  </section>
+
+  <section id="testeur">
+    <div class="wrap">
+      <h2>Testeur</h2>
+      <p class="intro">Clique et écris. Glisse les curseurs : change d'encre, change de papier.</p>
+      <div class="tester">
+        <div class="axes">
+          <label><span><b>Aplat</b> <output>#e43324</output></span><input class="encre" type="range" min="0" max="100" value="0" data-encre="0" data-rampe="aplat" aria-label="Encre de la plaque Aplat"></label>
+          <label><span><b>Trait</b> <output>#161513</output></span><input class="encre" type="range" min="0" max="100" value="0" data-encre="1" data-rampe="trait" aria-label="Encre de la plaque Trait"></label>
+          <label><span><b>Papier</b> <output>#f4f1ec</output></span><input class="encre" type="range" min="0" max="100" value="0" data-encre="papier" data-rampe="papier" aria-label="Couleur du papier"></label>
+          <label><span><b>Taille</b></span><input id="tz" type="range" min="14" max="260" value="96" aria-label="Taille"></label>
+          <label><span><b>Calage</b> <output id="oc">0</output></span><input id="tc" type="range" min="-30" max="30" value="0" aria-label="Calage de l'aplat"></label>
+        </div>
+        <div class="feuille" id="feuille">
+          <div class="pile" id="pile">
+            <div class="couche" id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
+            <div class="couche miroir trait" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Ici, les deux plaques sont empilées (du dessous au dessus : <strong>Aplat</strong>, <strong>Trait</strong>), une encre chacune. Tout à gauche : le tirage d'origine. Calage : l'aplat glisse, comme une plaque mal posée. À 0, il est là où la fonte le met.</p>
+    </div>
+  </section>
+
+  <section id="caracteres">
+    <div class="wrap">
+      <h2>Caractères</h2>
+      <p class="intro">Capitales, petites capitales à la place des minuscules, chiffres, ponctuation, signes, accents d'Europe. 319 caractères, 546 glyphes : chaque lettre et chaque chiffre a deux tirages.</p>
+      <div class="glyph-controls" id="gw"></div>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
+  </section>
+
+  <section id="encres">
+    <div class="wrap">
+      <h2>Tes encres</h2>
+      <p class="intro">Rouge, noir, papier : c'est le tirage d'origine. Mais les encres se changent. Trois façons.</p>
+      <div class="versions">
+        <div class="version">
+          <b>En couleur</b>
+          <p>Un seul fichier : <strong>Mutz-Regular</strong>. Le trait prend la couleur de ton texte. L'aplat est rouge : sur un site, tu le changes en une ligne.</p>
+          <p>Elle s'affiche en couleur dans les navigateurs, sur Mac et sur Windows, et dans les logiciels qui lisent les fontes en couleur. Si le tien la montre d'une seule couleur, prends les plaques.</p>
+        </div>
+        <div class="version">
+          <b>En plaques</b>
+          <p>Deux fontes à empiler, du dessous au dessus : <strong>Mutz Aplat</strong> et <strong>Mutz Trait</strong>. Même texte, même taille, même position. Une couleur par plaque.</p>
+          <p>Pour Illustrator, InDesign, Photoshop, Affinity ou Figma. C'est ce que fait le testeur, plus haut.</p>
+        </div>
+        <div class="version">
+          <b>Sur un site</b>
+          <p>Le trait suit <code>color</code>. L'aplat se change avec <code>font-palette</code>. Le code est en bas de la page.</p>
+        </div>
+      </div>
+      <div class="teintes">
+        <div class="teinte"><div class="papier" style="background:#d0222b;color:#161513;font-palette:--t1"><span class="mot" style="font-size:calc(100cqw/7.57)">Bärengraben</span></div><small><b>Berne</b> · aplat #f7c600 · trait #161513 · papier #d0222b</small></div>
+        <div class="teinte"><div class="papier" style="background:#f3e6c8;color:#3a1d0e;font-palette:--t2"><span class="mot" style="font-size:calc(100cqw/7.57)">Bärengraben</span></div><small><b>Miel</b> · aplat #e29a1c · trait #3a1d0e · papier #f3e6c8</small></div>
+        <div class="teinte"><div class="papier" style="background:#161513;color:#eae7e3;font-palette:--t3"><span class="mot" style="font-size:calc(100cqw/7.57)">Bärengraben</span></div><small><b>Nuit</b> · aplat #e43324 · trait #eae7e3 · papier #161513</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="origine">
+    <div class="wrap">
+      <h2>Comment on l'a faite</h2>
+      <p class="intro"><strong>Le noir dessine, le rouge remplit, le papier fait la lumière.</strong> Chaque lettre est décrite trait par trait, puis passée à l'encre : une plaque par couleur, posées un peu de travers, comme en sérigraphie.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div>
+            <h3>Un bâton rond et gras</h3>
+            <p>Des capitales de réclame : bouts un peu évasés, O presque rond, S à l'échine en diagonale. Les minuscules sont des <strong>petites capitales</strong>.</p>
+          </div>
+          <div class="demo" aria-label="Un bâton rond et gras">
+            <div class="row"><small>Capitales</small><span style="font-size:min(calc(100cqw/6.78),96px)">BÄRENPARK</span></div>
+            <div class="row"><small>Capitale et petites capitales</small><span style="font-size:min(calc(100cqw/6.78),96px)">Bärenpark</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Deux plaques</h3>
+            <p><strong>L'aplat</strong> rouge remplit la lettre. <strong>Le trait</strong> noir la cerne, plus gras en bas et à droite : c'est l'ombre. L'aplat est posé un peu trop haut, un peu trop à gauche : il déborde d'un côté, il laisse du papier de l'autre.</p>
+          </div>
+          <div class="demo" aria-label="Deux plaques">
+            <div class="row"><small>Plaque Aplat</small><span class="empile" style="font-size:min(calc(100cqw/6.61),96px)"><span class="p-aplat">Bärenplatz</span></span></div>
+            <div class="row"><small>Plaque Trait</small><span class="empile" style="font-size:min(calc(100cqw/6.61),96px)"><span class="p-trait">Bärenplatz</span></span></div>
+            <div class="row"><small>Les deux</small><span style="font-size:min(calc(100cqw/6.61),96px)">Bärenplatz</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le reflet</h3>
+            <p>Dans le rouge, le papier reste nu par endroits : un trait et un point, du côté de la lumière. Pas d'encre blanche : c'est un trou dans la plaque.</p>
+          </div>
+          <div class="demo" aria-label="Le reflet">
+            <div class="row"><span style="font-size:min(calc(100cqw/2.44),170px)">1513</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Deux tirages par lettre</h3>
+            <p>Le bord de l'encre bave, jamais deux fois pareil. Chaque lettre et chaque chiffre existent en <strong>deux tirages</strong>. Quand une lettre revient dans un mot, elle prend l'autre.</p>
+          </div>
+          <div class="demo" aria-label="Deux tirages par lettre">
+            <div class="row"><small>Deux tirages côte à côte</small><span style="font-size:min(calc(100cqw/4.61),96px)">BB RR 11</span></div>
+            <div class="row"><small>Dans un mot</small><span style="font-size:min(calc(100cqw/7.73),96px)">Bärengraben</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Un crénage sur mesure</h3>
+            <p>Le blanc entre deux lettres est mesuré sur l'encre, bande par bande, puis comparé au blanc entre deux fûts droits. Ce qui paraît trop loin est rapproché, sans que deux encres se touchent. <strong>47 297 paires</strong> réglées.</p>
+          </div>
+          <div class="demo" aria-label="Un crénage sur mesure">
+            <div class="row"><small>Sans crénage</small><span style="font-size:min(calc(100cqw/7.43),96px);font-kerning:none">BÄRENPLATZ</span></div>
+            <div class="row"><small>Avec</small><span style="font-size:min(calc(100cqw/7.43),96px)">BÄRENPLATZ</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les accents</h3>
+            <p><strong>319 caractères</strong> : les langues d'Europe en alphabet latin. Chaque accent est dessiné dans le même bâton, puis posé sur sa lettre.</p>
+          </div>
+          <div class="demo" aria-label="Les accents">
+            <div class="row"><span style="font-size:min(calc(100cqw/10.90),96px)">Zähringerbrunnen</span></div>
+            <div class="row"><span style="font-size:min(calc(100cqw/8.32),96px)">Nydeggbrücke</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="wrap">
+      <h2>Télécharger</h2>
+      <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
+      <div class="dl">
+        <a class="card" href="Mutz.zip" download><b>Mutz.zip</b><span>La fonte en couleur et ses deux plaques (TTF) + licence</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/mutz/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/mutz/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
+      </div>
+      <details class="code-web">
+<summary class="label">Installation sur un site web</summary>
+<pre><code>@font-face { font-family: &quot;Mutz&quot;; src: url(Mutz-Regular.woff2) format(&quot;woff2&quot;); }
+/* Les encres. Le trait suit color. Dans la palette : 0 = l&#x27;aplat. */
+@font-palette-values --mes-encres { font-family: &quot;Mutz&quot;; override-colors: 0 #f7c600; }
+h1 { font-family: &quot;Mutz&quot;; color: #161513; font-palette: --mes-encres; }</code></pre>
+</details>
+    </div>
+  </section>
+
+  <section class="serie">
+    <div class="wrap">
+      <p>Mutz fait partie d'une série de six fontes à deux encres. Les autres : <a href="../waggis/">Waggis</a> · <a href="../alti-dante/">Alti Dante</a> · <a href="../vreneli/">Vreneli</a> · <a href="../pingu/">Pingu</a> · <a href="../globi/">Globi</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Mutz © 2026 LaFleurStudio · Jonathan Kern · <a href="LICENCE.txt">Licence : usage personnel gratuit, commercial sur autorisation</a></span>
+    <span>Construite en Python (fontTools, shapely).</span>
+  </div>
+</footer>
+
+<script>
+window.SPECIMEN = {
+  family: "Mutz",
+  sample: "Bärengraben",
+  styles: [{"n": "Mutz", "w": 400, "label": "en couleur"}, {"n": "Mutz Aplat", "w": 400, "fam": "Mutz Aplat", "label": "plaque rouge"}, {"n": "Mutz Trait", "w": 400, "fam": "Mutz Trait", "label": "plaque noire"}],
+  glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþœÿß.,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$€£¥¢©®™§¶°+−×÷=<>~^",
+  glyphChips: [0, 1, 2],
+  glyphDefault: 0
+};
+</script>
+<script src="../shared/specimen.js"></script>
+<script src="../shared/titres.js"></script>
+<script>
+/* la grille : une plaque seule prend son encre */
+(() => {
+  const g = document.getElementById("glyphs"), gw = document.getElementById("gw");
+  const ENCRE = ["", "var(--rouge)", ""], FOND = ["", "", ""];
+  const teinte = () => { const i = [...gw.children].findIndex(b => b.getAttribute("aria-pressed") === "true");
+    g.style.color = ENCRE[i] || ""; g.style.background = FOND[i] || ""; };
+  gw.addEventListener("click", teinte); teinte();
+})();
+/* le testeur : les plaques empilées ; celle du dessous reçoit le texte, les autres le recopient.
+   Un curseur par encre : il glisse le long d'une rampe de couleurs, le tirage d'origine est tout à gauche. */
+(() => {
+  const RAMPES = {"aplat": [[0, "#e43324"], [14, "#f08a1c"], [28, "#f7c600"], [42, "#3fae4a"], [56, "#18a0b8"], [70, "#2f6fd6"], [84, "#8a4fd0"], [100, "#e8468c"]], "trait": [[0, "#161513"], [15, "#14284b"], [30, "#3b1f4a"], [45, "#5a1420"], [60, "#4a2a12"], [75, "#0d3b2a"], [100, "#f4f1ec"]], "papier": [[0, "#f4f1ec"], [15, "#f3e6c8"], [30, "#f6d9d0"], [45, "#dcecf5"], [60, "#d9ead3"], [75, "#ffd84a"], [88, "#d0222b"], [100, "#161513"]]};
+  const t = document.getElementById("tester-text"), pile = document.getElementById("pile"), feuille = document.getElementById("feuille");
+  const miroirs = [...pile.querySelectorAll(".miroir")], couches = [t, ...miroirs];
+  const encres = [...document.querySelectorAll("input.encre")];
+  const z = document.getElementById("tz"), cal = document.getElementById("tc"), oc = document.getElementById("oc");
+  const aplat = couches[0];
+  const rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const teinte = (nom, v) => {
+    const R = RAMPES[nom]; let i = 0; while (i < R.length - 2 && v > R[i + 1][0]) i++;
+    const [a, ca] = R[i], [b, cb] = R[i + 1], k = Math.min(1, Math.max(0, (v - a) / (b - a))), x = rvb(ca), y = rvb(cb);
+    return "#" + x.map((n, j) => Math.round(n + (y[j] - n) * k).toString(16).padStart(2, "0")).join("");
+  };
+  encres.forEach(c => { c.style.background = "linear-gradient(to right," +
+    RAMPES[c.dataset.rampe].map(([a, h]) => `${h} calc(11px + (100% - 22px) * ${a / 100})`).join(",") + ")"; });
+  const copie = () => miroirs.forEach(m => { m.textContent = t.textContent; });
+  const apply = () => {
+    const papier = teinte("papier", +encres.find(c => c.dataset.encre === "papier").value);
+    encres.forEach(c => {
+      const h = c.dataset.encre === "papier" ? papier : c.dataset.suit && +c.value === 0 ? papier : teinte(c.dataset.rampe, +c.value);   /* la réserve suit le papier tant qu'on ne lui donne pas sa couleur */
+      c.closest("label").querySelector("output").textContent = h;
+      if (c.dataset.encre === "papier") feuille.style.background = h; else couches[+c.dataset.encre].style.color = h;
+    });
+    pile.style.fontSize = z.value + "px";
+    const d = cal.value / 1000;
+    aplat.style.transform = `translate(${-d}em,${-d * .78}em)`;
+    oc.textContent = cal.value;
+  };
+  z.value = Math.min(120, Math.max(14, Math.floor((pile.clientWidth || 340) / 8.7)));   /* le mot le plus long tient sur une ligne : on baisse la taille, on ne coupe pas le mot */
+  [...encres, z, cal].forEach(i => i.addEventListener("input", apply));
+  t.addEventListener("input", copie);
+  copie(); apply();
+})();
+</script>
+</body>
+</html>
