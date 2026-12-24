@@ -6,14 +6,14 @@ Une création LaFleurStudio, dessinée de zéro. Pas une police modifiée : le n
 
 Le lettrage de course des années 30, signé comme un emblème chromé des années 50.
 
-- **Ce qui constitue (années 30)** : le contraste Art déco. Le fût de droite est très gras, le fût de gauche et toutes les barres sont des filets. Dans chaque lettre, la gauche est légère et la droite lourde.
+- **Ce qui constitue (années 30)** : le contraste Art déco. Le fût de droite est très gras, le fût de gauche et toutes les barres sont des filets. Dans chaque lettre, la gauche est légère et la droite lourde. Les lettres qui n'ont qu'un fût, à gauche (C, E, F, L, c), portent leur noir au bout des bras : un coin, fin au fût, large à droite. Aucune lettre n'est faite que de filets.
 - **Ce qui signe (années 50)** : chaque lettre porte **une signature à elle**, légère, jamais répétée : une aile, une pointe effilée, un bras détaché, une queue qui file.
 
 Deux curseurs :
 
 | Curseur | Tag | Plage | Ce que ça fait |
 | --- | --- | --- | --- |
-| Graisse | `wght` | 300–900 | Le fût de droite grossit, les filets restent fins. 7 arrêts : les sections du circuit du Bremgarten. |
+| Graisse | `wght` | 300–900 | La droite grossit (les fûts de droite et le bout des bras), les filets restent fins. 7 arrêts : les sections du circuit du Bremgarten. |
 | Vitesse | `VITE` | 0–100 | La lettre penche vers l'avant, jusqu'à 14°, et prend un peu d'air. À 100 : le style Course. |
 
 ## 2. Ce qu'on ne fait pas
@@ -28,6 +28,7 @@ Deux curseurs :
 - **Construction** : chaque lettre est une liste de **tuyaux** (un tracé de droites et de virages, avec une épaisseur). Rien n'est découpé après coup : toutes les versions d'une lettre ont les mêmes points, la police glisse d'une graisse et d'une pente à l'autre.
 - **Épaisseur** : elle dépend de la direction du trait (vertical = fût, horizontal = filet) et de sa place dans la lettre (à gauche léger, à droite lourd). Un fût seul (I, l) est entre le moyen et le gras.
 - **Traits effilés** : un tuyau peut finir en pointe. C'est l'outil des signatures.
+- **Bras en coin** : le même outil, à l'envers. Le bras part en filet et finit épais ; son bord extérieur reste à plat sur la ligne de base ou la hauteur des capitales (`coin()` dans `source/dessin.py`).
 - **Virages** : superelliptiques. Le bord d'un virage ne mange jamais plus que la moitié de son tronçon : pas de bec dans les gras.
 - **Signatures** : la liste est dans la première ligne de chaque lettre (`source/capitales.py`, `source/minuscules.py`).
 

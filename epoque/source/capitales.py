@@ -1,5 +1,6 @@
 # Les capitales d'Époque. Chaque fonction rend (tuyaux, chasse).
 # La structure : le contraste Art déco (fût de gauche en filet, fût de droite gras, barres en filet).
+# Les lettres qui n'ont qu'un fût, à gauche (C, E, F, L), portent leur noir au bout des bras : un coin, large à droite.
 # La signature : chaque lettre a un geste à elle, pris aux emblèmes chromés des années 50.
 from tuyaux import Tuyau as T
 from dessin import D, fut, barre, JOINT as J
@@ -33,10 +34,13 @@ def B(d):
 
 
 def C(d):
-    """Signature : le bout du haut finit en pointe."""
+    """Signature : deux mâchoires en coin, le noir au bout."""
     W = 620 + d.g; xl, xr, top, bas = _rep(d, W, True)
     xe = d.Lr + W - 6
-    return [T([(xe + 20, top), (xl, top), (xl, bas), (xe, bas)], r=d.R(2 * (xe - xl) - 60, d.cap, 0.42), k=[0, 1, 1, 1], fin='v')], d.Lr + W + d.Lr * 0.5
+    yt0, yt1, k = d.coin(xl, xe, d.cap + d.d, d.Fd * 0.52, +1)
+    yb0, yb1, _ = d.coin(xl, xe, -d.d, d.Fd * 0.52, -1)
+    return [T([(xe, yt1), (xl, yt0), (xl, yb0), (xe, yb1)], r=d.R(2 * (xe - xl) - 60, d.cap, 0.42), k=[k, 1, 1, k],
+              debut='v', fin='v')], d.Lr + W + d.Lr * 0.8
 
 
 def Dd(d):
@@ -48,17 +52,20 @@ def Dd(d):
 
 
 def E(d):
-    """Signature : la barre du milieu part en flèche."""
+    """Signature : la barre du milieu part en flèche, entre deux bras en coin."""
     W = 480 + d.g * 0.8; xs, _, top, bas = _rep(d, W); xr = d.L + W
-    return [T([(xr, top), (xs, top), (xs, bas), (xr, bas)], r=d.c),
-            _signe(T([(xs + d.Fg / 2 - J, d.taille()), (xr + 44, d.taille())], k=[1.7, 0]))], d.L + W + d.Lr * 0.8
+    yt0, yt1, kt = d.coin(xs, xr, d.cap, d.Fd * 0.64, +1)
+    yb0, yb1, kb = d.coin(xs, xr, 0, d.Fd * 0.46, -1)
+    return [T([(xr, yt1), (xs, yt0), (xs, yb0), (xr, yb1)], r=d.c, k=[kt, 1, 1, kb], debut='v', fin='v'),
+            _signe(T([(xs + d.Fg / 2 - J, d.taille()), (xr + 44, d.taille())], k=[1.7, 0]))], d.L + W + d.Lr * 0.9
 
 
 def F(d):
-    """Signature : la barre du milieu flotte, détachée du fût."""
+    """Signature : la barre du milieu flotte, détachée du fût, sous un bras en coin."""
     W = 460 + d.g * 0.8; xs, _, top, bas = _rep(d, W); xr = d.L + W
-    return [T([(xr, top), (xs, top), (xs, 0)], r=d.c),
-            barre(xs + d.Fg / 2 + 40, xr - 40, d.taille(), k=[1.5, 1.5])], d.L + W + d.Lr * 0.5
+    yt0, yt1, kt = d.coin(xs, xr, d.cap, d.Fd * 0.70, +1)
+    return [T([(xr, yt1), (xs, yt0), (xs, 0)], r=d.c, k=[kt, 1, 1], debut='v'),
+            barre(xs + d.Fg / 2 + 40, xr - 40, d.taille(), k=[1.5, 1.5])], d.L + W + d.Lr * 0.6
 
 
 def G(d):
@@ -96,9 +103,10 @@ def K(d):
 
 
 def Ll(d):
-    """Signature : le pied file à droite en pointe."""
+    """Signature : le pied monte en rampe, le noir à droite."""
     W = 440 + d.g * 0.7; xs = d.L + d.Fg / 2; xr = d.L + W
-    return [T([(xs, d.cap), (xs, d.bas()), (xr + 50, d.bas())], r=d.c, k=[1, 1.8, 0], fin='v')], d.L + W + d.Lr * 0.5
+    yb0, yb1, kb = d.coin(xs, xr, 0, d.Fd * 0.72, -1)
+    return [T([(xs, d.cap), (xs, yb0), (xr, yb1)], r=d.c, k=[1, 1, kb], fin='v')], d.L + W + d.Lr * 0.8
 
 
 def M(d):
@@ -195,6 +203,13 @@ def Z(d):
 
 # --- les capitales en plus
 
+def _bras(d, x0, xr):
+    """Les deux bras en coin d'un E collé à une autre lettre (Æ, Œ) : plus petits que ceux du E, le fût voisin est déjà gras."""
+    yt0, yt1, kt = d.coin(x0, xr, d.cap, d.Fd * 0.46, +1, ev=d.B)
+    yb0, yb1, kb = d.coin(x0, xr, 0, d.Fd * 0.34, -1, ev=d.B)
+    return [T([(x0, yt0), (xr, yt1)], k=[1, kt], fin='v', ep=d.B), T([(x0, yb0), (xr, yb1)], k=[1, kb], fin='v', ep=d.B)]
+
+
 def AE(d):
     W = 860 + d.g * 1.4; L = d.Lr * 0.5
     xl = L + d.Fg / 2; xc = L + W * 0.50; xr = L + W; top = d.haut(d.cap); bas = d.bas()
@@ -203,16 +218,16 @@ def AE(d):
     return [T([a0, a1], debut='h', fin='h', ep=(d.Fg, d.B)),
             fut(xc, 0, d.cap, ep=(d.F * 1.2, d.B)),
             T([(xl + (xc - xl) * k, ym), (xc - d.F * 0.6 + J, ym)], debut=d.contre(a0, a1, -1)),
-            barre(xc + d.F * 0.6 - J, xr, top), barre(xc + d.F * 0.6 - J, xr, bas),
-            _signe(T([(xc + d.F * 0.6 - J, d.taille()), (xr + 40, d.taille())], k=[1.7, 0]))], L + W + d.Lr * 0.8
+            *_bras(d, xc + d.F * 0.6 - J, xr),
+            _signe(T([(xc + d.F * 0.6 - J, d.taille()), (xr + 40, d.taille())], k=[1.7, 0]))], L + W + d.Lr * 0.9
 
 
 def OE(d):
     W = 900 + d.g * 1.5; xl = d.Lr + d.Fg / 2; xc = d.Lr + W * 0.50; xr = d.Lr + W; top = d.haut(d.cap, True); bas = d.bas(True)
     R = d.R(xc - xl, d.cap, 0.43)
     return [T([(xl, bas), (xl, top), (xc, top), (xc, bas)], r=R, ferme=True),
-            barre(xc + d.F / 2 - J, xr, d.haut(d.cap)), barre(xc + d.F / 2 - J, xr, d.bas()),
-            _signe(T([(xc + d.F / 2 - J, d.taille()), (xr + 40, d.taille())], k=[1.7, 0]))], d.Lr + W + d.Lr * 0.8
+            *_bras(d, xc + d.F / 2 - J, xr),
+            _signe(T([(xc + d.F / 2 - J, d.taille()), (xr + 40, d.taille())], k=[1.7, 0]))], d.Lr + W + d.Lr * 0.9
 
 
 def Oslash(d):
