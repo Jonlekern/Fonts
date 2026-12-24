@@ -17,7 +17,7 @@ from fontTools.ttLib.tables._g_l_y_f import GlyphComponent
 import crenage
 
 FAMILLE = 'Epoque'
-VERSION = '1.100'
+VERSION = '1.200'
 LICENCE = 'Free for personal use. Commercial use requires prior written permission from LaFleurStudio'
 ASC, DESC = 960, -260
 MAITRES = (300, 400, 650, 900)          # les graisses dessinées de la variable

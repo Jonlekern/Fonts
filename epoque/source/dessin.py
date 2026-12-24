@@ -45,12 +45,15 @@ class D:
         u = _u(np.subtract(p1, p0)); s = abs(u[1])
         return self.B + (self.F - self.B) * s * s
 
-    def coin(self, x0, x1, y, w, cote, ev=None):
+    def coin(self, x0, x1, y, w, cote, ev=None, boite=None):
         """Un bras en coin : un filet au départ (x0), épais de w à l'arrivée (x1). Le noir va à droite.
         Son bord extérieur reste à plat sur y (cote = +1 : le plat est en haut, le bras pend dessous ; -1 : en bas).
         Rend la hauteur de l'axe en x0, sa hauteur en x1, et le k à donner au point d'arrivée.
-        ev : l'épaisseur des verticales là où passe le bras (le fût moyen au milieu d'une lettre)."""
-        ev = self.F if ev is None else ev
+        ev : l'épaisseur des verticales là où passe le bras. Sans elle, celle de la graisse au milieu du bras :
+        le fût moyen si le bras fait toute la largeur de la lettre, sinon selon sa place dans la boite (gauche, droite) de la lettre."""
+        if ev is None:
+            k = 0.5 if boite is None else ((x0 + x1) / 2 - boite[0]) / (boite[1] - boite[0])
+            ev = self.F * (1 - self.m['ecart'] + 2 * self.m['ecart'] * k)
         dx = abs(x1 - x0); b = 0.0
         for _ in range(12):                    # l'axe penche d'un rien : on cherche cette pente
             w0 = self.B + (ev - self.B) * math.sin(b) ** 2

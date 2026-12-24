@@ -1,5 +1,6 @@
 # Les minuscules d'Époque. Chaque fonction rend (tuyaux, chasse).
 # La structure : le contraste Art déco (fût de gauche en filet, fût de droite gras, barres en filet).
+# Un bras qui finit libre vers la droite (c, e, r, s, z) porte son noir au bout : un coin, fin au départ, large à droite.
 # La signature : chaque lettre a un geste à elle, pris aux emblèmes chromés des années 50.
 from tuyaux import Tuyau as T
 from dessin import D, fut, barre, point, JOINT as J
@@ -77,10 +78,11 @@ def g(d):
 
 
 def h(d):
-    """Signature : la jambe descend sous la ligne, en pointe."""
+    """Signature : la jambe descend sous la ligne, coupée en lame : la pointe est au bord droit."""
     W = 456 + d.g * 0.8; xl, xr = d.gd(W); top = d.haut(d.x, True)
     return [fut(xl, 0, d.asc),
-            T([(xl + d.Fg / 2 - J, top), (xr, top), (xr, -70)], r=d.R(2 * (xr - xl) - d.F), k=[1, 1, 0], fin='h')], d.L + W + d.L
+            T([(xl + d.Fg / 2 - J, top), (xr, top), (xr, 0)], r=d.R(2 * (xr - xl) - d.F),
+              fin=((xr + d.Fd / 2, -70), (d.Fd, -70 - d.x * 0.22)))], d.L + W + d.L
 
 
 def _i(d, pt=True):
@@ -186,16 +188,17 @@ def r(d):
             T([(x0, y0), (xr, y1)], k=[1, k], fin='v', ep=d.B)], d.L + W + d.Lr * 0.5
 
 
-def _s(d, h=None, W=None):
-    """Le s et le S : les deux bouts tranchés en biais, le milieu gras."""
+def _s(d, h=None, W=None, coin=0.26):
+    """Le s et le S : les deux bouts tranchés en biais, le milieu gras. Le bras du haut finit en coin."""
     h = d.x if h is None else h
     W = (410 + d.g * 0.75) if W is None else W
-    xl, xr = d.gd(W, d.Lr); top = d.haut(h, True); bas = d.bas(True)
-    xl += (d.F - d.Fg) * 0.25
+    xl, xr = d.gd(W, d.Lr); bas = d.bas(True)
+    xl += (d.F - d.Fg) * 0.25; xe = d.Lr + W - 6
+    top, yt1, kt = d.coin(xl, xe, h + d.d, d.Fd * coin, +1, boite=(d.Lr + 4, xe))
     mid = (top + bas) / 2 + h * 0.012
     ra = (top - mid) / 2; rb = (mid - bas) / 2
-    return [T([(d.Lr + W - 6, top), (xl, top), (xl, mid), (xr, mid), (xr, bas), (d.Lr + 4, bas)],
-              r=[ra, ra, rb, rb], debut=((d.Lr + W - 6, top), (0.45, 1)), fin=((d.Lr + 4, bas), (0.45, 1)))], d.Lr + W + d.Lr
+    return [T([(xe, yt1), (xl, top), (xl, mid), (xr, mid), (xr, bas), (d.Lr + 4, bas)], r=[ra, ra, rb, rb], k=[kt, 1, 1, 1, 1, 1],
+              debut=((xe, h + d.d), (0.45, 1)), fin=((d.Lr + 4, bas), (0.45, 1)))], d.Lr + W + d.Lr
 
 
 def s(d):
@@ -258,11 +261,15 @@ def y(d):
             T([(xl, d.x), (xl, bas), (xr - d.Fd / 2 + J, bas)], r=R)], d.L + W + d.L
 
 
-def _z(d, h, W, L):
-    """Signature : une barre fine au milieu, comme un éclair."""
+def _z(d, h, W, L, coin=0.28):
+    """Signature : une barre fine au milieu, comme un éclair (elle dépasse de la diagonale à toutes les graisses).
+    Le pied finit en coin."""
     xl = L + d.F * 0.3; xr = L + W - d.F * 0.3; ym = h / 2; xm = (xl + xr) / 2
-    return [T([(L, d.haut(h)), (xr, d.haut(h)), (xl, d.bas()), (L + W, d.bas())], r=d.c * 0.4, ep=(d.Fd * 0.8, d.B)),
-            _signe(T([(xm - 110, ym), (xm + 120, ym)], k=[0, 1.4], plein=True, ep=d.B))], L + W + L
+    y0, y1, kb = d.coin(xl, L + W, 0, d.Fd * coin, -1, ev=d.Fd * 0.8)
+    uy = (d.haut(h) - y0) / ((xr - xl) ** 2 + (d.haut(h) - y0) ** 2) ** 0.5       # la diagonale : sa pente,
+    demi = (d.B + (d.Fd * 0.8 - d.B) * uy * uy) / uy / 2                            # et sa demi-largeur mesurée à plat
+    return [T([(L, d.haut(h)), (xr, d.haut(h)), (xl, y0), (L + W, y1)], r=d.c * 0.4, ep=(d.Fd * 0.8, d.B), k=[1, 1, 1, kb], fin='v'),
+            _signe(T([(xm - max(110, demi + 55), ym), (xm + max(120, demi + 65), ym)], k=[0, 1.4], plein=True, ep=d.B))], L + W + L
 
 
 def z(d):

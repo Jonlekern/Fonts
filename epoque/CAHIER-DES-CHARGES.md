@@ -6,7 +6,7 @@ Une création LaFleurStudio, dessinée de zéro. Pas une police modifiée : le n
 
 Le lettrage de course des années 30, signé comme un emblème chromé des années 50.
 
-- **Ce qui constitue (années 30)** : le contraste Art déco. Le fût de droite est très gras, le fût de gauche et toutes les barres sont des filets. Dans chaque lettre, la gauche est légère et la droite lourde. Les lettres qui n'ont qu'un fût, à gauche (C, E, F, L, c), portent leur noir au bout des bras : un coin, fin au fût, large à droite. Aucune lettre n'est faite que de filets.
+- **Ce qui constitue (années 30)** : le contraste Art déco. Le fût de droite est très gras, le fût de gauche et toutes les barres sont des filets. Dans chaque lettre, la gauche est légère et la droite lourde. Un bras qui finit libre vers la droite porte son noir au bout : un coin, fin au départ, large à droite (C, E, F, G, L, S, Z, c, e, r, s, z, 2, 5). Aucune lettre n'est faite que de filets.
 - **Ce qui signe (années 50)** : chaque lettre porte **une signature à elle**, légère, jamais répétée : une aile, une pointe effilée, un bras détaché, une queue qui file.
 
 Deux curseurs :
@@ -28,7 +28,7 @@ Deux curseurs :
 - **Construction** : chaque lettre est une liste de **tuyaux** (un tracé de droites et de virages, avec une épaisseur). Rien n'est découpé après coup : toutes les versions d'une lettre ont les mêmes points, la police glisse d'une graisse et d'une pente à l'autre.
 - **Épaisseur** : elle dépend de la direction du trait (vertical = fût, horizontal = filet) et de sa place dans la lettre (à gauche léger, à droite lourd). Un fût seul (I, l) est entre le moyen et le gras.
 - **Traits effilés** : un tuyau peut finir en pointe. C'est l'outil des signatures.
-- **Bras en coin** : le même outil, à l'envers. Le bras part en filet et finit épais ; son bord extérieur reste à plat sur la ligne de base ou la hauteur des capitales (`coin()` dans `source/dessin.py`).
+- **Bras en coin** : le même outil, à l'envers. Le bras part en filet et finit épais ; son bord extérieur reste à plat sur la ligne de base ou la hauteur de la lettre (`coin()` dans `source/dessin.py`).
 - **Virages** : superelliptiques. Le bord d'un virage ne mange jamais plus que la moitié de son tronçon : pas de bec dans les gras.
 - **Signatures** : la liste est dans la première ligne de chaque lettre (`source/capitales.py`, `source/minuscules.py`).
 
@@ -58,8 +58,8 @@ Deux curseurs :
 ## 6. La qualité
 
 1. fontbakery `check-universal` : 0 erreur, 0 avertissement, sur chaque fichier.
-2. Loupe sur chaque lettre, aux graisses 300, 400, 900, droite et Course. Le détecteur de défauts ne sert pas ici : il prend chaque pointe voulue pour un défaut.
-3. Tests automatiques (`pytest source/tests`) : jeu de caractères, axes, mêmes points à toutes les positions.
+2. Loupe sur chaque lettre, aux graisses 300, 400, 900, droite et Course. Le détecteur de défauts prend chaque pointe voulue pour un défaut : il ne sert qu'à comparer une lettre avant et après une retouche.
+3. Tests automatiques (`pytest source/tests`) : jeu de caractères, axes, mêmes points à toutes les positions, aucune lettre faite que de filets, les bras libres finissent en coin, bord extérieur à plat.
 4. Page : rien ne déborde à 1280 et à 390 px ; testeur à deux curseurs, texte par défaut « LAFLEURSTUDIO création graphique ».
 
 ## 7. Le thème suisse (MOTS.md)

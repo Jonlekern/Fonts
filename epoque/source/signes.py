@@ -3,7 +3,7 @@
 import math
 from tuyaux import Tuyau as T
 from dessin import D, fut, barre, point, reduit, decale, JOINT as J
-from minuscules import _signe, MINUSCULES
+from minuscules import _signe, _s, MINUSCULES
 from capitales import CAPITALES
 from chiffres import CHIFFRES
 
@@ -374,7 +374,7 @@ def yen(d):
 
 def section(d):
     a, ch = _petit(d, 's', 1.0, 0, -40 + d.x / 2)          # deux s décalés d'une demi-hauteur : la boucle du milieu se ferme
-    b, _ = _petit(d, 's', 1.0, 0, -40)
+    b, _ = _petit(d, 's', 1.0, 0, -40, {'s': lambda d: _s(d, coin=d.B / d.Fd)})     # celui du bas garde son bras en filet : un seul coin, en haut du signe
     return a + b, ch
 
 
