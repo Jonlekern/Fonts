@@ -77,7 +77,7 @@ def code_fea(F, k):
         L.append(f"    ignore sub @AVANT {' '.join(a)} period @ESP @CAP';")
         if a[0].isupper(): L.append(f"    ignore sub {' '.join([a[0] + '.deb', *a[1:]])} period @ESP @CAP';")
     L += ["    sub @CAP' lookup DEB;", '  } DEBUT;', '  lookup SOBRE {', "    sub @TOUTES @CAPS' lookup SOB;", '  } SOBRE;', '} calt;']
-    L += ['feature ss04 {', '  featureNames { name "Two-crosier capitals"; };', '  lookup DEB;', '} ss04;', 'feature ss05 {', '  featureNames { name "Plain capitals"; };',
+    L += ['feature ss04 {', '  featureNames { name "Thorned capitals"; };', '  lookup DEB;', '} ss04;', 'feature ss05 {', '  featureNames { name "Plain capitals"; };',
           f'  sub {_cl([a for a, _ in sob] + [tr(a, ".deb") for a, _ in sob if tr(a, ".deb") in R])} by {_cl([b for _, b in sob] + [b for a, b in sob if tr(a, ".deb") in R])};', '} ss05;']
     L += [f'lookup POINTS {{ sub {_cl([a for a, _ in trema])} by {_cl([b for _, b in trema])}; }} POINTS;', 'feature ss01 {', '  featureNames { name "Umlaut dots"; };', '  lookup POINTS;', '} ss01;']
     L += ['feature locl {', '  script latn;'] + [f'  language {l}; lookup POINTS;' for l in POINTS] + ['} locl;']

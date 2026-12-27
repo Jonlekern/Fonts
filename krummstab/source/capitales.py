@@ -2,11 +2,12 @@
 
 - nom        : une crosse d'évêque au bout du trait. C'est la capitale courante.
 - nom.sob    : la même, sans crosse. Elle suit une autre capitale, dans un mot tout en capitales.
-- nom.deb    : deux crosses, une en haut, une en bas, et un losange entre les deux. Elle ouvre la phrase.
+- nom.deb    : une crosse en haut, une en bas, avec des épines sur le dos et un losange entre les deux. Elle ouvre la phrase.
+               Les rondes (C E G O Q) n'ont que la crosse du bas : leur courbe prend déjà la place en haut.
 """
 import math
 import numpy as np
-from plume import droit, courbe, suite, tour, cap, Trace, raide, derive
+from plume import droit, courbe, suite, tour, cap, Trace, Epine, raide, derive, PLUME, FIL, ANGLE
 from minuscules import losange, MAIGRE, R
 K, Z = 668.0, 32.0                      # l'axe des pointes du haut et du bas
 LARGE = dict(C=1.12, E=1.1, G=1.12, O=1.2, Q=1.2, D=1.1, T=1.16, S=1.04, A=1.06, B=1.04, P=1.06, U=1.08, V=1.08, W=1.05, Y=1.08, N=1.06, X=1.06, Z=1.06, Oslash=1.2, Eth=1.1)
@@ -18,6 +19,28 @@ LOSANGE = dict(A=(-44, 372), AE=(-40, 372), B=(-62, 378), D=(-60, 378), I=(-46, 
 SANS_DEBUT = ['uni1E9E', 'C.brise', 'E.brise', 'G.brise']
 
 
+# les épines : la direction où elles poussent (en degrés, la même à toutes les torsions), leur hauteur, leur demi-largeur au pied
+EPINES_HAUT = ((-248, 44, 25), (-212, 54, 29), (-176, 54, 29), (-142, 42, 25))
+EPINES_BAS = ((-104, 44, 25), (-140, 54, 29), (-176, 54, 29), (-210, 40, 24))
+EPINES_S = ((-86, 44, 25), (-130, 42, 25))              # en haut du S (tourné d'un demi-tour) elles restent au-dessus de la lettre qui suit
+
+
+def epines(arc, a0, a1, plie, q, ou):
+    """Les épines sur le dos d'une crosse. arc : l'enroulement au repos, de l'angle a0 à l'angle a1."""
+    a = plie(np.array(arc, float), q); t = np.gradient(a, axis=0); t /= np.hypot(*t.T)[:, None]
+    n = np.column_stack([-t[:, 1], t[:, 0]]); n *= np.sign(((a - a.mean(0)) * n).sum(1).mean())
+    u = np.array([math.cos(math.radians(ANGLE)), math.sin(math.radians(ANGLE))]); w = np.array([-u[1], u[0]])
+    s = np.linspace(0, 1, 9)[:, None]; arque = lambda p, c, f: (1-s)**2 * p + 2*s*(1-s) * c + s*s * f
+    out = []
+    lieu = lambda v, i: np.array([np.interp(i, range(len(v)), v[:, c]) for c in (0, 1)])
+    for ang, h, l in ou:
+        i = (ang - a0) / (a1 - a0) * (len(a) - 1); m, g = lieu(n, i), lieu(t, i); m, g = m / math.hypot(*m), g / math.hypot(*g)
+        bord = lieu(a, i) + u * math.tanh(m @ u / .15) * PLUME / 2 + w * math.tanh(m @ w / .15) * FIL / 2          # le point du bec qui trace le bord à cet endroit
+        b = bord - m * 14; p = b + m * (h + 14) - g * l * .95; e = (g * .9 + m * .45) * 3.5                  # la pointe se couche vers le fût, et garde un petit méplat
+        out.append(Epine(np.vstack([arque(b - g * l, b - g * l * .42 + m * h * .36, p - e), arque(p + e, b + g * l * .5 + m * h * .74, b + g * l)])))
+    return out
+
+
 def _tenu(P, q):
     """Une crosse qui descend sous la ligne : sous 150 le fût ne se plie plus, la crosse garde sa rondeur."""
     return np.column_stack([P[:, 0] + q * derive(np.maximum(P[:, 1], 150.0)), P[:, 1]])
@@ -25,14 +48,14 @@ def _tenu(P, q):
 
 def lettres(q, tenue='crosse'):
     sobre, deb = tenue == 'sobre', tenue == 'debut'
-    L = {}
+    L = {}; arcs = []                    # arcs : chaque crosse dessinée, pour y planter les épines
     g, tors = 30 * q, q
     P = lambda *t: [droit(x) for x in t]
     bout = lambda p, h, s: (p[0] + 30 * s * math.cos(h), p[1] + 30 * s * math.sin(h))
 
     def haute(cx, cy=560, r=112, r0=70, a1=-262):
         """La spirale du haut, du bourgeon vers la lettre. La torsion l'enroule."""
-        t = tour(cx - g, cy - g * .9, -20 + 46 * q, a1, r0 - 6 * q, r + g)
+        t = tour(cx - g, cy - g * .9, -20 + 46 * q, a1, r0 - 6 * q, r + g); arcs.append((t[::-1], a1, -20 + 46 * q, EPINES_HAUT))
         return suite([bout(t[0], math.radians(cap(t, False)), -1)], t)
 
     def trompe(x, y=548):
@@ -45,7 +68,7 @@ def lettres(q, tenue='crosse'):
         """La crosse du bas : l'arc part du fût, passe dessous, remonte, s'enroule, et finit sur son bourgeon. vif : la torsion l'enroule et la gonfle."""
         g, q = (30 * vif * tors, vif * tors)
         if sobre: return suite(courbe([p, (p[0] - 18, 250 + (cy - 142) * .6), (p[0] - 96, 58 + (cy - 142) * .9)], dep, 222), [(p[0] - 128, 84 + (cy - 142) * .9)])
-        t = tour(cx - g, cy + g * .9, -82, -306 - 22 * q, r + g, r0 - 6 * q)
+        t = tour(cx - g, cy + g * .9, -82, -306 - 22 * q, r + g, r0 - 6 * q); arcs.append((t, -82, -306 - 22 * q, EPINES_BAS))
         return suite(courbe([p, t[0]], dep, cap(t, False)), t, [bout(t[-1], math.radians(cap(t)), 1)])
 
     def entree(p0, p1, *reste, cx=None):
@@ -97,6 +120,7 @@ def lettres(q, tenue='crosse'):
     if deb:                                                         # le S est une crosse des deux côtés
         b = crosse((236, Z), 200, -20, 142)
         h = crosse((236, Z), 200, 64, 142, 90, 58, vif=False)        # celle du haut est plus petite et ne gonfle pas : la lettre suivante peut s'approcher
+        arcs[-1] = ([(498 - x, 700 - y) for x, y in arcs[-1][0]], *arcs[-1][1:3], EPINES_S)
         L['S'] = [suite([(498 - x, 700 - y) for x, y in h[::-1]], droit(dos), b), los(254, 534, 22)], 430
     else: L['S'] = [suite(droit([(414, 572), *dos]), crosse((236, Z), 200, -20, 142) if not sobre else droit([(236, Z), (30, 140)])), los(222, 512)], 400
     L['T'] = [toit(-40, 450, 604), suite(courbe([(160, 626) if deb else (166, 640), (30, 380), (30, 300), (250, Z)], 206, -18), droit([(250, Z), (440, 156)])), droit([(248, hf - 28), (248, 214)])] + sous(240, -112), 420
@@ -124,9 +148,14 @@ def lettres(q, tenue='crosse'):
     L['E.brise'] = L['C.brise'][0] + P([(190, 352), (330, 352), (396, 410)]), 440
     L['G.brise'] = [suite(droit([(440, 566), (290, K)]), lune(), droit([(250, Z), (440, 146, R), (440, 372), (310, 372)])), double()], 440
     for n in SANS_CROSSE if sobre else SANS_DEBUT if deb else []: L.pop(n)
-    out = {}
+    out = {}; arcs = list({tuple(a[0][30]): a for a in arcs}.items())          # plusieurs lettres partagent la même crosse : une seule fois chacune
     for n, (ts, w) in L.items():
         f = LARGE.get(n, 1.0)          # les rondes sont larges : on étire le squelette, jamais le trait
         out[n] = [Trace([(x * f, y) for x, y in t.pts], t.plume, t.plie) if isinstance(t, Trace) else Trace([(p[0] * f, p[1]) for p in t]) for t in ts], w * f
+        if deb:
+            for t, neuf in zip(ts, list(out[n][0])):
+                la = {tuple(p) for p in (t.pts if isinstance(t, Trace) else t)}
+                for coeur, (arc, a0, a1, ou) in arcs:
+                    if coeur in la: out[n][0].extend(epines([(x * f, y) for x, y in arc], a0, a1, neuf.plie, q, ou))
         if deb and n not in ('S', 'Eth', 'Lslash', 'Hbar', 'Oslash'): out[n][0].append(Trace(losange(*LOSANGE.get(n, (-84, 350)), 17), MAIGRE, raide(LOSANGE.get(n, (0, 350))[1])))
     return out

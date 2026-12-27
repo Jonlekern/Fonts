@@ -127,6 +127,12 @@ class Trace:
         return np.array([(x*c - y*s, x*s + y*c) for x, y in ((-w/2, -b/2), (w/2, -b/2), (w/2, b/2), (-w/2, b/2))])
 
 
+class Epine(Trace):
+    """Une épine : pas un coup de plume, une petite forme pleine, déjà à sa place. Ses points se suivent d'une torsion à l'autre."""
+    def __init__(self, pts): super().__init__(pts, plie=lambda P, q: P)
+    def bec(self): return np.zeros((1, 2))
+
+
 def raide(yc):
     """Un petit signe (accent, point) ne se plie pas : il suit la torsion d'un bloc, à la hauteur yc."""
     return lambda P, q: P + np.array([q * float(derive(yc)), 0.0])

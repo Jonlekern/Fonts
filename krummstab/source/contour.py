@@ -36,6 +36,7 @@ def encre(tr, k):
     f = []
     for pts, B in tr:
         P = pts[k]
+        if len(B) == 1: f.append(Polygon(P).buffer(0)); continue          # une épine : sa forme telle quelle
         f += [MultiPoint(np.vstack([P[i] + B, P[i+1] + B])).convex_hull for i in range(len(P) - 1)]
     g = unary_union(f)
     g = g.buffer(0.7, join_style=2, mitre_limit=4).buffer(-1.4, join_style=2, mitre_limit=4).buffer(0.7, join_style=2, mitre_limit=4)          # ni fil blanc ni cheveu

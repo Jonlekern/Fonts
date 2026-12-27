@@ -136,5 +136,24 @@ def test_le_point_garde_son_air():
 
 
 def test_le_s_de_debut_ne_repousse_pas_la_suite():
-    """La crosse du haut du S reste au-dessus de la lettre suivante."""
-    for c in 'aioptuk': assert pose('S' + c)[0][0] == 'S.deb' and pose('S' + c)[0][2] < 980, c
+    """La crosse du haut du S et ses épines restent au-dessus de la lettre suivante : le blanc entre le ventre du S et elle ne s'ouvre pas."""
+    B = _bandes(TTFont(FIXES[0])); y = np.arange(-300, 1000, 8)[:len(B['S.deb'][0])]; z = (y > 20) & (y < 460)
+    for c in 'aeioptuhkl':
+        s, l = pose('S' + c); assert s[0] == 'S.deb'
+        assert np.min((B[l[0]][0] + s[2] - B['S.deb'][1])[z]) < 140, c
+
+
+def test_les_epines():
+    """Chaque crosse de début de phrase porte ses épines, et chaque pointe garde de l'air, à toutes les torsions."""
+    import sys; sys.path.insert(0, os.path.join(ICI, '..'))
+    import capitales, contour, plume
+    from shapely.geometry import Point
+    T = [capitales.lettres(q, 'debut') for q in plume.DOSES]; rondes = ('C', 'E', 'G', 'O', 'Q', 'OE', 'Oslash')
+    for n in T[0]:
+        tr = [list(t[n][0]) for t in T]; ep = [i for i, t in enumerate(tr[0]) if isinstance(t, plume.Epine)]
+        assert len(ep) == (4 if n in rondes else 6 if n == 'S' else 8), n
+        d = contour.denses(tr)
+        for k in range(len(plume.DOSES)):
+            sans = contour.encre([x for i, x in enumerate(d) if i not in ep], k)
+            for i in ep: assert sans.distance(Point(tr[k][i].pts[8:10].mean(0))) > 30, (n, k)
+    assert not any(isinstance(t, plume.Epine) for x in capitales.lettres(0.0).values() for t in x[0])

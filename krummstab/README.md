@@ -10,8 +10,8 @@ Le Krummstab est la crosse de l'évêque, l'emblème de Bâle. Les capitales de 
 - **Un squelette par lettre** : on ne dessine pas le contour, on dessine le geste. La plume l'écrit ensuite.
 - **La torsion** (`TORS`, de 0 à 100) : le squelette se plie, puis la plume le réécrit. Les pleins et les déliés gardent leur épaisseur à toutes les positions. La largeur des lettres et le crénage ne changent pas : la mise en page reste en place.
 - **Trois capitales par lettre** :
-  - au début d'une phrase, deux crosses et un petit losange entre les deux ;
-  - dans la phrase, une seule crosse ;
+  - au début d'une phrase, une crosse en haut, une en bas, des épines sur le dos et un petit losange entre les deux. Les rondes (C, E, G, O, Q, Œ, Ø) n'ont que la crosse du bas ;
+  - dans la phrase, plus d'épines, et une seule crosse au plus ;
   - dans un mot tout en capitales, plus de crosse.
 
   Le choix est automatique (`calt`). Il tient compte de la ponctuation, des guillemets et des abréviations courantes (« M. », « Dr. », « z. B. »).
@@ -28,7 +28,7 @@ Le Krummstab est la crosse de l'évêque, l'emblème de Bâle. Les capitales de 
 | `ss01` | Deux points sur ä, ö, ü |
 | `ss02` | Formes de manuscrit : a à deux étages, hampes fourchues, C, E, G brisés |
 | `ss03`, `hist` | Le s long à l'intérieur des mots |
-| `ss04` | Deux crosses partout |
+| `ss04` | Capitales à épines partout |
 | `ss05` | Capitales sans crosse |
 | `tnum` | Chiffres de tableau, tous de la même largeur |
 

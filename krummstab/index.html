@@ -53,7 +53,7 @@ section > .wrap > h2{font-size:clamp(34px,5.4vw,64px);line-height:1.2}
       <p class="label">LaFleurStudio · 2026 · Gothique</p>
       <h1 style="margin-top:18px">Krummstab</h1>
       <div class="lede">
-        <p><strong>Une gothique allemande à la plume large, avec un curseur qui la tord.</strong> Dessinée à neuf. Le Krummstab, c'est la crosse de l'évêque, l'emblème de Bâle : ses capitales s'enroulent comme elle, et la première lettre de la phrase en porte deux.</p>
+        <p><strong>Une gothique allemande à la plume large, avec un curseur qui la tord.</strong> Dessinée à neuf. Le Krummstab, c'est la crosse de l'évêque, l'emblème de Bâle : ses capitales s'enroulent comme elle, et celle qui ouvre la phrase sort les épines.</p>
       </div>
       <div class="facts">
         <span>Gothique</span><span>Plume large à 40°</span><span>Variable</span><span>Torsion 0 → 100</span><span>Capitales de début de phrase automatiques</span><span>11 croix</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
@@ -126,11 +126,11 @@ section > .wrap > h2{font-size:clamp(34px,5.4vw,64px);line-height:1.2}
         <div class="step">
           <div>
             <h3>La lettre qui ouvre la phrase</h3>
-            <p>Au début d'une phrase, la capitale prend <strong>deux crosses</strong>, une en haut, une en bas, avec un losange au milieu. Dans la phrase, elle n'en garde qu'une. Dans un mot tout en capitales, elle n'en a plus. La police le fait toute seule, et ne se trompe pas après « M. » ou « z. B. ».</p>
+            <p>Au début d'une phrase, la capitale sort ses <strong>crosses à épines</strong> : une en haut, une en bas, un losange au milieu. Les rondes (C, E, G, O, Q) n'ont que celle du bas. Dans la phrase, les épines tombent et il reste une crosse au plus. Dans un mot tout en capitales, il n'y en a plus. La police le fait toute seule, et ne se trompe pas après « M. » ou « z. B. ».</p>
           </div>
           <div class="demo" aria-label="Les trois capitales">
             <div class="row"><small>Automatique</small><span class="long">Der Rhein. Die Rheinbrücke.</span></div>
-            <div class="row"><small>Deux crosses, une, aucune</small><span><span style="font:inherit;font-feature-settings:'ss04' 1">K</span> <span style="font:inherit;font-feature-settings:'calt' 0">K</span> <span style="font:inherit;font-feature-settings:'ss05' 1">K</span></span></div>
+            <div class="row"><small>Épines, une crosse, aucune</small><span><span style="font:inherit;font-feature-settings:'ss04' 1">K</span> <span style="font:inherit;font-feature-settings:'calt' 0">K</span> <span style="font:inherit;font-feature-settings:'ss05' 1">K</span></span></div>
             <div class="row"><small>Tout en capitales</small><span>RHEINSPRUNG</span></div>
           </div>
         </div>
@@ -192,7 +192,7 @@ h1 { font-family: "Krummstab";
   /* TORS : la torsion, de 0 (droite) à 100 (tordue à fond) */
   font-variation-settings: "TORS" 60;
   /* ss01 deux points sur ä ö ü, ss02 formes de manuscrit, ss03 s long,
-     ss04 deux crosses partout, ss05 capitales sans crosse, tnum chiffres de tableau */
+     ss04 capitales à épines partout, ss05 capitales sans crosse, tnum chiffres de tableau */
   font-feature-settings: "ss03" 1; }</code></pre>
 </details>
     </div>
