@@ -1,7 +1,7 @@
 """Les outils détachés à gauche des capitales : deux par lettre, cinquante-deux en tout.
 
 Tous suivent le bord gauche de leur lettre à blanc constant (BLANC), et gardent leur silhouette d'outil : burin, compas,
-marteau, clé… Le bord droit d'une pièce droite est en B, son bord gauche en A.
+bougie, clé… Le bord droit d'une pièce droite est en B, son bord gauche en A.
 """
 import math
 from shapely.geometry import Polygon, LineString
@@ -33,11 +33,13 @@ def eclair(L):
     f = Polygon(L['F'].exterior); m = dict(join_style=2, mitre_limit=8)
     return f.buffer(BLANC + LAME, **m).difference(f.buffer(BLANC, **m)).intersection(P((-400, 96), (190, 150), (160, 300), (120, 420), (120, 600), (60, 690), (-10, 760), (-400, 640)))
 def rateau(): return union(P((A, 64), (B, 18), (B, 642), (48, 709), (24, 750), (A, 661)), *[P((A + 1, y + 34), (-118, y + 2), (-130, y - 44), (A + 1, y - 30)) for y in (590, 396, 202)])
-def marteau(): return P((-56, 70), (-38, 22), (B, 60), (B, 590), (-56, 622), (-56, 592), (-92, 592), (-138, 548), (-138, 516), (-92, 464), (-56, 464))
-def fils():
-    e, h = 17, FENTE; x = lambda i: B - i * (e + h)
-    f = lambda i, y0, y1: P((x(i) - e, y0 + 38), (x(i), y0), (x(i), y1 + 18), (x(i) - e, y1))
-    return union(f(0, 112, 582), f(1, 22, 502), f(2, 224, 412))
+def bougie():
+    m = -68; f = moins(P((m - 4, 612), (m + 30, 520), (m + 16, 472), (m - 16, 472), (m - 30, 520)), los(m, 512, 11, 26))
+    return union(f, P((m - 24, 414), (m - 4, 432), (m + 24, 452), (m + 24, 104), (m - 24, 104)), boite(m - 6, m + 6, 430, 474), P((-136, 112), (-122, 62), (-28, 62), (B, 112)), P((-102, 66), (-44, 66), (-54, 24), (-92, 24)))
+def sablier():
+    g, d = -121, B; m = (g + d) / 2; v = P((g + 6, 528), (d - 2, 528), (m + 10, 318), (d - 2, 108), (g + 6, 108), (m - 10, 318))
+    v = moins(v, P((m - 26, 142), (m + 26, 142), (m, 232)), P((m - 26, 494), (m + 26, 494), (m + 20, 470), (m - 20, 470)))      # le sable est en bas
+    return union(v, P((g - 12, 524), (d, 524), (d, 590), (-60, 578), (g - 2, 566)), P((g - 2, 60), (d, 44), (d, 112), (g - 12, 112)))
 def cle():
     a = moins(P((B, 560), (-74, 606), (-130, 548), (-130, 496), (-74, 438), (B, 484)), P((-44, 544), (-74, 570), (-102, 538), (-102, 506), (-74, 474), (-44, 500)))
     return union(a, P((-54, 466), (B, 484), (B, 8), (-54, 46)), *[P((-53, y), (-112, y - 13), (-112, y + 31), (-53, y + 44)) for y in (74, 146)])
@@ -144,12 +146,16 @@ def spiral():
 def trebuchet():
     """La balance du T : le plateau pend sous la barre, à gauche du fût."""
     x = 52; return union(P((x - 72, 592), (x + 72, 592), (x + 72, 573), (x - 72, 573)), P((x - 10, 580), (x + 10, 580), (x + 10, 520), (x - 10, 520)), moins(P((x - 10, 548), (x + 10, 548), (x + 72, 250), (x + 44, 190), (x - 44, 190), (x - 72, 250)), P((x, 480), (x + 44, 266), (x - 44, 266))))
-def echoppe(y0=20, y1=592):
-    return union(P((B, y1), (-70, y1 + 12), (-120, y1 - 40), (-120, y1 - 72), (-70, y1 - 108), (-58, y1 - 176), (B, y1 - 176)), P((-52, y1 - 176 - FENTE), (B, y1 - 176 - FENTE), (B, y0), (-52, y0 + 78)))
-def stylet(y0=0, y1=596):
-    x = -68; return union(los(x, y1 - 22, 30, 40), P((x - 13, y1 - 40), (x + 13, y1 - 40), (x + 13, y1 - 140), (x - 13, y1 - 140)), P((x - 56, y1 - 166), (x + 49, y1 - 143), (x + 49, y1 - 121), (x - 56, y1 - 144)), P((x - 26, y1 - 150), (x + 26, y1 - 140), (x + 20, y0 + 130), (x, y0), (x - 20, y0 + 130)))
+def echoppe():
+    """L'outil qui donne son nom à la police : un manche en poire, une virole, une lame plate."""
+    return union(P((B, 590), (-52, 614), (-84, 580), (-96, 504), (-84, 432), (-58, 392), (B, 392)), P((-64, 380), (B, 380), (B, 350), (-64, 350)), P((-48, 338), (B, 338), (B, 20), (-90, 64), (-90, 104), (-48, 196)))
+def pinceau():
+    m = -55; return union(P((m - 10, 598), (m + 6, 614), (m + 16, 590), (m + 24, 236), (m - 24, 236)), P((m - 25, 224), (m + 25, 224), (m + 27, 176), (m - 27, 176)), P((m - 28, 164), (m + 28, 164), (m + 36, 112), (m + 10, 46), (m - 22, 4), (m - 20, 48), (m - 36, 112)))
 def brunissoir(y0=24, y1=592): return P((B, y0), (B, y1), (-42, y1 + 26), (-60, y1 - 60), (-98, 420), (-98, 340), (-58, 206), (-58, y0 + 60), (-40, y0 + 10))
-def maillet(y0=24, y1=590): return union(moins(P((B, y1), (-128, y1 - 16), (-128, y1 - 132), (B, y1 - 132)), boite(-106, -106 + FENTE, y1 - 116, y1 - 38), boite(-80, -80 + FENTE, y1 - 116, y1 - 38)), P((-50, y1 - 126), (B, y1 - 126), (B, y0), (-68, y0 + 20), (-68, y0 + 60)))
+def serrejoint():
+    """Il tient une pierre."""
+    c = P((B, 150), (B, 590), (-60, 606), (-140, 582), (-128, 536), (-56, 548), (-56, 196), (-140, 196), (-128, 150))
+    return union(c, P((-114, 30), (-88, 30), (-88, 372), (-114, 372)), P((-128, 366), (-74, 366), (-74, 392), (-128, 392)), P((-144, 20), (-58, 38), (-58, 62), (-144, 44)), los(-101, 464, 27, 52))
 def ressortplat(L):
     """La lame du X : elle suit les deux jambes et casse au milieu."""
     f = Polygon(L['X'].exterior); m = dict(join_style=2, mitre_limit=8)
@@ -175,8 +181,8 @@ def foret(y0=0, y1=640):
 
 NOMS = {'A': ('compas', 'foret'), 'B': ('poinçon', 'triboulet'), 'C': ('archet', 'tournevis'), 'D': ('lime', 'brucelles'), 'E': ('râteau', 'peigne'), 'F': ('éclair', 'fil à plomb'), 'G': ('vis', 'ressort'),
         'H': ('échelle', 'crémaillère'), 'I': ('scie', 'aiguille'), 'J': ('chaîne', 'balancier'), 'K': ('tenaille', 'flèche'), 'L': ('burin', 'crochet'), 'M': ('ancre', 'fraise'), 'N': ('niveau', 'ciseau'),
-        'O': ('lune', 'loupe'), 'P': ('bigorne', 'chalumeau'), 'Q': ('soleil', 'cadran'), 'R': ('clé', 'roue à rochet'), 'S': ('rivet', 'spiral'), 'T': ('équerre', 'trébuchet'), 'U': ('marteau', 'fils'),
-        'V': ('échoppe', 'stylet'), 'W': ('brunissoir', 'maillet'), 'X': ('lame de ressort', 'diamants'), 'Y': ('calibre', 'cisaille'), 'Z': ('mètre pliant', 'escalier')}
+        'O': ('lune', 'loupe'), 'P': ('bigorne', 'chalumeau'), 'Q': ('soleil', 'cadran'), 'R': ('clé', 'roue à rochet'), 'S': ('rivet', 'spiral'), 'T': ('équerre', 'trébuchet'), 'U': ('bougie', 'sablier'),
+        'V': ('échoppe', 'pinceau'), 'W': ('brunissoir', 'serre-joint'), 'X': ('lame de ressort', 'diamants'), 'Y': ('calibre', 'cisaille'), 'Z': ('mètre pliant', 'escalier')}
 DE = {'AE': 'A', 'OE': 'O', 'Oslash': 'O', 'Eth': 'D', 'Thorn': 'B', 'Lslash': 'L', 'Hbar': 'H', 'uni1E9E': 'G'}      # les autres capitales empruntent les outils d'une lettre au même bord
 
 
@@ -184,7 +190,7 @@ def outils(L):
     """Lettre -> (premier outil, second outil). L : les lettres, sans outil."""
     F = {'A': (compas(), foret()), 'B': (poincon(), triboulet()), 'C': (archet(), tournevis()), 'D': (lime(), brucelles()), 'E': (rateau(), peigne()), 'F': (eclair(L), plomb(L)), 'G': (vis(), ressort()), 'H': (echelle(), cremaillere()),
          'I': (scie(), aiguille()), 'J': (chaine(), balancier()), 'K': (tenaille(), fleche()), 'L': (burin(), crochet()), 'M': (ancre(), fraise()), 'N': (niveau(), ciseau()), 'O': (lune(L), loupe()), 'P': (bigorne(), chalumeau()),
-         'Q': (soleil(), cadran()), 'R': (cle(), rochet()), 'S': (rivet(), spiral()), 'T': (equerre(), trebuchet()), 'U': (marteau(), fils()), 'V': (echoppe(), stylet()), 'W': (brunissoir(), maillet()), 'X': (ressortplat(L), diamants()),
+         'Q': (soleil(), cadran()), 'R': (cle(), rochet()), 'S': (rivet(), spiral()), 'T': (equerre(), trebuchet()), 'U': (bougie(), sablier()), 'V': (echoppe(), pinceau()), 'W': (brunissoir(), serrejoint()), 'X': (ressortplat(L), diamants()),
          'Y': (calibre(), cisaille()), 'Z': (metre(), escalier(L))}
     for n, l in DE.items(): F[n] = tuple(garde(o, L[n], 1500) for o in F[l])
     # celles qui ont une barre à gauche : des outils plus courts, qui s'arrêtent avant

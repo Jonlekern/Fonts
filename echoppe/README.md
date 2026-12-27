@@ -36,9 +36,9 @@ L'échoppe est le burin plat du graveur, et aussi la petite boutique. La police 
 | R | clé | roue à rochet |
 | S | rivet | spiral |
 | T | équerre | trébuchet |
-| U | marteau | fils |
-| V | échoppe | stylet |
-| W | brunissoir | maillet |
+| U | bougie | sablier |
+| V | échoppe | pinceau |
+| W | brunissoir | serre-joint |
 | X | lame de ressort | diamants |
 | Y | calibre | cisaille |
 | Z | mètre pliant | escalier |
