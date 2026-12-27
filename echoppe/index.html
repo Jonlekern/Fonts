@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Échoppe</title>
+<meta name="description" content="Échoppe : une gothique brisée, sans courbe, avec un outil d'établi à gauche de chaque capitale. 52 outils, une version deux couleurs. Gratuit en perso. Par LaFleurStudio.">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+@font-face{font-family:"Echoppe";font-display:swap;src:url("fonts/woff2/Echoppe-Regular.woff2") format("woff2")}
+@font-face{font-family:"Echoppe Couleur";font-display:swap;src:url("fonts/woff2/EchoppeCouleur-Regular.woff2") format("woff2")}
+@font-palette-values --laiton{font-family:"Echoppe Couleur";override-colors:0 #b8860b}
+@font-palette-values --laiton-nuit{font-family:"Echoppe Couleur";override-colors:0 #7fb7a6}
+/* Échoppe partout sur sa propre page */
+.brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,#tester-text,.glyphs div,.demo .row span,.paire{font-family:"Echoppe",var(--sans);font-weight:400;letter-spacing:0;text-transform:none}
+.duo,.hero h1,#weights .wrow:nth-child(2) .sample,.demo .row span.duo,.paire{font-family:"Echoppe Couleur",var(--sans);font-palette:light}
+.demo .row span.laiton{font-palette:--laiton}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) :is(.duo:not(.laiton),.hero h1,#weights .wrow:nth-child(2) .sample,.paire){font-palette:dark}
+  :root:not([data-theme="light"]) .demo .row span.laiton{font-palette:--laiton-nuit}
+}
+.brand{font-size:25px}
+section > .wrap > h2{font-size:clamp(36px,5.6vw,66px);line-height:1.2}
+.step h3{font-size:clamp(29px,3.1vw,39px);line-height:1.2}
+.card b{font-size:clamp(26px,4.6vw,31px);line-height:1.2;overflow-wrap:anywhere}
+.hero h1{font-weight:400;letter-spacing:0;text-transform:none;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter))/2.95);line-height:1.12}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/6.6);line-height:1.2}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/4.25)}}
+.glyphs div{font-size:36px}
+.reglage{display:flex;flex-direction:column;gap:6px;max-width:420px;margin:0 0 12px;font-size:14px}
+.reglage b{font-weight:600}
+.reglage input{width:100%}
+.demo .row span{line-height:1.25}
+#tester-text{line-height:1.2}
+.outils{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.outils > div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.paire{font-size:76px;line-height:1.15;white-space:nowrap}
+.outils small{font-size:12px;line-height:1.4;color:var(--muted)}
+@media (max-width:480px){.outils{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Échoppe</a>
+    <a class="back" href="../">← Toutes les polices</a>
+    <ul>
+      <li><a href="#styles">Styles</a></li>
+      <li><a href="#outils">Outils</a></li>
+      <li><a href="#testeur">Testeur</a></li>
+      <li><a href="#caracteres">Caractères</a></li>
+      <li><a href="#origine">Comment on l'a faite</a></li>
+      <li><a href="#telecharger">Télécharger</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">LaFleurStudio · 2026 · Gothique</p>
+      <h1 style="margin-top:34px">Échoppe</h1>
+      <div class="lede">
+        <p><strong>Une gothique brisée, avec un outil à gauche de chaque capitale.</strong> Dessinée à neuf. L'échoppe, c'est le burin plat du graveur, et c'est aussi la petite boutique. La police est rangée comme l'établi d'un cabinotier de Genève.</p>
+      </div>
+      <div class="facts">
+        <span>Gothique</span><span>Que des droites</span><span>52 outils</span><span>Ils alternent tout seuls</span><span>Une encre ou deux</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="styles">
+    <div class="wrap">
+      <h2>Les styles</h2>
+      <p class="intro">Une graisse, deux fichiers : une encre, ou deux.</p>
+      <div class="weights" id="weights"></div>
+    </div>
+  </section>
+
+  <section id="outils">
+    <div class="wrap">
+      <h2>Les outils</h2>
+      <p class="intro">Deux par capitale. Le premier sort d'abord, le second quand la lettre revient.</p>
+      <div class="outils">
+        <div><span class="paire">AA</span><small>compas<br>foret</small></div>
+        <div><span class="paire">BB</span><small>poinçon<br>triboulet</small></div>
+        <div><span class="paire">CC</span><small>archet<br>tournevis</small></div>
+        <div><span class="paire">DD</span><small>lime<br>brucelles</small></div>
+        <div><span class="paire">EE</span><small>râteau<br>peigne</small></div>
+        <div><span class="paire">FF</span><small>éclair<br>fil à plomb</small></div>
+        <div><span class="paire">GG</span><small>vis<br>ressort</small></div>
+        <div><span class="paire">HH</span><small>échelle<br>crémaillère</small></div>
+        <div><span class="paire">II</span><small>scie<br>aiguille</small></div>
+        <div><span class="paire">JJ</span><small>chaîne<br>balancier</small></div>
+        <div><span class="paire">KK</span><small>tenaille<br>flèche</small></div>
+        <div><span class="paire">LL</span><small>burin<br>crochet</small></div>
+        <div><span class="paire">MM</span><small>ancre<br>fraise</small></div>
+        <div><span class="paire">NN</span><small>niveau<br>ciseau</small></div>
+        <div><span class="paire">OO</span><small>lune<br>loupe</small></div>
+        <div><span class="paire">PP</span><small>bigorne<br>chalumeau</small></div>
+        <div><span class="paire">QQ</span><small>soleil<br>cadran</small></div>
+        <div><span class="paire">RR</span><small>clé<br>roue à rochet</small></div>
+        <div><span class="paire">SS</span><small>rivet<br>spiral</small></div>
+        <div><span class="paire">TT</span><small>équerre<br>trébuchet</small></div>
+        <div><span class="paire">UU</span><small>marteau<br>fils</small></div>
+        <div><span class="paire">VV</span><small>échoppe<br>stylet</small></div>
+        <div><span class="paire">WW</span><small>brunissoir<br>maillet</small></div>
+        <div><span class="paire">XX</span><small>lame de ressort<br>diamants</small></div>
+        <div><span class="paire">YY</span><small>calibre<br>cisaille</small></div>
+        <div><span class="paire">ZZ</span><small>mètre pliant<br>escalier</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="testeur">
+    <div class="wrap">
+      <h2>Testeur</h2>
+      <p class="intro">Clique et écris.</p>
+      <div class="tester">
+        <label class="reglage"><b>Taille</b><input id="tz" type="range" min="20" max="260" value="84" aria-label="Taille"></label>
+        <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
+      </div>
+      <p class="hint">Répète une capitale : l'outil change tout seul.</p>
+    </div>
+  </section>
+
+  <section id="caracteres">
+    <div class="wrap">
+      <h2>Caractères</h2>
+      <p class="intro">Capitales, minuscules, chiffres, ponctuation, signes, lettres accentuées. 557 glyphes.</p>
+      <div class="glyph-controls" id="gw"></div>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
+  </section>
+
+  <section id="origine">
+    <div class="wrap">
+      <h2>Comment on l'a faite</h2>
+      <p class="intro"><strong>Une lame, une règle, un établi.</strong> Les cabinotiers étaient les horlogers et les graveurs de Saint-Gervais, à Genève. Ils travaillaient dans des ateliers sous les toits, là où il y a de la lumière.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div>
+            <h3>La lettre</h3>
+            <p>Une gothique brisée, sans une seule courbe : que des traits droits, coupés en biais. Un seul trait, <strong>114 unités</strong> partout. Les panses sont des coins, les pieds sont des becs.</p>
+          </div>
+          <div class="demo" aria-label="La lettre">
+            <div class="row"><small>Que des droites</small><span style="font-size:calc(100cqw/3.35)">Coutance</span></div>
+            <div class="row"><small>Un seul trait</small><span style="font-size:calc(100cqw/4.3)">Guillochage</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>L'outil à gauche</h3>
+            <p>L'idée vient d'une enseigne d'outils d'orfèvre, vue à Vienne : devant chaque capitale, une pièce détachée. Ici, chaque pièce est <strong>un outil de l'établi</strong> : un compas pour le A, une scie pour le I, une ancre pour le M. Il suit le bord de sa lettre, et le blanc entre les deux est le même partout.</p>
+          </div>
+          <div class="demo" aria-label="L'outil à gauche">
+            <div class="row"><small>C, A, D : archet, compas, lime</small><span style="font-size:calc(100cqw/3.45)">CADRAN</span></div>
+            <div class="row"><small>É : le râteau</small><span style="font-size:calc(100cqw/4.2)">Émailleurs</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Deux par lettre</h3>
+            <p>Quand une capitale revient, elle prend <strong>l'autre outil</strong>. La police le fait toute seule, même si la première porte un accent. Pour échanger les deux : <code>ss02</code>.</p>
+          </div>
+          <div class="demo" aria-label="Deux outils par lettre">
+            <div class="row"><small>Deux A</small><span style="font-size:calc(100cqw/5.7)">LA FABRIQUE</span></div>
+            <div class="row"><small>Quatre S, deux T</small><span style="font-size:calc(100cqw/6.4)">SOUS LES TOITS</span></div>
+            <div class="row"><small>Échangés (ss02)</small><span style="font-size:calc(100cqw/6.4);font-feature-settings:'ss02' 1">SOUS LES TOITS</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Avec ou sans</h3>
+            <p>Un mot trop chargé ? <code>ss01</code> range les outils : il reste des capitales nues, et l'espacement suit.</p>
+          </div>
+          <div class="demo" aria-label="Avec ou sans outils">
+            <div class="row"><small>Avec</small><span style="font-size:calc(100cqw/4.9)">Saint-Gervais</span></div>
+            <div class="row"><small>Sans (ss01)</small><span style="font-size:calc(100cqw/4.9);font-feature-settings:'ss01' 1">Saint-Gervais</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Une encre ou deux</h3>
+            <p>La version <strong>Couleur</strong> imprime l'outil à part. La lettre prend la couleur de ton texte, l'outil a la sienne, et tu peux la changer. Le code est en bas de la page.</p>
+          </div>
+          <div class="demo" aria-label="Une encre ou deux">
+            <div class="row"><small>Une encre</small><span style="font-size:calc(100cqw/4.7)">Corps-Saints</span></div>
+            <div class="row"><small>Deux encres</small><span class="duo" style="font-size:calc(100cqw/4.7)">Corps-Saints</span></div>
+            <div class="row"><small>Deux autres encres</small><span class="duo laiton" style="font-size:calc(100cqw/4.7)">Corps-Saints</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le z et le s long</h3>
+            <p>Le z est celui des gothiques, avec sa queue. <code>ss04</code> remet le z courant. <code>ss03</code> allonge le s à l'intérieur des mots, comme dans les vieux livres.</p>
+          </div>
+          <div class="demo" aria-label="Les variantes">
+            <div class="row"><small>z gothique, z courant (ss04)</small><span style="font-size:calc(100cqw/5.3)">Bronze <span style="font:inherit;font-feature-settings:'ss04' 1">Bronze</span></span></div>
+            <div class="row"><small>s long (ss03)</small><span style="font-size:calc(100cqw/5.3);font-feature-settings:'ss03' 1">Ressort</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="wrap">
+      <h2>Télécharger</h2>
+      <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
+      <div class="dl">
+        <a class="card" href="Echoppe.zip" download><b>Echoppe.zip</b><span>Une encre et deux encres (TTF) + licence</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/echoppe/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/echoppe/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
+      </div>
+      <p class="hint" style="margin:0 0 20px">La version Couleur marche sur les sites web et dans les logiciels qui lisent les polices en couleur. Les autres l'affichent en une seule encre.</p>
+      <details class="code-web">
+<summary class="label">Installation sur un site web</summary>
+<pre><code>@font-face { font-family: "Echoppe";
+  src: url("Echoppe-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Echoppe Couleur";
+  src: url("EchoppeCouleur-Regular.woff2") format("woff2"); }
+
+h1 { font-family: "Echoppe";
+  /* ss01 capitales nues, ss02 outils échangés, ss03 s long,
+     ss04 z courant, tnum chiffres de tableau */
+  font-feature-settings: "ss02" 1; }
+
+/* Deux encres. La lettre suit color. Dans la palette : 0 = l'outil. */
+@font-palette-values --mon-encre { font-family: "Echoppe Couleur"; override-colors: 0 #c4321f; }
+h2 { font-family: "Echoppe Couleur"; color: #161513; font-palette: --mon-encre; }</code></pre>
+</details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Échoppe © 2026 LaFleurStudio · Jonathan Kern · <a href="LICENCE.txt">Licence : usage personnel gratuit, commercial sur autorisation</a></span>
+    <span>Construite en Python (fontTools, shapely).</span>
+  </div>
+</footer>
+
+<script>
+window.SPECIMEN = {
+  family: "Echoppe",
+  sample: "Cabinotiers",
+  styles: [
+    {n: "Regular", w: 400, label: "Une encre"}, {n: "Couleur", w: 400, label: "Deux encres", fam: "Echoppe Couleur"}
+  ],
+  glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzſß0123456789" +
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþœÿ" +
+    ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$¢£¥€°ªº+−×÷=<>~^§¶©®™†‡№",
+  glyphChips: [0, 1],
+  glyphDefault: 0
+};
+</script>
+<script src="../shared/specimen.js"></script>
+<script src="../shared/titres.js"></script>
+<script>
+(() => {
+  const z = document.getElementById("tz"), t = document.getElementById("tester-text");
+  const apply = () => { t.style.fontSize = z.value + "px"; };
+  z.value = Math.min(110, Math.max(24, Math.round((t.clientWidth || 340) / 7)));
+  z.addEventListener("input", apply); apply();
+})();
+</script>
+</body>
+</html>
