@@ -37,6 +37,7 @@ Les mots déjà pris sur les pages des polices, pour ne pas se répéter.
 | globi | Globi, le perroquet des livres d'enfants suisses (1932), mascotte de Lenzerheide : chose suisse, plus de canton libre | Papagei | PAPAGEI · Papagei · Béret · EE 33 · Reime · KAROHOSE · 1932 · Schnabel · Bücher · Baskenmütze |
 | krummstab | Le Bâle du Moyen Âge et sa crosse d'évêque (« Baselstab ») : chose suisse, plus de canton libre | Spalentor | Münster · CEG · Rathaus · Der Rhein. Die Rheinbrücke. · K K K · RHEINSPRUNG · Käppelijoch · Fischmarkt · Basilisk · Barfüsser · ✝ ✞ ✟ ☨ ☦ ☩ ♰ ✢ ✚ † ‡ |
 | echoppe | Les cabinotiers, horlogers et graveurs de Saint-Gervais, à Genève : chose suisse, plus de canton libre | Cabinotiers | Coutance · Guillochage · CADRAN · Émailleurs · LA FABRIQUE · SOUS LES TOITS · Saint-Gervais · Corps-Saints · Bronze · Ressort |
+| doublure | Les rubans de soie du Baselbiet et leurs tisserands, les Posamenter : chose suisse, plus de canton libre | Posamenter | Seidenband · Webstuhl · Oberbaselbiet · Oltingen · Gassen · Bordüren · Rünenberg · Ziefen – 2001 · 4500 |
 | shearline | Schwyz | Einsiedeln | Klosterkirche · Mythen · Messe in Einsiedeln · Schwyzer-Platz · † ✠ ℣ ℟ ☩ · MCCXCI · 1291 · 01.08.1291 |
 | psalter | Obwald | Engelberg | Titlis · Sachseln · Psalter |
 | trap | Nidwald | Stanserhorn | BÜRGENSTOCK · Stans · Hergiswil ? · STANSERHORN |

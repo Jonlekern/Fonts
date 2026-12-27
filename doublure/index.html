@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doublure</title>
+<meta name="description" content="Doublure : des capitales évasées, fendues en deux par un filet, d'après une enseigne de Vienne. Libre et gratuite, même en commercial (SIL OFL). Par LaFleurStudio.">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+@font-face{font-family:"Doublure";font-display:swap;src:url("fonts/woff2/Doublure-Regular.woff2") format("woff2")}
+/* Doublure partout sur sa propre page */
+.brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,#tester-text,.glyphs div,.demo .row span,.hero h1{font-family:"Doublure",var(--sans);font-weight:400;letter-spacing:0;text-transform:none}
+.brand{font-size:23px}
+section > .wrap > h2{font-size:clamp(33px,5.2vw,62px);line-height:1.2}
+.step h3{font-size:clamp(26px,2.8vw,35px);line-height:1.2}
+.card b{font-size:clamp(23px,4.2vw,28px);line-height:1.25;overflow-wrap:anywhere}
+/* en petit, un peu d'air en plus entre les lettres : le filet ne se confond pas avec le blanc */
+.brand,.step h3,.card b{letter-spacing:.03em}
+/* le titre est une enseigne : panneau bleu nuit, cadre doré */
+.panneau{--p:clamp(18px,4.4vw,64px);--c:clamp(8px,1.5vw,20px);max-width:none;margin:34px 0 0;border:var(--c) solid #c79a3f;background:#0d1626;padding:calc(var(--p)*.8) var(--p)}
+.hero .panneau h1{margin:0;color:#f4f1ea;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 2*var(--p) - 2*var(--c))/5.84);line-height:1.16;white-space:nowrap}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/7.96);line-height:1.25}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/7.96)}}
+.glyphs div{font-size:32px}
+.reglage{display:flex;flex-direction:column;gap:6px;max-width:420px;margin:0 0 12px;font-size:14px}
+.reglage b{font-weight:600}
+.reglage input{width:100%}
+.demo .row span{line-height:1.28;white-space:nowrap}
+#tester-text{line-height:1.25}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Doublure</a>
+    <a class="back" href="../">← Toutes les polices</a>
+    <ul>
+      <li><a href="#styles">Style</a></li>
+      <li><a href="#testeur">Testeur</a></li>
+      <li><a href="#caracteres">Caractères</a></li>
+      <li><a href="#origine">Comment on l'a faite</a></li>
+      <li><a href="#telecharger">Télécharger</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">LaFleurStudio · 2026 · Enseigne</p>
+      <div class="wrap panneau"><h1>Doublure</h1></div>
+      <div class="lede">
+        <p><strong>Des capitales évasées, fendues en deux par un filet.</strong> D'après une enseigne de boutique, vue à Vienne. La doublure, c'est le tissu cousu à l'intérieur d'un manteau. Ici, c'est chaque trait gras qui est doublé.</p>
+      </div>
+      <div class="facts">
+        <span>Tout en capitales</span><span>Un filet de 28 partout</span><span>Des lunes dans les rondes</span><span>Langues d'Europe</span><span>Libre et gratuite (SIL OFL)</span><span>Version 1.000</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="styles">
+    <div class="wrap">
+      <h2>Le style</h2>
+      <p class="intro">Un seul. Les Posamenter étaient les tisserands de rubans de soie du Baselbiet : ils travaillaient chez eux, dans la pièce où ils vivaient.</p>
+      <div class="weights" id="weights"></div>
+    </div>
+  </section>
+
+  <section id="testeur">
+    <div class="wrap">
+      <h2>Testeur</h2>
+      <p class="intro">Clique et écris.</p>
+      <div class="tester">
+        <label class="reglage"><b>Taille</b><input id="tz" type="range" min="20" max="260" value="84" aria-label="Taille"></label>
+        <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
+      </div>
+      <p class="hint">Les minuscules tapent les capitales. Vois grand : sous 30 px, le filet se referme.</p>
+    </div>
+  </section>
+
+  <section id="caracteres">
+    <div class="wrap">
+      <h2>Caractères</h2>
+      <p class="intro">Capitales, chiffres, ponctuation, signes, lettres accentuées. 234 glyphes.</p>
+      <div class="glyph-controls" id="gw"></div>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
+  </section>
+
+  <section id="origine">
+    <div class="wrap">
+      <h2>Comment on l'a faite</h2>
+      <p class="intro"><strong>Une enseigne, une règle, tout l'alphabet.</strong></p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div>
+            <h3>L'enseigne</h3>
+            <p>Des lettres blanches sur un panneau bleu nuit, vues au-dessus d'une boutique, à Vienne. On a redressé et mesuré celles de l'enseigne, et on les a reprises au plus près : ce dessin-là n'est pas de nous. Toutes les autres suivent sa règle.</p>
+          </div>
+          <div class="demo" aria-label="L'enseigne">
+            <div class="row"><small>Le nom</small><span style="font-size:calc(100cqw/5.96)">Doublure</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le filet</h3>
+            <p>Un trait gras, c'est <strong>deux lames</strong> avec un filet au milieu. Un trait maigre, une seule lame. Le filet fait <strong>28 unités</strong> et il traverse toute la lettre, du haut jusqu'en bas.</p>
+          </div>
+          <div class="demo" aria-label="Le filet">
+            <div class="row"><small>Droit, penché</small><span style="font-size:calc(100cqw/7.17)">Seidenband</span></div>
+            <div class="row"><small>Le plus large</small><span style="font-size:calc(100cqw/5.99)">Webstuhl</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les lunes</h3>
+            <p>Dans une ronde, la lame de dehors devient une lune. Un O, c'est un ovale étroit entre deux croissants.</p>
+          </div>
+          <div class="demo" aria-label="Les lunes">
+            <div class="row"><small>O, B, S</small><span style="font-size:calc(100cqw/9.01)">Oberbaselbiet</span></div>
+            <div class="row"><small>O, G</small><span style="font-size:calc(100cqw/5.43)">Oltingen</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le filet tourne</h3>
+            <p>Dans le S, il descend dans le ventre et coupe la lettre en deux morceaux qui s'emboîtent. Dans le R, il fait le tour de la panse et file dans la jambe.</p>
+          </div>
+          <div class="demo" aria-label="Le filet tourne">
+            <div class="row"><small>Le S</small><span style="font-size:calc(100cqw/4.24)">Gassen</span></div>
+            <div class="row"><small>Le R</small><span style="font-size:calc(100cqw/6.39)">Bordüren</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les bouts</h3>
+            <p>Aucun empattement. Chaque lame s'ouvre un peu à ses deux bouts, et les bouts sont coupés à plat.</p>
+          </div>
+          <div class="demo" aria-label="Les bouts">
+            <div class="row"><small>Accents compris</small><span style="font-size:calc(100cqw/6.69)">Rünenberg</span></div>
+            <div class="row"><small>Avec un tiret</small><span style="font-size:calc(100cqw/7.53)">Ziefen – 2001</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les chiffres</h3>
+            <p>Aussi hauts que les lettres, avec la même règle. Vers 1850, il y avait environ 4500 métiers à tisser le ruban dans le Baselbiet. Pour les tableaux, <code>tnum</code> donne la même largeur à tous.</p>
+          </div>
+          <div class="demo" aria-label="Les chiffres">
+            <div class="row"><small>Métiers à tisser</small><span style="font-size:calc(100cqw/2.96)">4500</span></div>
+            <div class="row"><small>De tableau (tnum)</small><span style="font-size:calc(100cqw/7.09);font-feature-settings:'tnum' 1">0123456789</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les signes</h3>
+            <p>Le point est fendu en deux demi-lunes. L'esperluette est un E et un t.</p>
+          </div>
+          <div class="demo" aria-label="Les signes">
+            <div class="row"><small>Ponctuation</small><span style="font-size:calc(100cqw/6.39)">Oui ! Non ?</span></div>
+            <div class="row"><small>Signes</small><span style="font-size:calc(100cqw/5.76)">&amp; @ € § №</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="wrap">
+      <h2>Télécharger</h2>
+      <p class="intro">Libre et gratuite, même en commercial. Garde la licence avec la police.</p>
+      <div class="dl">
+        <a class="card" href="Doublure.zip" download><b>Doublure.zip</b><span>La police en TTF + licence</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/doublure/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/doublure/fonts/woff2"><b>WOFF2</b><span>Pour un site web</span></a>
+      </div>
+      <details class="code-web">
+<summary class="label">Installation sur un site web</summary>
+<pre><code>@font-face { font-family: "Doublure";
+  src: url("Doublure-Regular.woff2") format("woff2"); }
+
+h1 { font-family: "Doublure"; }
+
+/* chiffres de tableau */
+td { font-variant-numeric: tabular-nums; }</code></pre>
+</details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Doublure · 2026 · LaFleurStudio · Jonathan Kern · <a href="OFL.txt">SIL Open Font License 1.1</a></span>
+    <span>Construite en Python (fontTools, skia-pathops).</span>
+  </div>
+</footer>
+
+<script>
+window.SPECIMEN = {
+  family: "Doublure",
+  sample: "Posamenter",
+  styles: [{n: "Regular", w: 400, label: "Regular"}],
+  glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" +
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞĄĆČĎĘĚĞĢĦİĶĹĽŁŃŇŐŔŘŚŠȘŤȚŮŰŲŴŹŻŽ" +
+    ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%‰$¢£¥€°ªº¹²³¼½¾+−×÷=<>~^§¶©®™†‡№",
+  glyphChips: [0],
+  glyphDefault: 0
+};
+</script>
+<script src="../shared/specimen.js"></script>
+<script src="../shared/titres.js"></script>
+<script>
+(() => {
+  const z = document.getElementById("tz"), t = document.getElementById("tester-text");
+  const apply = () => { t.style.fontSize = z.value + "px"; };
+  z.value = Math.min(120, Math.max(24, Math.round((t.clientWidth || 340) / 9)));
+  z.addEventListener("input", apply); apply();
+})();
+</script>
+</body>
+</html>

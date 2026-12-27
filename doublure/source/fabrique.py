@@ -1,0 +1,87 @@
+"""La fabrique : des courbes aux fichiers de fonte."""
+import os, math
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.ttLib import TTFont, newTable
+from fontTools.ttLib.tables import ttProgram
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+import jeu, espace, regles
+from formes import segments
+
+FAMILLE, VERSION = 'Doublure', '1.000'
+LICENCE = 'This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org'
+ASC, DESC = 980, -270
+NOTDEF = [[(50, 0), (50, 700), (450, 700), (450, 0)], [(100, 50), (400, 50), (400, 650), (100, 650)]]
+
+
+def net(c, dx):
+    """un contour en unités entières, sans doublon ni point inutile sur une droite"""
+    r = lambda p: (round(p[0]+dx), round(p[1])); s = []; a = None
+    for v, p in c:
+        if v == 'moveTo': a = d = r(p[0])
+        elif v in ('lineTo', 'curveTo', 'qCurveTo'):
+            q = tuple(map(r, p))
+            if math.dist(q[-1], a) < 1.5: continue
+            s.append((v, a, q)); a = q[-1]
+    if a != d: s.append(('lineTo', a, (d,)))
+    fini = False
+    while not fini:
+        fini = True
+        for i in range(len(s)):
+            (v, a, p), (w, b, q) = s[i-1], s[i]
+            if v == w == 'lineTo':
+                l = math.dist(a, q[0]); h = abs((q[0][0]-a[0])*(a[1]-b[1])-(a[0]-b[0])*(q[0][1]-a[1]))/l if l else 0
+                if h < .8: s[i-1] = ('lineTo', a, q); del s[i]; fini = False; break
+    return s
+
+
+def trace(g, dx):
+    pen = TTGlyphPen(None); cu = Cu2QuPen(pen, .6, reverse_direction=False)
+    for c in segments(g):
+        s = net(c, dx)
+        if len(s) < 2: continue
+        cu.moveTo(s[0][1])
+        for v, _, p in s: getattr(cu, v)(*p)
+        cu.closePath()
+    return pen.glyph()
+
+
+def oriente(g):
+    """les pleins dans le sens des aiguilles, les vides dans l'autre"""
+    g.simplify(fix_winding=True, keep_starting_points=False, clockwise=True); return g
+
+
+class Fonte:
+    def __init__(self): self.J = jeu.Jeu(); self.E = espace.Espace(self.J); self.fea = regles.code_fea(self.J, self.E)
+
+    def fonte(self):
+        J, E = self.J, self.E; nd = TTGlyphPen(None)
+        for c in NOTDEF:
+            nd.moveTo(c[0]); [nd.lineTo(q) for q in c[1:]]; nd.closePath()
+        gl = {'.notdef': nd.glyph(), 'space': TTGlyphPen(None).glyph(), 'uni00A0': TTGlyphPen(None).glyph()}; ch = {'.notdef': 500, 'space': espace.MOT, 'uni00A0': espace.MOT}
+        for n, g in J.forme.items():
+            o, ch[n] = E.pose[n]
+            if n in J.compo or n.endswith('.tf'): continue
+            gl[n] = trace(oriente(g), o)
+        for n in J.forme:
+            if n in gl: continue
+            pen = TTGlyphPen(gl); o = E.pose[n][0]
+            if n.endswith('.tf'): pen.addComponent(n[:-3], (1, 0, 0, 1, o-E.pose[n[:-3]][0], 0))
+            else: l, a, x, y = J.compo[n]; pen.addComponent(l, (1, 0, 0, 1, o-E.pose[l][0], 0)); pen.addComponent(a, (1, 0, 0, 1, o+x, y))
+            gl[n] = pen.glyph()
+        fb = FontBuilder(1000, isTTF=True); fb.setupGlyphOrder(list(gl)); fb.setupCharacterMap(J.cmap); fb.setupGlyf(gl); glyf = fb.font['glyf']
+        for n in gl: glyf[n].recalcBounds(glyf)
+        plein = [n for n in gl if glyf[n].numberOfContours]; haut, bas = max(glyf[n].yMax for n in plein), min(glyf[n].yMin for n in plein); ps = FAMILLE+'-Regular'
+        fb.setupHorizontalMetrics({n: (ch[n], glyf[n].xMin if n in plein else 0) for n in gl}); fb.setupHorizontalHeader(ascent=ASC, descent=DESC)
+        fb.setupNameTable({'copyright': 'Copyright 2026 Jonathan Kern, LaFleurStudio (https://github.com/Jonlekern/Fonts), with Reserved Font Name "Doublure".', 'familyName': FAMILLE, 'styleName': 'Regular', 'uniqueFontIdentifier': f'{VERSION};LFST;{ps}', 'fullName': FAMILLE+' Regular', 'version': 'Version '+VERSION, 'psName': ps,
+                           'manufacturer': 'LaFleurStudio', 'designer': 'Jonathan Kern', 'description': 'Drawn after a shop sign in Vienna.', 'vendorURL': 'https://jonlekern.github.io/Fonts/', 'licenseDescription': LICENCE, 'licenseInfoURL': 'https://openfontlicense.org'}, mac=False)
+        fb.setupOS2(sTypoAscender=ASC, sTypoDescender=DESC, sTypoLineGap=0, usWinAscent=max(haut, ASC), usWinDescent=max(-bas, -DESC), sxHeight=700, sCapHeight=700, usWeightClass=400, achVendID='LFST', fsType=0, fsSelection=(1 << 7) | (1 << 6), version=4, ulCodePageRange1=1, sFamilyClass=0)
+        fb.setupPost(italicAngle=0, underlinePosition=-160, underlineThickness=76); f = fb.font; f['head'].fontRevision = float(VERSION); addOpenTypeFeaturesFromString(f, self.fea)
+        f['OS/2'].recalcUnicodeRanges(f); f['OS/2'].recalcCodePageRanges(f); f['OS/2'].recalcAvgCharWidth(f)
+        p = newTable('prep'); p.program = ttProgram.Program(); p.program.fromAssembly(['PUSHW[ ]', '511', 'SCANCTRL[ ]', 'PUSHB[ ]', '4', 'SCANTYPE[ ]']); f['prep'] = p; g = newTable('gasp'); g.version = 1; g.gaspRange = {0xFFFF: 15}; f['gasp'] = g
+        return ps, f
+
+    def tout(self, sortie):
+        for d in ('ttf', 'woff2'): os.makedirs(os.path.join(sortie, d), exist_ok=True)
+        ps, f = self.fonte(); p = os.path.join(sortie, 'ttf', ps+'.ttf'); f.save(p); w = TTFont(p); w.flavor = 'woff2'; q = os.path.join(sortie, 'woff2', ps+'.woff2'); w.save(q); return [p, q]
