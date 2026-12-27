@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krummstab</title>
+<meta name="description" content="Krummstab : une gothique allemande à la plume large, avec un curseur qui la tord. Capitales à crosses, lettre de début de phrase automatique, onze croix. Gratuit en perso. Par LaFleurStudio.">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+@font-face{font-family:"Krummstab";font-display:swap;src:url("fonts/woff2/Krummstab[TORS].woff2") format("woff2")}
+/* Krummstab partout sur sa propre page */
+.brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,#tester-text,.glyphs div,.demo .row span{font-family:"Krummstab",var(--sans);font-weight:400;letter-spacing:0;text-transform:none}
+.brand{font-size:24px}
+section > .wrap > h2{font-size:clamp(34px,5.4vw,64px);line-height:1.2}
+.step h3{font-size:clamp(28px,3vw,38px);line-height:1.2}
+.card b{font-size:clamp(24px,4.6vw,30px);line-height:1.2;overflow-wrap:anywhere}
+.hero h1{font-family:"Krummstab";font-weight:400;letter-spacing:0;text-transform:none;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter))/4.8);line-height:1.2;
+  animation:tors 7s ease-in-out infinite alternate}
+@keyframes tors{0%,22%{font-variation-settings:"TORS" 0}78%,100%{font-variation-settings:"TORS" 100}}
+@media (prefers-reduced-motion:reduce){.hero h1{animation:none;font-variation-settings:"TORS" 50}}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/6.6);line-height:1.25}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/4.2)}}
+.glyphs div{font-size:38px}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin:0 0 12px}
+.axes label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.axes label b{color:var(--ink);font-weight:600}
+.axes input{width:100%}
+.demo{container-type:inline-size}
+.demo .row span{font-size:calc(100cqw/6.4);line-height:1.3}
+.demo .row span.long{font-size:calc(100cqw/11.6)}
+#tester-text{line-height:1.25}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Krummstab</a>
+    <a class="back" href="../">← Toutes les polices</a>
+    <ul>
+      <li><a href="#styles">Styles</a></li>
+      <li><a href="#testeur">Testeur</a></li>
+      <li><a href="#caracteres">Caractères</a></li>
+      <li><a href="#origine">Comment on l'a faite</a></li>
+      <li><a href="#telecharger">Télécharger</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">LaFleurStudio · 2026 · Gothique</p>
+      <h1 style="margin-top:18px">Krummstab</h1>
+      <div class="lede">
+        <p><strong>Une gothique allemande à la plume large, avec un curseur qui la tord.</strong> Dessinée à neuf. Le Krummstab, c'est la crosse de l'évêque, l'emblème de Bâle : ses capitales s'enroulent comme elle, et la première lettre de la phrase en porte deux.</p>
+      </div>
+      <div class="facts">
+        <span>Gothique</span><span>Plume large à 40°</span><span>Variable</span><span>Torsion 0 → 100</span><span>Capitales de début de phrase automatiques</span><span>11 croix</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="styles">
+    <div class="wrap">
+      <h2>Les styles</h2>
+      <p class="intro">Une seule graisse, un seul curseur. Trois arrêts : droite, tordue, tordue à fond.</p>
+      <div class="weights" id="weights"></div>
+    </div>
+  </section>
+
+  <section id="testeur">
+    <div class="wrap">
+      <h2>Testeur</h2>
+      <p class="intro">Clique et écris. Glisse le curseur.</p>
+      <div class="tester">
+        <div class="axes">
+          <label><span><b>Torsion</b> <output id="oo">0</output></span><input id="to" type="range" min="0" max="100" value="0" aria-label="Torsion"></label>
+          <label><span><b>Taille</b></span><input id="tz" type="range" min="20" max="240" value="84" aria-label="Taille"></label>
+        </div>
+        <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
+      </div>
+      <p class="hint">Écris une phrase, mets un point, recommence : la première lettre change toute seule. Les croix se collent ici : ✝︎ ✞︎ ✟︎ ☨︎ ☦︎ ☩︎ ♰︎ ✢︎ ✚︎ † ‡</p>
+    </div>
+  </section>
+
+  <section id="caracteres">
+    <div class="wrap">
+      <h2>Caractères</h2>
+      <p class="intro">Capitales, minuscules, chiffres, ponctuation, signes, lettres accentuées, croix. 575 glyphes.</p>
+      <div class="glyph-controls" id="gw"></div>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
+  </section>
+
+  <section id="origine">
+    <div class="wrap">
+      <h2>Comment on l'a faite</h2>
+      <p class="intro"><strong>Une plume, un squelette, un curseur.</strong> Chaque lettre est un geste. La police sait plier le geste, et la plume repasse dessus.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div>
+            <h3>La plume</h3>
+            <p>Tout est écrit avec une seule plume large : 112 unités de large, 15 d'épaisseur, tenue à <strong>40°</strong>. Le trait est gras quand elle descend, fin comme un cheveu quand elle glisse sur sa tranche. Les losanges sont juste la plume qui se pose. Les formes viennent des gothiques allemandes : C, E, G en vague, a d'un seul étage, hampes courbes.</p>
+          </div>
+          <div class="demo" aria-label="La plume">
+            <div class="row"><small>Pleins et déliés</small><span>Münster</span></div>
+            <div class="row"><small>La vague</small><span style="font-feature-settings:'calt' 0">CEG</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>La torsion</h3>
+            <p>On ne tord pas le dessin, <strong>on tord le geste</strong>. Le squelette de la lettre se plie, puis la plume le réécrit : les pleins restent pleins, les déliés restent fins, à toutes les positions. La largeur ne bouge pas : tu glisses le curseur, la mise en page reste en place.</p>
+          </div>
+          <div class="demo" aria-label="La torsion">
+            <div class="row"><small>Torsion 0</small><span style="font-variation-settings:'TORS' 0">Rathaus</span></div>
+            <div class="row"><small>Torsion 50</small><span style="font-variation-settings:'TORS' 50">Rathaus</span></div>
+            <div class="row"><small>Torsion 100</small><span style="font-variation-settings:'TORS' 100">Rathaus</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>La lettre qui ouvre la phrase</h3>
+            <p>Au début d'une phrase, la capitale prend <strong>deux crosses</strong>, une en haut, une en bas, avec un losange au milieu. Dans la phrase, elle n'en garde qu'une. Dans un mot tout en capitales, elle n'en a plus. La police le fait toute seule, et ne se trompe pas après « M. » ou « z. B. ».</p>
+          </div>
+          <div class="demo" aria-label="Les trois capitales">
+            <div class="row"><small>Automatique</small><span class="long">Der Rhein. Die Rheinbrücke.</span></div>
+            <div class="row"><small>Deux crosses, une, aucune</small><span><span style="font:inherit;font-feature-settings:'ss04' 1">K</span> <span style="font:inherit;font-feature-settings:'calt' 0">K</span> <span style="font:inherit;font-feature-settings:'ss05' 1">K</span></span></div>
+            <div class="row"><small>Tout en capitales</small><span>RHEINSPRUNG</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le petit e</h3>
+            <p>Le tréma allemand était un petit <strong>e</strong> écrit au-dessus de la lettre. Ici il l'est encore, sur ä, ö et ü. Si le texte est indiqué en turc, en espagnol ou en hongrois, les deux points reviennent. Pour les avoir partout : <code>ss01</code>.</p>
+          </div>
+          <div class="demo" aria-label="Le tréma">
+            <div class="row"><small>Le petit e</small><span>Käppelijoch</span></div>
+            <div class="row"><small>Deux points (ss01)</small><span style="font-feature-settings:'ss01' 1">Käppelijoch</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Comme dans les livres</h3>
+            <p><strong>ch</strong> et <strong>ck</strong> se collent. Avec <code>ss03</code>, le s devient long à l'intérieur des mots. Avec <code>ss02</code>, les formes brisées des manuscrits reviennent : a à deux étages, hampes fourchues, C, E, G cassés.</p>
+          </div>
+          <div class="demo" aria-label="Les variantes">
+            <div class="row"><small>ch collé</small><span>Fischmarkt</span></div>
+            <div class="row"><small>Le s long (ss03)</small><span style="font-feature-settings:'ss03' 1">Basilisk</span></div>
+            <div class="row"><small>Formes de manuscrit (ss02)</small><span style="font-feature-settings:'ss02' 1">Barfüsser</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les croix</h3>
+            <p>Onze croix gothiques, à la même plume, à la place des croix du clavier : latine, ajourée, aux losanges, de Lorraine, orthodoxe, de Jérusalem, fleuronnée, ancrée, suisse, et les deux obèles. Elles se tordent aussi, sauf la suisse.</p>
+          </div>
+          <div class="demo" aria-label="Les croix">
+            <div class="row"><small>Copie-les dans le testeur</small><span>✝ ✞ ✟ ☨ ☦</span></div>
+            <div class="row"><small></small><span>☩ ♰ ✢ ✚ † ‡</span></div>
+            <div class="row"><small>Torsion 100</small><span style="font-variation-settings:'TORS' 100">✝ ☨ ☩ ♰ ‡</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="wrap">
+      <h2>Télécharger</h2>
+      <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
+      <div class="dl">
+        <a class="card" href="Krummstab.zip" download><b>Krummstab.zip</b><span>La variable et les trois fixes (TTF) + licence</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/krummstab/fonts/variable"><b>Variable</b><span>Un seul fichier, le curseur Torsion</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/krummstab/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/krummstab/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
+      </div>
+      <details class="code-web">
+<summary class="label">Installation sur un site web</summary>
+<pre><code>@font-face { font-family: "Krummstab";
+  src: url("Krummstab[TORS].woff2") format("woff2"); }
+h1 { font-family: "Krummstab";
+  /* TORS : la torsion, de 0 (droite) à 100 (tordue à fond) */
+  font-variation-settings: "TORS" 60;
+  /* ss01 deux points sur ä ö ü, ss02 formes de manuscrit, ss03 s long,
+     ss04 deux crosses partout, ss05 capitales sans crosse, tnum chiffres de tableau */
+  font-feature-settings: "ss03" 1; }</code></pre>
+</details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Krummstab © 2026 LaFleurStudio · Jonathan Kern · <a href="LICENCE.txt">Licence : usage personnel gratuit, commercial sur autorisation</a></span>
+    <span>Construite en Python (fontTools, shapely).</span>
+  </div>
+</footer>
+
+<script>
+const fv = t => `'TORS' ${t}`;
+window.SPECIMEN = {
+  family: "Krummstab",
+  sample: "Spalentor",
+  styles: [
+    {n: "Regular", w: 400, label: "Torsion 0", fvs: fv(0)}, {n: "Krumm", w: 400, label: "Torsion 50", fvs: fv(50)}, {n: "Ganz Krumm", w: 400, label: "Torsion 100", fvs: fv(100)}
+  ],
+  glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzſß0123456789" +
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþœÿ" +
+    ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$¢£¥€°ªº+−×÷=<>~^§¶©®™" +
+    "✝✞✟☨☦☩♰✢✚†‡",
+  glyphChips: [0, 1, 2],
+  glyphDefault: 0
+};
+</script>
+<script src="../shared/specimen.js"></script>
+<script src="../shared/titres.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const o = $("to"), z = $("tz"), t = $("tester-text");
+  const apply = () => { t.style.fontVariationSettings = fv(o.value); t.style.fontSize = z.value + "px"; $("oo").textContent = o.value; };
+  z.value = Math.min(96, Math.max(24, Math.round((t.clientWidth || 340) / 8)));
+  [o, z].forEach(e => e.addEventListener("input", apply));
+  apply();
+})();
+</script>
+</body>
+</html>

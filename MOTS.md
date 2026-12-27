@@ -35,6 +35,7 @@ Les mots déjà pris sur les pages des polices, pour ne pas se répéter.
 | vreneli | Le Vreneli, la pièce d'or de 20 francs (1897–1949), et la chanson du Guggisberg : chose suisse, plus de canton libre | Goldvreneli | GOLDVRENELI · Goldvreneli · Helvetia · GG EE 99 · Guggisberg · Simelibärg · Hans-Joggeli · EDELWEISS · 1897–1949 · 20 FR · 6,45 g · Münzstätte |
 | pingu | Les manchots : la Pinguinparade du zoo de Zurich (quand il fait moins de 10 °C) et Russikon, où Pingu a été tourné : chose suisse, plus de canton libre | Pinguinparade | PINGUINPARADE · Pinguinparade · Eispalast · MWGŒ · NN II 00 · Königspinguin · WATSCHELN · < 10 °C · Russikon · Südpol |
 | globi | Globi, le perroquet des livres d'enfants suisses (1932), mascotte de Lenzerheide : chose suisse, plus de canton libre | Papagei | PAPAGEI · Papagei · Béret · EE 33 · Reime · KAROHOSE · 1932 · Schnabel · Bücher · Baskenmütze |
+| krummstab | Le Bâle du Moyen Âge et sa crosse d'évêque (« Baselstab ») : chose suisse, plus de canton libre | Spalentor | Münster · CEG · Rathaus · Der Rhein. Die Rheinbrücke. · K K K · RHEINSPRUNG · Käppelijoch · Fischmarkt · Basilisk · Barfüsser · ✝ ✞ ✟ ☨ ☦ ☩ ♰ ✢ ✚ † ‡ |
 | shearline | Schwyz | Einsiedeln | Klosterkirche · Mythen · Messe in Einsiedeln · Schwyzer-Platz · † ✠ ℣ ℟ ☩ · MCCXCI · 1291 · 01.08.1291 |
 | psalter | Obwald | Engelberg | Titlis · Sachseln · Psalter |
 | trap | Nidwald | Stanserhorn | BÜRGENSTOCK · Stans · Hergiswil ? · STANSERHORN |
