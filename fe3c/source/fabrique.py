@@ -12,8 +12,9 @@ import jeu, espace, regles
 from formes import segments
 from lettres import GRAISSES
 
-FAMILLE, VERSION = 'Fe3C', '1.000'
+FAMILLES, VERSION = {True: 'Fe3C', False: 'Fe3C Lisse'}, '1.000'          # avec les rivets, sans les rivets : le même dessin, les mêmes largeurs
 LICENCE = 'Free for personal use. Commercial use requires prior written permission from LaFleurStudio'
+LISSE = ' Lisse is the smooth cut: the same letters and the same widths, without the rivet holes.'
 SOURCE = 'Wrought iron capitals drawn from the grille of an old door in Prague: flat bars, ram horns, sabres, scrolls and rivets. Named after Fe3C, iron carbide, the compound that makes steel hard: three atoms of iron for one of carbon.'
 ASC, DESC = 980, -270
 FIN = 2                                            # tout se dessine sur 1000 unités et s'écrit sur 2000 : les petits rayons restent ronds
@@ -58,7 +59,7 @@ def oriente(g):
 
 
 class Fonte:
-    def __init__(self, style): self.style = style; self.poids, T = GRAISSES[style]; self.J = jeu.Jeu(T); self.E = espace.Espace(self.J); self.fea = regles.code_fea(self.J, self.E)
+    def __init__(self, style, rivets=True): self.style, self.rivets, self.famille = style, rivets, FAMILLES[rivets]; self.poids, T = GRAISSES[style]; self.J = jeu.Jeu(T, rivets); self.E = espace.Espace(self.J); self.fea = regles.code_fea(self.J, self.E)
 
     def fonte(self):
         J, E = self.J, self.E; nd = TTGlyphPen(None)
@@ -77,10 +78,10 @@ class Fonte:
             gl[n] = pen.glyph(round=noRound)
         fb = FontBuilder(1000, isTTF=True); fb.setupGlyphOrder(list(gl)); fb.setupCharacterMap(J.cmap); fb.setupGlyf(gl); glyf = fb.font['glyf']
         for n in gl: glyf[n].recalcBounds(glyf)
-        plein = [n for n in gl if glyf[n].numberOfContours]; haut, bas = max(glyf[n].yMax for n in plein), min(glyf[n].yMin for n in plein); style, gras = self.style, self.style == 'Bold'; ps = f'{FAMILLE}-{style}'; lie = style in ('Regular', 'Bold')
+        plein = [n for n in gl if glyf[n].numberOfContours]; haut, bas = max(glyf[n].yMax for n in plein), min(glyf[n].yMin for n in plein); style, gras = self.style, self.style == 'Bold'; FAMILLE = self.famille; ps = f'{FAMILLE.replace(" ", "")}-{style}'; lie = style in ('Regular', 'Bold')
         fb.setupHorizontalMetrics({n: (ch[n], glyf[n].xMin if n in plein else 0) for n in gl}); fb.setupHorizontalHeader(ascent=ASC, descent=DESC)
         noms = {'copyright': '© 2026 LaFleurStudio. All rights reserved.', 'familyName': FAMILLE if lie else f'{FAMILLE} {style}', 'styleName': style if lie else 'Regular', 'uniqueFontIdentifier': f'{VERSION};LFST;{ps}', 'fullName': f'{FAMILLE} {style}', 'version': 'Version '+VERSION, 'psName': ps,
-                'manufacturer': 'LaFleurStudio', 'designer': 'Jonathan Kern', 'description': SOURCE, 'vendorURL': 'https://jonlekern.github.io/Fonts/', 'licenseDescription': LICENCE, 'licenseInfoURL': 'https://github.com/Jonlekern/Fonts/blob/main/fe3c/LICENCE.txt'}
+                'manufacturer': 'LaFleurStudio', 'designer': 'Jonathan Kern', 'description': SOURCE if self.rivets else SOURCE+LISSE, 'vendorURL': 'https://jonlekern.github.io/Fonts/', 'licenseDescription': LICENCE, 'licenseInfoURL': 'https://github.com/Jonlekern/Fonts/blob/main/fe3c/LICENCE.txt'}
         if not lie: noms |= {'typographicFamily': FAMILLE, 'typographicSubfamily': style}
         fb.setupNameTable(noms, mac=False)
         fb.setupOS2(sTypoAscender=ASC, sTypoDescender=DESC, sTypoLineGap=0, usWinAscent=max(haut, ASC), usWinDescent=max(-bas, -DESC), sxHeight=700, sCapHeight=700, usWeightClass=self.poids, achVendID='LFST', fsType=0, fsSelection=(1 << 7) | (1 << 5 if gras else 1 << 6), version=4, ulCodePageRange1=1, sFamilyClass=0)

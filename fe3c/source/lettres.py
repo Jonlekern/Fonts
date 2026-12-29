@@ -6,8 +6,8 @@ H, SABRE = 700, 40                                  # la hauteur ; ce que les po
 GRAISSES = {'Light': (300, 38), 'Regular': (400, 54), 'Bold': (700, 74)}      # la graisse, l'épaisseur du fer
 
 
-def alphabet(T):
-    """(FORGE, SIMPLE, CHIFFRES, outils) pour un fer d'épaisseur T"""
+def alphabet(T, rivets=True):
+    """(FORGE, SIMPLE, outils) pour un fer d'épaisseur T ; rivets=False : le même dessin, sans les trous"""
     M = H/2; v = lambda x, s=0: x+s*(T-54)          # une cote du Regular, et comment elle suit l'épaisseur
     u = v(54, .5)                                   # l'échelle des ornements : elle grossit moins vite que le fer
     D = v(100, .45)                                 # ce qui dépasse d'un croisement, depuis l'axe du montant
@@ -18,7 +18,7 @@ def alphabet(T):
     R = []
     def riv(*p): R.extend(p)
     def fini(f):
-        def g(): R.clear(); d = bouche(f()); return moins(d, *[disque(x, y, RV) for x, y in R])
+        def g(): R.clear(); d = bouche(f()); return moins(d, *[disque(x, y, RV) for x, y in R]) if rivets else d
         g.nu = f; return g                          # .nu : la lettre avant qu'on la perce, ses rivets sont notés dans R
     PT = dict(fin='pointe', l1=v(178, 1.7)); BO = dict(fin='boule', l1=v(378, 3)); PA = dict(fin='patin', l1=2.2*u); COURT = .62*u; PC = dict(fin='patin', l1=COURT)      # PC : le pied court, devant une lettre qui a aussi un pied
     tige = lambda x, y0=0, y1=H: boite(x-T/2, y0, x+T/2, y1)

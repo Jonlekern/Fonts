@@ -6,9 +6,9 @@ from lettres import alphabet, H, SABRE
 DESSOUS = (0x326, 0x327, 0x328)
 
 
-def chiffres(T):
+def chiffres(T, rivets=True):
     """de 0 à 9"""
-    _, _, K = alphabet(T); u, v, D, M, RO = K['u'], K['v'], K['D'], K['M'], K['RO']; riv, fini, tige, barre, enroule, sabre, BO, PT = (K[k] for k in 'riv fini tige barre enroule sabre BO PT'.split())
+    _, _, K = alphabet(T, rivets); u, v, D, M, RO = K['u'], K['v'], K['D'], K['M'], K['RO']; riv, fini, tige, barre, enroule, sabre, BO, PT = (K[k] for k in 'riv fini tige barre enroule sabre BO PT'.split())
     bas, haut = M-RO, M+RO                          # l'axe du fer, en bas et en haut
     stade = lambda r, ht: U(disque(0, bas+ht-r, r+T/2), disque(0, bas+r, r+T/2), boite(-r-T/2, bas+r, r+T/2, bas+ht-r))
     def tete(r, x=0, y=haut, s=1): """le bout du haut qui part vers la gauche et s'enroule"""; return Fer(x, y, 180).arc(r, 38*s).vol(r, 1.4*u, 62*s).vol(1.4*u, .60*u, 195*s).forge(T, fin='boule', l1=v(330, 2.5))
@@ -34,9 +34,9 @@ def chiffres(T):
     return [fini(f) for f in (zero, un, deux, trois, quatre, cinq, six, sept, huit, neuf)]
 
 
-def dessin(T):
+def dessin(T, rivets=True):
     """tout le jeu pour un fer d'épaisseur T : (LETTRES, CHIFFRES, SIGNES, ACCENTS, caron_alt)"""
-    FORGE, SIMPLE, K = alphabet(T); CHIFFRES = chiffres(T); PETITS = chiffres(80+.3*(T-54))
+    FORGE, SIMPLE, K = alphabet(T, rivets); CHIFFRES = chiffres(T, rivets); PETITS = chiffres(80+.3*(T-54), rivets)
     u, v, D, M, RO, HB, BB, B2, YP = (K[k] for k in 'u v D M RO HB BB B2 YP'.split()); riv, fini, tige, barre, sabre, panse, pied = (K[k] for k in 'riv fini tige barre sabre panse pied'.split())
     E, RP = v(50, .84), v(41, .5)                   # l'épaisseur des signes ; le rayon du point, une tête de rivet
     trou = lambda *p: riv(*p)

@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fe₃C</title>
-<meta name="description" content="Fe₃C : des capitales en fer forgé, inspirées d'une grille de porte à Prague. Forgées ou simples, 3 graisses. Gratuit en perso. Par LaFleurStudio.">
+<meta name="description" content="Fe₃C : des capitales en fer forgé, inspirées d'une grille de porte à Prague. Forgées ou simples, avec ou sans rivets, 3 graisses. Gratuit en perso. Par LaFleurStudio.">
 <link rel="stylesheet" href="../shared/site.css">
 <style>
 @font-face{font-family:"Fe3C";font-weight:300;font-display:swap;src:url("fonts/woff2/Fe3C-Light.woff2") format("woff2")}
 @font-face{font-family:"Fe3C";font-weight:400;font-display:swap;src:url("fonts/woff2/Fe3C-Regular.woff2") format("woff2")}
 @font-face{font-family:"Fe3C";font-weight:700;font-display:swap;src:url("fonts/woff2/Fe3C-Bold.woff2") format("woff2")}
+@font-face{font-family:"Fe3C Lisse";font-weight:300;font-display:swap;src:url("fonts/woff2/Fe3CLisse-Light.woff2") format("woff2")}
+@font-face{font-family:"Fe3C Lisse";font-weight:400;font-display:swap;src:url("fonts/woff2/Fe3CLisse-Regular.woff2") format("woff2")}
+@font-face{font-family:"Fe3C Lisse";font-weight:700;font-display:swap;src:url("fonts/woff2/Fe3CLisse-Bold.woff2") format("woff2")}
 /* Fe3C partout sur sa propre page */
 .brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,#tester-text,.glyphs div,.demo .row span,.hero h1{font-family:"Fe3C",var(--sans);letter-spacing:0;text-transform:none}
 .brand,section > .wrap > h2,.step h3,.card b,.hero h1{font-weight:700}
@@ -56,7 +59,7 @@ section > .wrap > h2{font-size:clamp(31px,5vw,60px);line-height:1.2}
         <p><strong>Des capitales en fer forgé.</strong> Inspirées d'une grille de porte à Prague. Fe₃C, c'est le carbure de fer : trois atomes de fer, un de carbone.</p>
       </div>
       <div class="facts">
-        <span>3 graisses</span><span>Forgée ou simple</span><span>Rivets percés</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+        <span>3 graisses</span><span>Forgée ou simple</span><span>Avec ou sans rivets</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
       </div>
     </div>
   </div>
@@ -64,7 +67,7 @@ section > .wrap > h2{font-size:clamp(31px,5vw,60px);line-height:1.2}
   <section id="styles">
     <div class="wrap">
       <h2>Les graisses</h2>
-      <p class="intro">Trois : Light, Regular, Bold. Vallorbe, dans le Jura vaudois, a vécu du fer : entre 1600 et 1800, plus de cinquante petites forges y tournaient.</p>
+      <p class="intro">Trois : Light, Regular, Bold. Chacune existe avec ses rivets, ou sans : c'est la version Lisse. Vallorbe, dans le Jura vaudois, a vécu du fer : entre 1600 et 1800, plus de cinquante petites forges y tournaient.</p>
       <div class="weights" id="weights"></div>
     </div>
   </section>
@@ -76,6 +79,7 @@ section > .wrap > h2{font-size:clamp(31px,5vw,60px);line-height:1.2}
       <div class="tester">
         <div class="reglages">
           <label class="reglage"><span><b>Graisse</b> <output id="og">Regular</output></span><input id="tg" type="range" min="0" max="2" step="1" value="1" aria-label="Graisse"></label>
+          <label class="reglage"><span><b>Rivets</b> <output id="or">Avec</output></span><input id="tr" type="range" min="0" max="1" step="1" value="1" aria-label="Rivets"></label>
           <label class="reglage"><b>Taille</b><input id="tz" type="range" min="16" max="260" value="84" aria-label="Taille"></label>
         </div>
         <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
@@ -87,7 +91,7 @@ section > .wrap > h2{font-size:clamp(31px,5vw,60px);line-height:1.2}
   <section id="caracteres">
     <div class="wrap">
       <h2>Caractères</h2>
-      <p class="intro">Capitales forgées, capitales simples, chiffres, ponctuation, signes, lettres accentuées. 384 glyphes par graisse.</p>
+      <p class="intro">Capitales forgées, capitales simples, chiffres, ponctuation, signes, lettres accentuées. 384 glyphes par graisse, avec ou sans rivets.</p>
       <div class="glyph-controls" id="gw"></div>
       <div class="glyphs" id="glyphs"></div>
     </div>
@@ -138,11 +142,13 @@ section > .wrap > h2{font-size:clamp(31px,5vw,60px);line-height:1.2}
         <div class="step">
           <div>
             <h3>Les rivets</h3>
-            <p>Là où deux fers se croisent, il y a un rivet. C'est un vrai trou : on voit le fond à travers.</p>
+            <p>Là où deux fers se croisent, il y a un rivet. C'est un vrai trou : on voit le fond à travers. Tu n'en veux pas ? La version <strong>Lisse</strong> les enlève. Les lettres et leur largeur ne changent pas, donc ton texte ne bouge pas.</p>
           </div>
           <div class="demo" aria-label="Les rivets">
-            <div class="row"><small>La forge de Ludwig von Roll, 1810</small><span style="font-weight:700;font-size:calc(100cqw/6.44)">GERLAFINGEN</span></div>
+            <div class="row"><small>Avec rivets : la forge de Ludwig von Roll, 1810</small><span style="font-weight:700;font-size:calc(100cqw/6.44)">GERLAFINGEN</span></div>
+            <div class="row"><small>Sans rivets (Lisse)</small><span style="font-weight:700;font-size:calc(100cqw/6.44);font-family:'Fe3C Lisse'">GERLAFINGEN</span></div>
             <div class="row"><small>Six rivets, huit rivets</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">H O</span></div>
+            <div class="row"><small>Les mêmes, sans rivets</small><span style="font-weight:700;font-size:calc(100cqw/2.90);font-family:'Fe3C Lisse'">H O</span></div>
           </div>
         </div>
 
@@ -190,7 +196,7 @@ section > .wrap > h2{font-size:clamp(31px,5vw,60px);line-height:1.2}
       <h2>Télécharger</h2>
       <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
       <div class="dl">
-        <a class="card" href="Fe3C.zip" download><b>Fe3C.zip</b><span>Les 3 graisses en TTF + licence</span></a>
+        <a class="card" href="Fe3C.zip" download><b>Fe3C.zip</b><span>Les 3 graisses, avec et sans rivets, en TTF + licence</span></a>
         <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/fe3c/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
         <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/fe3c/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
       </div>
@@ -201,6 +207,7 @@ section > .wrap > h2{font-size:clamp(31px,5vw,60px);line-height:1.2}
 @font-face { font-family: "Fe3C"; font-weight: 700;
   src: url("Fe3C-Bold.woff2") format("woff2"); }
 /* Light 300, Regular 400, Bold 700 */
+/* sans rivets : la même chose avec "Fe3C Lisse" et Fe3CLisse-Regular.woff2 */
 
 h1 { font-family: "Fe3C"; font-weight: 700; }
 /* tout en lettres simples, même les majuscules */
@@ -221,11 +228,11 @@ h2 { font-family: "Fe3C"; font-feature-settings: "ss01"; }</code></pre>
 window.SPECIMEN = {
   family: "Fe3C",
   sample: "VALLORBE",
-  styles: [{n: "Light", w: 300}, {n: "Regular", w: 400}, {n: "Bold", w: 700}],
+  styles: [{n: "Light", w: 300}, {n: "Regular", w: 400}, {n: "Bold", w: 700}, {n: "Light Lisse", w: 300, label: "300, sans rivets", fam: "Fe3C Lisse"}, {n: "Regular Lisse", w: 400, label: "400, sans rivets", fam: "Fe3C Lisse"}, {n: "Bold Lisse", w: 700, label: "700, sans rivets", fam: "Fe3C Lisse"}],
   glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" +
     "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþœÿß" +
     ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$¢£¥€°ªº+−×÷=<>~^§¶©®™†‡№⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉¼½¾‰",
-  glyphChips: [0, 1, 2],
+  glyphChips: [0, 1, 2, 3, 4, 5],
   glyphDefault: 1
 };
 </script>
@@ -233,10 +240,10 @@ window.SPECIMEN = {
 <script src="../shared/titres.js"></script>
 <script>
 (() => {
-  const S = window.SPECIMEN.styles, g = document.getElementById("tg"), o = document.getElementById("og"), z = document.getElementById("tz"), t = document.getElementById("tester-text");
-  const apply = () => { const s = S[+g.value]; o.textContent = s.n; g.setAttribute("aria-valuetext", s.n); t.style.fontWeight = s.w; t.style.fontSize = z.value + "px"; };
+  const S = window.SPECIMEN.styles, g = document.getElementById("tg"), o = document.getElementById("og"), z = document.getElementById("tz"), t = document.getElementById("tester-text"), r = document.getElementById("tr"), v = document.getElementById("or");
+  const apply = () => { const s = S[+g.value]; o.textContent = s.n; g.setAttribute("aria-valuetext", s.n); t.style.fontWeight = s.w; v.textContent = +r.value ? "Avec" : "Sans"; r.setAttribute("aria-valuetext", v.textContent); t.style.fontFamily = +r.value ? "'Fe3C'" : "'Fe3C Lisse'"; t.style.fontSize = z.value + "px"; };
   z.value = Math.min(110, Math.max(24, Math.round((t.clientWidth || 340) / 9.5)));
-  g.addEventListener("input", apply); z.addEventListener("input", apply); apply();
+  g.addEventListener("input", apply); r.addEventListener("input", apply); z.addEventListener("input", apply); apply();
 })();
 </script>
 </body>

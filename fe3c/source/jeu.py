@@ -20,8 +20,8 @@ class Jeu:
     """forme[n] : le dessin ; sorte[n] : cap, chi, sig, acc ; corps[n] : la lettre qui porte n ; compo[n] : (lettre, accent, x, y) quand rien ne se touche.
     court : [(lettre, la même au pied court)], quand la suivante est dans pieds.
     haut[n], bas[n] : le milieu de la lettre, là où se posent les accents du dessus et du dessous, à la hauteur yh[n], yb[n]. simple : [(forgée, simple)]."""
-    def __init__(self, T):
-        self.T = T; self.LETTRES, chiffres, SIGNES, ACCENTS, caron_alt, COURTS = dessin(T); self.court = []; self.pieds = [nom(c) for c in self.LETTRES if c in 'AMaÆæ']
+    def __init__(self, T, rivets=True):
+        self.T = T; self.LETTRES, chiffres, SIGNES, ACCENTS, caron_alt, COURTS = dessin(T, rivets); self.court = []; self.pieds = [nom(c) for c in self.LETTRES if c in 'AMaÆæ']
         self.forme, self.sorte, self.corps, self.compo, self.cmap, self.haut, self.bas, self.yh, self.yb = ({} for _ in range(9))
         for c, f in self.LETTRES.items(): self._pose(nom(c), f(), 'cap', c)
         for i, f in enumerate(chiffres): self._pose(CHIFFRES[i], f(), 'chi', str(i))

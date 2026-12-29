@@ -1,4 +1,4 @@
-"""Les contrôles de Fe3C : python3 -m pytest source/tests  (sur les trois graisses fabriquées)"""
+"""Les contrôles de Fe3C : python3 -m pytest source/tests  (sur les trois graisses fabriquées, avec et sans rivets)"""
 import math, os, sys
 import pytest, uharfbuzz as hb
 from fontTools.ttLib import TTFont
@@ -6,12 +6,13 @@ from shapely.affinity import translate
 from shapely.geometry import Polygon
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(ICI)); TTF = os.path.join(ICI, '..', '..', 'fonts', 'ttf')
 import jeu
-from fabrique import FIN
+from fabrique import FIN, FAMILLES
 from formes import plat, segments
-from lettres import GRAISSES
-P = {s: os.path.join(TTF, f'Fe3C-{s}.ttf') for s in GRAISSES}; F = {s: TTFont(p) for s, p in P.items()}; J = {s: jeu.Jeu(T) for s, (_, T) in GRAISSES.items()}
+from lettres import GRAISSES as FERS
+GRAISSES = {(s if r else 'Lisse '+s): FERS[s] for r in (True, False) for s in FERS}; RIVES, LISSES = list(FERS), ['Lisse '+s for s in FERS]
+P = {s: os.path.join(TTF, ('Fe3CLisse-' if s in LISSES else 'Fe3C-')+s.split()[-1]+'.ttf') for s in GRAISSES}; F = {s: TTFont(p) for s, p in P.items()}; J = {s: jeu.Jeu(T, s in RIVES) for s, (_, T) in GRAISSES.items()}
 HB = {s: hb.Font(hb.Face(hb.Blob.from_file_path(p))) for s, p in P.items()}
-tous = pytest.mark.parametrize('s', list(GRAISSES)); MAJ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+tous, rives, lisses = (pytest.mark.parametrize('s', list(l)) for l in (GRAISSES, RIVES, LISSES)); MAJ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 def compose(s, t, **k): b = hb.Buffer(); b.add_str(t); b.guess_segment_properties(); hb.shape(HB[s], b, k); return [(F[s].getGlyphName(i.codepoint), p.x_advance/FIN, p.x_offset/FIN, p.y_offset/FIN) for i, p in zip(b.glyph_infos, b.glyph_positions)]
 def morceaux(g): g = plat(g); return list(getattr(g, 'geoms', [g]))
 
@@ -43,16 +44,30 @@ def test_un_seul_fer(s):
 @tous
 def test_miettes(s):
     for n, g in J[s].forme.items(): assert min(p.area for p in morceaux(g)) > 1200, n
-@tous
+@rives
 def test_rivets(s):
     """les rivets sont de vrais trous, et aucun autre vide n'est plus petit qu'eux"""
     r = 11.5+.12*(GRAISSES[s][1]-54); a = math.pi*r*r
     for n, k in dict(A=4, B=3, D=2, E=4, F=3, H=6, O=8, X=1, a=4, h=4, e=3).items(): t = [Polygon(i).area for i in morceaux(J[s].forme[n])[0].interiors]; assert sum(abs(x-a) < .06*a for x in t) == k, (n, t)
     for n, g in J[s].forme.items():
         if J[s].sorte[n] in ('cap', 'chi'): assert all(Polygon(t).area > .9*a for p in morceaux(g) for t in p.interiors), n
+@lisses
+def test_sans_rivets(s):
+    """la version lisse : plus aucun trou de rivet, et sinon exactement la même lettre"""
+    v = s.split()[1]; a = math.pi*(11.5+.12*(GRAISSES[s][1]-54))**2; f, g = F[s], F[v]
+    assert f.getGlyphOrder() == g.getGlyphOrder() and f.getBestCmap() == g.getBestCmap()
+    for n, h in J[s].forme.items():
+        d = plat(h).difference(plat(J[v].forme[n]).buffer(.05)); assert plat(J[v].forme[n]).difference(plat(h).buffer(.05)).area < 1, n
+        assert all(abs(p.area-a) < .08*a for p in getattr(d, 'geoms', [d]) if p.area > 5) if not d.is_empty else True, n
+        assert not [t for p in morceaux(h) for t in p.interiors if abs(Polygon(t).area-a) < .06*a], n
+@lisses
+def test_meme_place(s):
+    """on passe d'une version à l'autre sans que le texte bouge"""
+    v = s.split()[1]; assert {n: x[0] for n, x in F[s]['hmtx'].metrics.items()} == {n: x[0] for n, x in F[v]['hmtx'].metrics.items()}
+    for t in ('GRAPHIQUE CARACTÈRES', 'Undervelier', 'LAFLEURSTUDIO création', 'Fe₃C H₂O 6,67 %', 'AVTALY 1966'): assert compose(s, t) == compose(v, t), t
 @tous
 def test_epaisseur(s): b = J[s].forme['i'].bounds; assert abs(b[2]-b[0]-GRAISSES[s][1]) < .01 and F[s]['OS/2'].usWeightClass == GRAISSES[s][0]
-def test_ordre(): e = [GRAISSES[s][1] for s in GRAISSES]; assert e == sorted(e) and [GRAISSES[s][0] for s in GRAISSES] == [300, 400, 700]
+def test_ordre(): e = [FERS[s][1] for s in FERS]; assert e == sorted(e) and [FERS[s][0] for s in FERS] == [300, 400, 700]
 @tous
 def test_tableau(s): assert len({a for _, a, _, _ in compose(s, '0123456789', tnum=True)}) == 1
 @tous
@@ -83,8 +98,9 @@ def test_accent_vole(s):
     for t, y in (('H\u0301', True), ('h\u0301', False)): n, _, x, dy = compose(s, t)[-1]; assert n == 'acutecomb' and x != 0 and dy == jeu.YH[y]
 @tous
 def test_noms(s):
-    n = F[s]['name']; assert (n.getDebugName(16) or n.getDebugName(1)) == 'Fe3C' and (n.getDebugName(17) or n.getDebugName(2)) == s and 'personal use' in n.getDebugName(13) and F[s]['OS/2'].fsType == 0
-    assert (F[s]['head'].macStyle & 1) == (s == 'Bold') and bool(F[s]['OS/2'].fsSelection & 32) == (s == 'Bold')
+    n = F[s]['name']; s, r = s.split()[-1], s in RIVES; assert (n.getDebugName(16) or n.getDebugName(1)) == FAMILLES[r] and (n.getDebugName(17) or n.getDebugName(2)) == s and 'personal use' in n.getDebugName(13) and n.getDebugName(6) == FAMILLES[r].replace(' ', '')+'-'+s
+@tous
+def test_gras(s): g = s.endswith('Bold'); assert F[s]['OS/2'].fsType == 0 and (F[s]['head'].macStyle & 1) == g and bool(F[s]['OS/2'].fsSelection & 32) == g
 @tous
 def test_hauteurs(s): o = F[s]['OS/2']; assert o.usWinAscent >= F[s]['head'].yMax and o.usWinDescent >= -F[s]['head'].yMin and o.sTypoAscender == F[s]['hhea'].ascent
 def test_lignes(): assert len({(F[s]['hhea'].ascent, F[s]['hhea'].descent, F[s]['OS/2'].usWinAscent, F[s]['OS/2'].usWinDescent) for s in GRAISSES}) == 1
