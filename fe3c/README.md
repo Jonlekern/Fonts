@@ -6,8 +6,12 @@ Fe₃C, c'est le carbure de fer : trois atomes de fer pour un de carbone. Les m�
 
 ## D'où elle vient
 
-Elle est **inspirée d'une grille en fer forgé**, sur une porte à Prague : barres plates, cornes, pointes, volutes, deux anneaux l'un dans l'autre, rivets.
+Elle est **inspirée d'une grille en fer forgé**, sur une porte à Prague : barres plates, cornes, pointes, volutes, anneaux l'un dans l'autre, rivets.
 On a pris ces pièces une par une, et on en a fait un alphabet. Tout est dessiné à neuf.
+
+![La porte de Prague, dessinée](porte.svg)
+
+Le dessin de la porte sort du même moteur que les lettres : `python3 source/porte.py`.
 
 ## La recette
 
@@ -41,7 +45,7 @@ On a pris ces pièces une par une, et on en a fait un alphabet. Tout est dessin�
 | `Fe3C.zip` | Les 3 graisses, avec et sans rivets, en TTF + licence |
 | `fonts/ttf/` | Pour installer sur un ordinateur (384 glyphes par graisse) |
 | `fonts/woff2/` | Pour le web |
-| `source/` | Le moteur : `formes.py` (la barre qu'on plie), `lettres.py` (les lettres), `signes.py` (chiffres, ponctuation, signes, accents), `jeu.py`, `espace.py` (espacement et crénage), `regles.py` (OpenType), `fabrique.py` |
+| `source/` | Le moteur : `formes.py` (la barre qu'on plie), `lettres.py` (les lettres), `signes.py` (chiffres, ponctuation, signes, accents), `jeu.py`, `espace.py` (espacement et crénage), `regles.py` (OpenType), `fabrique.py`, `porte.py` (le dessin de la porte) |
 
 ## Refabriquer
 
