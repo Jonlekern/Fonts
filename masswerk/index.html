@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masswerk</title>
+<meta name="description" content="Masswerk : des lettres en pierre gothique, inspirées de la cathédrale Saint-Guy de Prague. Ogives, trèfles, roses et pinacles. 6 graisses, avec ou sans vitraux. Gratuit en perso. Par LaFleurStudio.">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+@font-face{font-family:"Masswerk";font-weight:200;font-display:swap;src:url("fonts/woff2/Masswerk-Veit.woff2") format("woff2")}
+@font-face{font-family:"Masswerk";font-weight:300;font-display:swap;src:url("fonts/woff2/Masswerk-Sigismund.woff2") format("woff2")}
+@font-face{font-family:"Masswerk";font-weight:350;font-display:swap;src:url("fonts/woff2/Masswerk-Ludmila.woff2") format("woff2")}
+@font-face{font-family:"Masswerk";font-weight:400;font-display:swap;src:url("fonts/woff2/Masswerk-Wenzel.woff2") format("woff2")}
+@font-face{font-family:"Masswerk";font-weight:600;font-display:swap;src:url("fonts/woff2/Masswerk-Adalbert.woff2") format("woff2")}
+@font-face{font-family:"Masswerk";font-weight:700;font-display:swap;src:url("fonts/woff2/Masswerk-Prokop.woff2") format("woff2")}
+@font-face{font-family:"Masswerk Vitrail";font-weight:200;font-display:swap;src:url("fonts/woff2/MasswerkVitrail-Veit.woff2") format("woff2")}
+@font-face{font-family:"Masswerk Vitrail";font-weight:300;font-display:swap;src:url("fonts/woff2/MasswerkVitrail-Sigismund.woff2") format("woff2")}
+@font-face{font-family:"Masswerk Vitrail";font-weight:350;font-display:swap;src:url("fonts/woff2/MasswerkVitrail-Ludmila.woff2") format("woff2")}
+@font-face{font-family:"Masswerk Vitrail";font-weight:400;font-display:swap;src:url("fonts/woff2/MasswerkVitrail-Wenzel.woff2") format("woff2")}
+@font-face{font-family:"Masswerk Vitrail";font-weight:600;font-display:swap;src:url("fonts/woff2/MasswerkVitrail-Adalbert.woff2") format("woff2")}
+@font-face{font-family:"Masswerk Vitrail";font-weight:700;font-display:swap;src:url("fonts/woff2/MasswerkVitrail-Prokop.woff2") format("woff2")}
+@font-palette-values --t0{font-family:"Masswerk Vitrail";override-colors:0 #d9a62e}
+@font-palette-values --t1{font-family:"Masswerk Vitrail";override-colors:0 #b3243a}
+@font-palette-values --t2{font-family:"Masswerk Vitrail";override-colors:0 #2f62b8}
+@font-palette-values --t3{font-family:"Masswerk Vitrail";override-colors:0 #3f9a78}
+/* la pierre suit la couleur du texte, le verre est dans la palette : une pour les fonds clairs, une pour les fonds sombres */
+:root{color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){font-palette:dark}}
+:root[data-theme="dark"]{font-palette:dark}
+/* Masswerk partout sur sa propre page */
+.brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,.demo .row span,.version b,.saint b{font-family:"Masswerk",var(--sans);letter-spacing:0;text-transform:none}
+.hero h1,.teinte .mot{font-family:"Masswerk Vitrail",var(--sans);letter-spacing:0;text-transform:none}
+.brand,section > .wrap > h2,.step h3,.card b,.version b{font-weight:600}
+.brand{font-size:30px;line-height:1.1}
+section > .wrap > h2{font-size:clamp(50px,7vw,88px);line-height:1.2}
+.step h3{font-size:clamp(36px,3.8vw,48px);line-height:1.2}
+.step h3::before{color:inherit}
+.card b{font-size:clamp(32px,5vw,38px);line-height:1.2;overflow-wrap:anywhere}
+/* le titre est une affiche : un aplat bleu nuit, un seul mot */
+.panneau{--p:clamp(18px,4.4vw,64px);max-width:none;margin:34px 0 0;background:#1b2233;padding:calc(var(--p)*.9) var(--p);font-palette:light}
+.hero .panneau h1{margin:0;color:#e9e4d8;font-weight:400;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 2*var(--p))/2.52);line-height:1.1;white-space:nowrap}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/3.30);line-height:1.2}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/3.30)}}
+/* la grille montre toujours la version vitrail */
+.glyphs{font-family:"Masswerk Vitrail"!important}
+.glyphs div{font-size:56px;line-height:1.25}
+.demo .row span{line-height:1.2;white-space:nowrap}
+/* les six saints */
+.saints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:clamp(28px,4vw,48px)}
+.saint{border:1px solid var(--line);border-radius:14px;padding:16px 18px;container-type:inline-size}
+.saint b{display:block;white-space:nowrap;font-size:min(92px,calc(100cqw/2.29));line-height:1.25}
+.saint p{margin:.3em 0 0;color:var(--muted)}
+.saint p strong{color:var(--ink);font-weight:600}
+.saint sup,.intro sup{line-height:0;font-size:.7em}
+/* le testeur : une couleur par curseur */
+.axes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 24px;margin:0 0 18px}
+.axes label:last-child{grid-column:1/-1}
+@media (min-width:720px){.axes{grid-template-columns:repeat(12,1fr)}.axes label{grid-column:span 3}.axes label.teint,.axes label.teint:last-child{grid-column:span 4}}
+.axes label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.axes label b{color:var(--ink);font-weight:600}
+.axes output{font-family:var(--mono);font-size:12px}
+.axes input{width:100%}
+.axes input.encre{-webkit-appearance:none;appearance:none;height:16px;margin:3px 0;border-radius:999px;border:1px solid var(--line);cursor:pointer}
+.axes input.encre::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.axes input.encre::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.axes input.encre::-moz-range-track{background:transparent}
+.feuille{border-radius:10px;padding:clamp(14px,3vw,30px);background:var(--bg);overflow:hidden}
+#tester-text{font-family:"Masswerk Vitrail",var(--sans);line-height:1.3;min-height:1.3em;white-space:pre-wrap;overflow-wrap:break-word;font-kerning:normal}
+/* les couleurs */
+.versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.version{border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.version b{display:block;font-size:64px;line-height:1.2;margin-bottom:6px}
+.version b.v{font-family:"Masswerk Vitrail",var(--sans)}
+.version p{margin:.4em 0 0;color:var(--muted)}
+.version p strong{color:var(--ink);font-weight:600}
+.teintes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;margin-bottom:clamp(28px,4vw,48px)}
+.teinte .papier{border-radius:12px;padding:22px 24px;container-type:inline-size;overflow:hidden}
+.teinte .mot{display:block;white-space:nowrap;line-height:1.2;font-weight:600}
+.teinte small{display:block;margin-top:8px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.teinte small b{font-family:var(--sans);font-size:13px;color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Masswerk</a>
+    <a class="back" href="../">← Toutes les polices</a>
+    <ul>
+      <li><a href="#styles">Six saints</a></li>
+      <li><a href="#testeur">Testeur</a></li>
+      <li><a href="#vitraux">Vitraux</a></li>
+      <li><a href="#caracteres">Caractères</a></li>
+      <li><a href="#origine">Comment on l'a faite</a></li>
+      <li><a href="#telecharger">Télécharger</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">LaFleurStudio · 2026 · Pierre et verre</p>
+      <div class="wrap panneau"><h1>Masswerk</h1></div>
+      <div class="lede">
+        <p><strong>Des lettres en pierre gothique.</strong> Inspirées de la cathédrale Saint-Guy, à Prague : ogives, trèfles, roses et pinacles.</p>
+        <p><strong>Six graisses, six saints.</strong> De Veit, l'ultra-fine, à Prokop, la grasse. Avec ou sans vitraux.</p>
+      </div>
+      <div class="facts">
+        <span>6 graisses</span><span>Pierre seule</span><span>Vitrail en couleur</span><span>Majuscules et minuscules</span><span>Fleurons en option</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="styles">
+    <div class="wrap">
+      <h2>Six saints</h2>
+      <p class="intro">Chaque graisse porte le nom d'un saint de Prague. Le mot, lui, est suisse : Königsfelden, à Windisch, en Argovie. Un couvent fondé en 1309, et des vitraux du XIV<sup>e</sup> siècle.</p>
+      <div class="weights" id="weights"></div>
+      <div class="saints">
+        <div class="saint">
+          <b style="font-weight:200">Veit</b>
+          <p><strong>Veit : ultra-fine.</strong> Saint Guy, un martyr mort vers l'an 300. La cathédrale porte son nom.</p>
+        </div>
+        <div class="saint">
+          <b style="font-weight:300">Sigismund</b>
+          <p><strong>Sigismund : fine.</strong> Roi des Burgondes, mort en 524. En 515, il fonde l'abbaye de Saint-Maurice, en Valais. Au XIV<sup>e</sup> siècle, l'empereur Charles IV fait venir ses reliques à Prague.</p>
+        </div>
+        <div class="saint">
+          <b style="font-weight:350">Ludmila</b>
+          <p><strong>Ludmila : légère.</strong> La grand-mère de Venceslas, morte en 921. C'est elle qui l'a élevé.</p>
+        </div>
+        <div class="saint">
+          <b style="font-weight:400">Wenzel</b>
+          <p><strong>Wenzel : normale.</strong> Saint Venceslas, duc de Bohême, mort en 935 (ou en 929). C'est le patron du pays. Il a sa chapelle dans la cathédrale.</p>
+        </div>
+        <div class="saint">
+          <b style="font-weight:600">Adalbert</b>
+          <p><strong>Adalbert : demi-grasse.</strong> Évêque de Prague, mort en 997, en mission chez les Prussiens. La cathédrale porte aussi son nom.</p>
+        </div>
+        <div class="saint">
+          <b style="font-weight:700">Prokop</b>
+          <p><strong>Prokop : grasse.</strong> Procope, fondateur du monastère de Sázava, mort en 1053.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="testeur">
+    <div class="wrap">
+      <h2>Testeur</h2>
+      <p class="intro">Clique et écris. Glisse les curseurs : change la pierre, le verre, le fond.</p>
+      <div class="tester">
+        <div class="axes">
+          <label><span><b>Graisse</b> <output id="og">Wenzel</output></span><input id="tg" type="range" min="0" max="5" step="1" value="3" aria-label="Graisse"></label>
+          <label><span><b>Taille</b></span><input id="tz" type="range" min="16" max="300" value="96" aria-label="Taille"></label>
+          <label><span><b>Vitraux</b> <output id="ov">Avec</output></span><input id="tv" type="range" min="0" max="1" step="1" value="1" aria-label="Vitraux"></label>
+          <label><span><b>Fleurons</b> <output id="of">Avec</output></span><input id="tf" type="range" min="0" max="1" step="1" value="1" aria-label="Fleurons"></label>
+          <label class="teint"><span><b>Pierre</b> <output></output></span><input class="encre" type="range" min="0" max="100" value="0" data-rampe="pierre" aria-label="Couleur de la pierre"></label>
+          <label class="teint"><span><b>Verre</b> <output></output></span><input class="encre" type="range" min="0" max="100" value="0" data-rampe="verre" aria-label="Couleur du verre"></label>
+          <label class="teint"><span><b>Fond</b> <output></output></span><input class="encre" type="range" min="0" max="100" value="0" data-rampe="fond" aria-label="Couleur du fond"></label>
+        </div>
+        <div class="feuille" id="feuille"><div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div></div>
+      </div>
+      <p class="hint">Fleurons sur « Sans » : A, H, I et Y perdent leur bouquet, les lignes peuvent se serrer.</p>
+    </div>
+  </section>
+
+  <section id="vitraux">
+    <div class="wrap">
+      <h2>Vitraux</h2>
+      <p class="intro">Doré au départ. Mais le verre, tu le teintes comme tu veux. Romont, dans le canton de Fribourg, a tout un musée du vitrail, dans son château.</p>
+      <div class="teintes">
+        <div class="teinte"><div class="papier" style="background:#1b2233;color:#e9e4d8;font-palette:--t0"><span class="mot" style="font-size:calc(100cqw/2.06)">Romont</span></div><small><b>Nuit</b> · verre #d9a62e · pierre #e9e4d8 · fond #1b2233</small></div>
+        <div class="teinte"><div class="papier" style="background:#ebe6dc;color:#24272c;font-palette:--t1"><span class="mot" style="font-size:calc(100cqw/2.06)">Romont</span></div><small><b>Rubis</b> · verre #b3243a · pierre #24272c · fond #ebe6dc</small></div>
+        <div class="teinte"><div class="papier" style="background:#dfe3e0;color:#1d232b;font-palette:--t2"><span class="mot" style="font-size:calc(100cqw/2.06)">Romont</span></div><small><b>Cobalt</b> · verre #2f62b8 · pierre #1d232b · fond #dfe3e0</small></div>
+        <div class="teinte"><div class="papier" style="background:#24272c;color:#dfe3e0;font-palette:--t3"><span class="mot" style="font-size:calc(100cqw/2.06)">Romont</span></div><small><b>Émeraude</b> · verre #3f9a78 · pierre #dfe3e0 · fond #24272c</small></div>
+      </div>
+      <div class="versions">
+        <div class="version">
+          <b>Pierre</b>
+          <p><strong>Masswerk</strong>. Une seule couleur, celle de ton texte. Elle marche partout.</p>
+        </div>
+        <div class="version">
+          <b class="v">Vitrail</b>
+          <p><strong>Masswerk Vitrail</strong>. La pierre prend la couleur de ton texte, le verre est dans la palette : sur un site, tu le changes en une ligne.</p>
+          <p>Si ton logiciel la montre d'une seule couleur, c'est qu'il ne lit pas les fontes en couleur : prends la version Pierre.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="caracteres">
+    <div class="wrap">
+      <h2>Caractères</h2>
+      <p class="intro">Majuscules, minuscules, chiffres, ponctuation, signes, ornements, lettres accentuées. Les mêmes dans les six graisses.</p>
+      <div class="glyph-controls" id="gw"></div>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
+  </section>
+
+  <section id="origine">
+    <div class="wrap">
+      <h2>Comment on l'a faite</h2>
+      <p class="intro"><strong>Construite comme une fenêtre.</strong> D'abord la grosse pierre, puis la moulure, puis la dentelle, puis le verre. Les mots d'exemple, eux, suivent les vitraux et les abbayes de Suisse.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div>
+            <h3>D'où elle vient</h3>
+            <p>De la cathédrale Saint-Guy, à Prague. Des ogives, des roses, des trèfles, des pinacles à crochets, des fleurons. On a pris ces pièces une par une, et on en a fait un alphabet. Tout est dessiné à neuf.</p>
+          </div>
+          <div class="demo" aria-label="D'où elle vient">
+            <div class="row"><small>Les ogives</small><span style="font-weight:400;font-size:calc(100cqw/2.60)">A m n</span></div>
+            <div class="row"><small>Les roses</small><span style="font-weight:400;font-size:calc(100cqw/2.60)">O Q R o</span></div>
+            <div class="row"><small>Les pinacles</small><span style="font-weight:400;font-size:calc(100cqw/2.60)">H I Y</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le nom</h3>
+            <p><strong>Masswerk</strong>, c'est le mot allemand pour le remplage : la dentelle de pierre dans les fenêtres gothiques. <em>Mass</em>, la mesure. <em>Werk</em>, l'ouvrage. En Suisse, on l'écrit avec deux s.</p>
+          </div>
+          <div class="demo" aria-label="Le nom">
+            <div class="row"><small>En Suisse</small><span style="font-weight:600;font-size:calc(100cqw/2.67)">Masswerk</span></div>
+            <div class="row"><small>En Allemagne</small><span style="font-weight:600;font-size:calc(100cqw/2.67)">Maßwerk</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Règle et compas</h3>
+            <p>Que des droites et des arcs de cercle, comme sur les plans des bâtisseurs. Chaque trait a sa moulure : un sillon creusé au milieu de la pierre.</p>
+          </div>
+          <div class="demo" aria-label="Règle et compas">
+            <div class="row"><small>Kappel am Albis, l'abbaye</small><span style="font-weight:700;font-size:calc(100cqw/2.60)">Kappel</span></div>
+            <div class="row"><small>Zofingen, la collégiale</small><span style="font-weight:700;font-size:calc(100cqw/2.60)">Zofingen</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Pierre ou vitrail</h3>
+            <p>Même texte, mêmes largeurs, même crénage : tu passes de l'une à l'autre, rien ne bouge. La pierre seule convient pour une gravure, un tampon, un vinyle.</p>
+          </div>
+          <div class="demo" aria-label="Pierre ou vitrail">
+            <div class="row"><small>Pierre</small><span style="font-weight:300;font-size:calc(100cqw/2.60)">Hauterive</span></div>
+            <div class="row"><small>Vitrail</small><span style="font-weight:300;font-size:calc(100cqw/2.60);font-family:'Masswerk Vitrail'">Hauterive</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Avec ou sans fleurons</h3>
+            <p>A, H, I et Y portent des fleurons qui montent plus haut que les autres lettres. Pour des lignes serrées, <code>ss01</code> les enlève.</p>
+          </div>
+          <div class="demo" aria-label="Avec ou sans fleurons">
+            <div class="row"><small>Avec</small><span style="font-weight:400;font-size:calc(100cqw/2.60);font-family:'Masswerk Vitrail'">HIYA</span></div>
+            <div class="row"><small>Sans (ss01)</small><span style="font-weight:400;font-size:calc(100cqw/2.60);font-family:'Masswerk Vitrail';font-feature-settings:'ss01' 1">HIYA</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les chiffres</h3>
+            <p>Taillés comme les lettres. Pour les tableaux, <code>tnum</code> donne la même largeur à tous.</p>
+          </div>
+          <div class="demo" aria-label="Les chiffres">
+            <div class="row"><small>Le chantier de la cathédrale</small><span style="font-weight:350;font-size:calc(100cqw/3.61)">1344 – 1929</span></div>
+            <div class="row"><small>L'abbaye de Saint-Maurice, en Valais</small><span style="font-weight:350;font-size:calc(100cqw/3.61)">515</span></div>
+            <div class="row"><small>De tableau (tnum)</small><span style="font-weight:350;font-size:calc(100cqw/3.61);font-feature-settings:'tnum' 1">0123456789</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les accents, les signes</h3>
+            <p>Toutes les langues d'Europe en lettres latines. Et quatre ornements : une croix, un quatre-feuilles, une rosace, une fleur de lys.</p>
+          </div>
+          <div class="demo" aria-label="Les accents, les signes">
+            <div class="row"><small>La basilique de Valère, à Sion</small><span style="font-weight:400;font-size:calc(100cqw/3.07)">Valère</span></div>
+            <div class="row"><small>Arobase, esperluette, paragraphe</small><span style="font-weight:400;font-size:calc(100cqw/3.07)">@ &amp; §</span></div>
+            <div class="row"><small>Monnaies, renvois</small><span style="font-weight:400;font-size:calc(100cqw/3.07)">€ £ ¥ № †</span></div>
+            <div class="row"><small>Les ornements</small><span style="font-weight:400;font-size:calc(100cqw/3.07);font-family:'Masswerk Vitrail'">✠ ❖ ✿ ⚜</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="wrap">
+      <h2>Télécharger</h2>
+      <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
+      <div class="dl">
+        <a class="card" href="Masswerk.zip" download><b>Masswerk.zip</b><span>6 graisses, pierre et vitrail. En TTF + licence</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/masswerk/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/masswerk/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
+      </div>
+      <details class="code-web">
+<summary class="label">Installation sur un site web</summary>
+<pre><code>@font-face { font-family: "Masswerk"; font-weight: 400;
+  src: url("Masswerk-Wenzel.woff2") format("woff2"); }
+@font-face { font-family: "Masswerk Vitrail"; font-weight: 400;
+  src: url("MasswerkVitrail-Wenzel.woff2") format("woff2"); }
+/* Veit 200, Sigismund 300, Ludmila 350, Wenzel 400, Adalbert 600, Prokop 700 */
+
+/* la pierre suit color ; le verre est la couleur 0 de la palette */
+@font-palette-values --rubis { font-family: "Masswerk Vitrail"; override-colors: 0 #b3243a; }
+h1 { font-family: "Masswerk Vitrail"; color: #24272c; font-palette: --rubis; }
+
+/* sur un fond sombre, un verre plus profond est déjà prêt */
+.nuit { font-palette: dark; }
+/* sans les fleurons, pour serrer les lignes */
+h2 { font-family: "Masswerk"; font-feature-settings: "ss01"; }</code></pre>
+</details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Masswerk © 2026 LaFleurStudio · Jonathan Kern · <a href="LICENCE.txt">Licence : usage personnel gratuit, commercial sur autorisation</a></span>
+    <span>Construite en Python (fontTools, skia-pathops, shapely).</span>
+  </div>
+</footer>
+
+<script>
+window.SPECIMEN = {
+  family: "Masswerk",
+  sample: "Königsfelden",
+  styles: [{n: "Veit", w: 200, label: "200, ultra-fine"}, {n: "Sigismund", w: 300, label: "300, fine"}, {n: "Ludmila", w: 350, label: "350, légère"}, {n: "Wenzel", w: 400, label: "400, normale"}, {n: "Adalbert", w: 600, label: "600, demi-grasse"}, {n: "Prokop", w: 700, label: "700, grasse"}],
+  glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" +
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþœÿß" +
+    ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$¢£¥€°ªº+−×÷=<>~^§¶©®™†‡№⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉¼½¾‰✠❖✿⚜",
+  glyphChips: [0, 1, 2, 3, 4, 5],
+  glyphDefault: 3
+};
+</script>
+<script src="../shared/specimen.js"></script>
+<script src="../shared/titres.js"></script>
+<script>
+/* le testeur : la pierre est la couleur du texte, le verre est une palette qu'on réécrit à chaque mouvement du curseur.
+   Un curseur par couleur : il glisse le long d'une rampe, les couleurs de la page sont tout à gauche. */
+(() => {
+  const SOMBRE = matchMedia("(prefers-color-scheme: dark)");
+  const nuit = () => { const m = document.documentElement.dataset.theme; return m ? m === "dark" : SOMBRE.matches; };
+  const VERRE = [[16, "#e6c766"], [32, "#3f9a78"], [48, "#2f62b8"], [64, "#6d4a9c"], [80, "#b3243a"], [100, "#8b929b"]];
+  const JOUR = {pierre: [[0, "#24272c"], [20, "#1b2233"], [40, "#4a2230"], [60, "#1d3f36"], [80, "#6d737b"], [100, "#f4f1ec"]], verre: [[0, "#d9a62e"], ...VERRE], fond: [[0, "#f4f1ec"], [15, "#ebe6dc"], [30, "#dfe3e0"], [45, "#dbe5ea"], [60, "#ecd9dc"], [75, "#1b2233"], [88, "#2b3036"], [100, "#121110"]]};
+  const NUIT = {pierre: [[0, "#e9e4d8"], [20, "#bcd3ea"], [40, "#eec3cb"], [60, "#bfe0cc"], [80, "#8b929b"], [100, "#16181c"]], verre: [[0, "#d9a62e"], ...VERRE], fond: [[0, "#1b2233"], [15, "#121110"], [30, "#24272c"], [45, "#1d3f36"], [60, "#4a2230"], [75, "#dfe3e0"], [88, "#ebe6dc"], [100, "#f4f1ec"]]};
+  let RAMPES = nuit() ? NUIT : JOUR, tour = 0;
+  const $ = i => document.getElementById(i), S = window.SPECIMEN.styles, t = $("tester-text"), feuille = $("feuille"), g = $("tg"), z = $("tz"), v = $("tv"), f = $("tf");
+  const palette = document.head.appendChild(document.createElement("style"));
+  const encres = [...document.querySelectorAll("input.encre")], rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const teinte = (nom, x) => {
+    const R = RAMPES[nom]; let i = 0; while (i < R.length - 2 && x > R[i + 1][0]) i++;
+    const [a, ca] = R[i], [b, cb] = R[i + 1], k = Math.min(1, Math.max(0, (x - a) / (b - a))), p = rvb(ca), q = rvb(cb);
+    return "#" + p.map((n, j) => Math.round(n + (q[j] - n) * k).toString(16).padStart(2, "0")).join("");
+  };
+  const rampes = () => encres.forEach(c => { c.style.background = "linear-gradient(to right," + RAMPES[c.dataset.rampe].map(([a, h]) => `${h} calc(11px + (100% - 22px) * ${a / 100})`).join(",") + ")"; });
+  const dit = (o, i, m) => { $(o).textContent = m; i.setAttribute("aria-valuetext", m); };
+  const apply = () => {
+    encres.forEach(c => { const h = teinte(c.dataset.rampe, +c.value); c.closest("label").querySelector("output").textContent = h; c.setAttribute("aria-valuetext", h);
+      if (c.dataset.rampe === "fond") feuille.style.background = h;
+      else if (c.dataset.rampe === "pierre") t.style.color = t.style.caretColor = h;
+      else { const n = "--verre" + (++tour); palette.textContent = `@font-palette-values ${n}{font-family:"Masswerk Vitrail";override-colors:0 ${h}}`; t.style.setProperty("font-palette", n); } });
+    const s = S[+g.value]; dit("og", g, s.n); t.style.fontWeight = s.w;
+    dit("ov", v, +v.value ? "Avec" : "Sans"); t.style.fontFamily = +v.value ? '"Masswerk Vitrail",var(--sans)' : '"Masswerk",var(--sans)';
+    dit("of", f, +f.value ? "Avec" : "Sans"); t.style.fontFeatureSettings = +f.value ? "normal" : '"ss01"';
+    t.style.fontSize = z.value + "px";
+  };
+  z.value = Math.min(150, Math.max(16, Math.floor((t.clientWidth || 340) / 4.70)));   /* le mot le plus long tient sur une ligne */
+  [...encres, g, z, v, f].forEach(i => i.addEventListener("input", apply));
+  SOMBRE.addEventListener("change", () => { RAMPES = nuit() ? NUIT : JOUR; rampes(); apply(); });
+  rampes(); apply();
+})();
+</script>
+</body>
+</html>

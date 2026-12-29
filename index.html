@@ -31,6 +31,11 @@
 @font-face{font-family:"Cabine";font-display:swap;src:url(shared/accueil/Cabine[ANGL,BAND,HAUT,TOUR,slnt].woff2) format("woff2")}
 @font-face{font-family:"Flaquard";font-display:swap;src:url(shared/accueil/Flaquard[FOND,REMO,slnt].woff2) format("woff2")}
 @font-face{font-family:"Krummstab";font-display:swap;src:url(shared/accueil/Krummstab[TORS].woff2) format("woff2")}
+/* pierre et vitrail : la pierre suit la couleur du texte, le verre est dans la palette (une claire, une sombre) */
+@font-face{font-family:"Masswerk";font-weight:600;font-display:swap;src:url(shared/accueil/Masswerk-Adalbert.woff2) format("woff2")}
+@font-face{font-family:"Masswerk Vitrail";font-weight:400;font-display:swap;src:url(shared/accueil/MasswerkVitrail-Wenzel.woff2) format("woff2")}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vitrail{font-palette:dark}}
+:root[data-theme="dark"] .vitrail{font-palette:dark}
 /* fer et or : le fer suit la couleur du texte, l'or est dans la palette (une claire, une sombre) */
 @font-face{font-family:"FeAu";font-weight:400;font-display:swap;src:url(shared/accueil/FeAu-Regular.woff2) format("woff2")}
 @font-face{font-family:"FeAu";font-weight:700;font-display:swap;src:url(shared/accueil/FeAu-Bold.woff2) format("woff2")}
@@ -178,10 +183,10 @@
       <h2>Polices</h2>
       <p class="intro">Clique sur une police pour voir toutes ses graisses, la tester et la télécharger.</p>
       <div class="glyph-controls filtre" role="group" aria-label="Filtrer les polices">
-        <button class="chip" type="button" data-f="tout" aria-pressed="true">Tout <small>54</small></button>
+        <button class="chip" type="button" data-f="tout" aria-pressed="true">Tout <small>55</small></button>
         <button class="chip" type="button" data-f="sans" aria-pressed="false">Sans <small>7</small></button>
         <button class="chip" type="button" data-f="serif" aria-pressed="false">Serif <small>5</small></button>
-        <button class="chip" type="button" data-f="display" aria-pressed="false">Display <small>29</small></button>
+        <button class="chip" type="button" data-f="display" aria-pressed="false">Display <small>30</small></button>
         <button class="chip" type="button" data-f="main" aria-pressed="false">Écrite à la main <small>8</small></button>
         <button class="chip" type="button" data-f="machine" aria-pressed="false">Machine à écrire <small>3</small></button>
         <button class="chip" type="button" data-f="experimental" aria-pressed="false">Expérimental <small>20</small></button>
@@ -311,6 +316,13 @@
           <div class="name" style="--l:4.359;font-family:'Krummstab';line-height:1.25">Krummstab</div>
           <div class="sample" style="--e:-0.131;--k:1.0;font-family:'Krummstab';font-variation-settings:'TORS' 100;line-height:1.4">Gothique à la plume · un curseur la tord</div>
           <div class="meta"><span>Gothique</span><span>Variable</span><span>Torsion</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+
+        <a class="font-card" href="masswerk/" data-fam="display">
+          <div class="name vitrail" style="--l:2.449;font-family:'Masswerk Vitrail';line-height:1.25">Masswerk</div>
+          <div class="sample" style="--e:-0.209;font-family:'Masswerk';font-weight:600;line-height:1.4">Pierre gothique et vitraux, six saints</div>
+          <div class="meta"><span>Pierre gothique</span><span>Vitrail en couleur</span><span>6 graisses</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
