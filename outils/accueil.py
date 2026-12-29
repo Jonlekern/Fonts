@@ -1,16 +1,18 @@
 # L'accueil, en léger : chaque police des cartes réduite aux seules lettres que la page affiche.
-#   python3 outils/accueil.py
+#   python3 outils/accueil.py              (tout)
+#   python3 outils/accueil.py --largeurs   (seulement la largeur des noms)
 # À relancer après chaque changement de carte (nouvelle police, nouveau nom, nouvel exemple).
 # Les versions réduites vont dans shared/accueil/ ; index.html pointe dessus. Les pages des polices et les téléchargements gardent les fichiers complets.
 import os, re, sys, glob, json, subprocess, socket, threading, http.server, functools, tempfile
 from fontTools.ttLib import TTFont
 from fontTools import subset
+from html import unescape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(ROOT, 'shared', 'accueil'); IDX = os.path.join(ROOT, 'index.html')
 toujours = set(' 0123456789.,:;·–—-?!’\'"«»()')           # une marge : ponctuation et chiffres, pour qu'un petit changement de texte ne casse rien
 
-def textes():
-    """lance un petit serveur et le navigateur, rend {pile de polices|graisse|style: caractères}"""
+def navigateur(script):
+    """lance un petit serveur et le navigateur sur l'accueil, rend ce que le script a mesuré"""
     s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
     class Silence(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -18,8 +20,23 @@ def textes():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
     with tempfile.TemporaryDirectory() as td:
         f = os.path.join(td, 't.json')
-        subprocess.run(['node', os.path.join(ROOT, 'outils', 'accueil-textes.js'), f, f'http://127.0.0.1:{port}/'], check=True)
+        subprocess.run(['node', os.path.join(ROOT, 'outils', script), f, f'http://127.0.0.1:{port}/'], check=True)
         srv.shutdown(); return json.load(open(f))
+
+def textes():
+    """{pile de polices|graisse|style: caractères}"""
+    return navigateur('accueil-textes.js')
+
+def largeurs():
+    """écrit dans chaque carte la largeur de son nom (--l) : sur téléphone, la feuille de style en tire la bonne taille tout de suite, avant que la police arrive.
+    Et le réglage du sous-titre (--e) : dans la police d'attente, il prend déjà la place de la vraie, donc la page ne saute pas"""
+    L = navigateur('accueil-largeurs.js'); html = open(IDX).read()
+    for classe, var, k in (('name', '--l', 0), ('sample', '--e', 2)):
+        i = iter(L)
+        def pose(m):
+            r = next(i); assert r[k] == unescape(m[3]).strip(), (r[k], m[3]); return f'{m[1]}{var}:{r[k+1]:.3f};{m[2]}{m[3]}'
+        html, n = re.subn(rf'(<div class="{classe}[^"]*" style=")(?:{var}:-?[\d.]+;)?([^>]*>)([^<]+)', pose, html); assert n == len(L), (classe, n, len(L))
+    open(IDX, 'w').write(html); print('cartes mesurées :', n)
 
 def source(url):
     """le fichier complet derrière une url de l'accueil (complet ou déjà réduit)"""
@@ -74,7 +91,7 @@ def main():
             avant += n0; apres += n1; fait[dst] = dst_url
             print(f'{n0/1e3:7.0f} Ko → {n1/1e3:6.0f} Ko  {len(chars):3d} car.  {src}')
         html = html.replace(f'src:url({url})', f'src:url({fait[dst]})')
-    open(IDX, 'w').write(html)
+    open(IDX, 'w').write(html); largeurs()
     print(f'polices de l\'accueil : {avant/1e6:.2f} Mo → {apres/1e6:.2f} Mo')
 
-if __name__ == '__main__': main()
+if __name__ == '__main__': largeurs() if '--largeurs' in sys.argv else main()

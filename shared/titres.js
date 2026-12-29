@@ -5,7 +5,7 @@
 (() => {
   const RULES = [
     ['.hero h1, .hero .titres span', el => el.closest('.wrap')],
-    ['.font-card .name', el => el]                         // la place du nom : sa propre colonne (sans ses marges invisibles)
+    ['.font-card .name:not([style*="--l:"])', el => el]     // accueil : une carte dont la largeur du nom n'est pas encore écrite (outils/accueil.py l'écrit, et la feuille de style fait le reste)
   ];
   const widest = el => {
     const r = document.createRange(); r.selectNodeContents(el);
@@ -20,24 +20,40 @@
     const cs = getComputedStyle(box);
     return box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   };
-  const fit = () => {
-    const narrow = matchMedia('(max-width: 700px)').matches;
-    for (const [sel, boxOf] of RULES) {
-      document.querySelectorAll(sel).forEach(el => {
-        if (el.dataset.fs0 === undefined) el.dataset.fs0 = el.style.fontSize || '';
-        el.style.fontSize = el.dataset.fs0;                  // taille d'origine (ordi)
-        if (!narrow) return;
-        const box = boxOf(el); if (!box || el.closest('[hidden]')) return;
-        const avail = inner(box);
-        for (let i = 0; i < 4; i++) {
-          const w = widest(el); if (!w) return;
-          const fs = parseFloat(getComputedStyle(el).fontSize);
-          el.style.fontSize = Math.min(fs * avail * 0.97 / w, 260) + 'px';
-        }
-      });
-    }
+  // un titre animé change de largeur : on le mesure à son moment le plus large, puis l'animation reprend où elle en était
+  const auPlusLarge = (el, f) => {
+    const A = (el.getAnimations ? el.getAnimations({ subtree: true }) : []).filter(a => a.effect && a.effect.getComputedTiming().duration > 0);
+    if (!A.length) return f();
+    const t0 = A.map(a => a.currentTime), pose = k => A.forEach(a => { a.currentTime = a.effect.getComputedTiming().duration * k / 20; });
+    let large = 0, ou = 0;
+    for (let k = 0; k < 20; k++) { pose(k + .5); const w = widest(el); if (w > large) { large = w; ou = k + .5; } }
+    pose(ou); f(); A.forEach((a, i) => { a.currentTime = t0[i]; });
   };
-  const run = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
+  const cale = (el, boxOf) => {
+    if (el.dataset.fs0 === undefined) el.dataset.fs0 = el.style.fontSize || '';
+    el.style.fontSize = el.dataset.fs0;                      // taille d'origine (ordi)
+    if (!matchMedia('(max-width: 700px)').matches) return;
+    const box = boxOf(el); if (!box || el.closest('[hidden]')) return;
+    const avail = inner(box);
+    auPlusLarge(el, () => {
+      for (let i = 0; i < 4; i++) {
+        const w = widest(el); if (!w) return;
+        const fs = parseFloat(getComputedStyle(el).fontSize);
+        el.style.fontSize = Math.min(fs * avail * 0.97 / w, 260) + 'px';
+      }
+    });
+  };
+  const tous = f => RULES.forEach(([sel, boxOf]) => document.querySelectorAll(sel).forEach(el => f(el, boxOf)));
+  const fit = () => tous(cale);
+  // chaque titre se cale dès que SA police est là, puis se montre (shared/site.css le cache en attendant) ; on n'attend pas les autres polices de la page
+  const run = () => {
+    if (!document.fonts) { tous((el, b) => { el.classList.add('cale'); cale(el, b); }); return; }
+    tous((el, boxOf) => {
+      const s = getComputedStyle(el), montre = () => { el.classList.add('cale'); cale(el, boxOf); };
+      document.fonts.load(`${s.fontStyle} ${s.fontWeight} 20px ${s.fontFamily}`, el.textContent).then(montre, montre);
+    });
+    document.fonts.ready.then(fit);
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 120); });
   document.addEventListener('click', e => { if (e.target.closest('.filtre')) setTimeout(fit, 30); });   // cartes qui réapparaissent après un filtre

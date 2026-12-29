@@ -31,6 +31,9 @@ header.nav .wrap{display:flex;align-items:center;justify-content:space-between;g
 /* hero */
 .hero{padding:clamp(56px,10vw,120px) 0 clamp(40px,7vw,80px);border-bottom:1px solid var(--line)}
 .hero h1{font-family:"Calebard Extreme","Calebard";font-weight:1000;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter))/11.4);line-height:.9;letter-spacing:-.005em}
+/* téléphone : le grand titre reste caché tant que shared/titres.js ne l'a pas mis à la bonne taille dans sa vraie police (4 s au plus) */
+@media (max-width:700px){.hero h1:not(.cale),.hero .titres span:not(.cale){animation:attente 0s 4s both}}
+@keyframes attente{from{visibility:hidden}to{visibility:visible}}
 .hero .lede{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px 40px;margin-top:clamp(28px,5vw,56px);max-width:960px}
 .hero .lede p{font-size:17px;color:var(--muted)}
 .hero .lede strong{color:var(--ink);font-weight:600}
