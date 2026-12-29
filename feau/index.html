@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FeAu</title>
+<meta name="description" content="FeAu : des capitales en fer noir et or, inspirées d'un grand portail baroque de Prague. En couleur, en une seule couleur, ou en plaques à empiler. 3 graisses. Gratuit en perso. Par LaFleurStudio.">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+@font-face{font-family:"FeAu";font-weight:300;font-display:swap;src:url("fonts/woff2/FeAu-Light.woff2") format("woff2")}
+@font-face{font-family:"FeAu";font-weight:400;font-display:swap;src:url("fonts/woff2/FeAu-Regular.woff2") format("woff2")}
+@font-face{font-family:"FeAu";font-weight:700;font-display:swap;src:url("fonts/woff2/FeAu-Bold.woff2") format("woff2")}
+@font-face{font-family:"FeAu Uni";font-weight:300;font-display:swap;src:url("fonts/woff2/FeAuUni-Light.woff2") format("woff2")}
+@font-face{font-family:"FeAu Uni";font-weight:400;font-display:swap;src:url("fonts/woff2/FeAuUni-Regular.woff2") format("woff2")}
+@font-face{font-family:"FeAu Uni";font-weight:700;font-display:swap;src:url("fonts/woff2/FeAuUni-Bold.woff2") format("woff2")}
+@font-face{font-family:"FeAu Fer";font-weight:300;font-display:block;src:url("fonts/woff2/FeAuFer-Light.woff2") format("woff2")}
+@font-face{font-family:"FeAu Fer";font-weight:400;font-display:block;src:url("fonts/woff2/FeAuFer-Regular.woff2") format("woff2")}
+@font-face{font-family:"FeAu Fer";font-weight:700;font-display:block;src:url("fonts/woff2/FeAuFer-Bold.woff2") format("woff2")}
+@font-face{font-family:"FeAu Or";font-weight:300;font-display:block;src:url("fonts/woff2/FeAuOr-Light.woff2") format("woff2")}
+@font-face{font-family:"FeAu Or";font-weight:400;font-display:block;src:url("fonts/woff2/FeAuOr-Regular.woff2") format("woff2")}
+@font-face{font-family:"FeAu Or";font-weight:700;font-display:block;src:url("fonts/woff2/FeAuOr-Bold.woff2") format("woff2")}
+@font-palette-values --t0{font-family:"FeAu";override-colors:0 #d8ab3f}
+@font-palette-values --t1{font-family:"FeAu";override-colors:0 #a3abb3}
+@font-palette-values --t2{font-family:"FeAu";override-colors:0 #e6c766}
+@font-palette-values --t3{font-family:"FeAu";override-colors:0 #5aa58c}
+/* le fer suit la couleur du texte, l'or est dans la palette : une pour les fonds clairs, une pour les fonds sombres */
+:root{color-scheme:light dark;--or:#b98a24}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){font-palette:dark;--or:#d8ab3f}}
+:root[data-theme="dark"]{font-palette:dark;--or:#d8ab3f}
+/* FeAu partout sur sa propre page */
+.brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,.glyphs div,.demo .row span,.hero h1,.version b,.teinte .mot{font-family:"FeAu",var(--sans);letter-spacing:0;text-transform:none}
+.brand,section > .wrap > h2,.step h3,.card b,.hero h1,.version b,.teinte .mot{font-weight:700}
+.brand{font-size:32px;line-height:1.1}
+section > .wrap > h2{font-size:clamp(46px,7vw,84px);line-height:1.15}
+.step h3{font-size:clamp(35px,3.8vw,48px);line-height:1.15}
+.step h3::before{color:inherit}
+.card b{font-size:clamp(30px,5vw,36px);line-height:1.2;overflow-wrap:anywhere}
+/* le titre est une affiche : un aplat graphite, un seul mot */
+.panneau{--p:clamp(18px,4.4vw,64px);max-width:none;margin:34px 0 0;background:#24272c;padding:calc(var(--p)*.9) var(--p);font-palette:dark}
+.hero .panneau h1{margin:0;color:#ece8df;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 2*var(--p))/1.45);line-height:1.05;white-space:nowrap}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/3.00);line-height:1.15}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/3.00)}}
+.glyphs div{font-size:46px;line-height:1.2}
+.demo .row span{line-height:1.15;white-space:nowrap}
+.demo .row .empile{position:relative;display:inline-block}
+.demo .row .empile span{display:block;font-size:inherit;line-height:inherit}
+.demo .row .empile span + span{position:absolute;left:0;top:0}
+.p-fer{font-family:"FeAu Fer"!important}
+.p-or{font-family:"FeAu Or"!important;color:var(--or)}
+/* le testeur : les deux plaques empilées, une couleur chacune */
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin:0 0 18px}
+@media (min-width:720px){.axes{grid-template-columns:repeat(3,1fr)}}
+.axes label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.axes label b{color:var(--ink);font-weight:600}
+.axes output{font-family:var(--mono);font-size:12px}
+.axes input{width:100%}
+.axes input.encre{-webkit-appearance:none;appearance:none;height:16px;margin:3px 0;border-radius:999px;border:1px solid var(--line);cursor:pointer}
+.axes input.encre::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.axes input.encre::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.axes input.encre::-moz-range-track{background:transparent}
+.feuille{border-radius:10px;padding:clamp(14px,3vw,30px);background:var(--bg);overflow:hidden}
+.pile{position:relative;line-height:1.3}
+.pile .couche{font-size:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:break-word;font-kerning:normal}
+.pile .miroir{position:absolute;left:0;top:0;right:0;pointer-events:none;user-select:none;-webkit-user-select:none;font-family:"FeAu Or"}
+#tester-text{position:relative;font-family:"FeAu Fer",var(--sans);line-height:inherit;min-height:1.3em}
+/* les couleurs */
+.versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:clamp(28px,4vw,48px)}
+.version{border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
+.version b{display:block;font-size:38px;line-height:1.2;margin-bottom:6px}
+.version p{margin:.4em 0 0;color:var(--muted)}
+.version p strong{color:var(--ink);font-weight:600}
+.version code{font-family:var(--mono);font-size:13px}
+.teintes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:clamp(28px,4vw,48px)}
+.teinte .papier{border-radius:12px;padding:22px 18px;container-type:inline-size;overflow:hidden}
+.teinte .mot{display:block;white-space:nowrap;line-height:1.25}
+.teinte small{display:block;margin-top:8px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.teinte small b{font-family:var(--sans);font-size:13px;color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">FeAu</a>
+    <a class="back" href="../">← Toutes les polices</a>
+    <ul>
+      <li><a href="#styles">Graisses</a></li>
+      <li><a href="#testeur">Testeur</a></li>
+      <li><a href="#couleurs">Tes couleurs</a></li>
+      <li><a href="#caracteres">Caractères</a></li>
+      <li><a href="#origine">Comment on l'a faite</a></li>
+      <li><a href="#telecharger">Télécharger</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">LaFleurStudio · 2026 · Fer et or</p>
+      <div class="wrap panneau"><h1>FeAu</h1></div>
+      <div class="lede">
+        <p><strong>Des capitales en fer noir et or.</strong> Inspirées d'un grand portail baroque de Prague. Fe, c'est le fer. Au, c'est l'or.</p>
+        <p><strong>Tu choisis les deux couleurs.</strong> Le fer prend la couleur de ton texte, l'or se change à part.</p>
+      </div>
+      <div class="facts">
+        <span>3 graisses</span><span>Fonte en couleur</span><span>Version une couleur</span><span>2 plaques à empiler</span><span>Dorée ou nue</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="styles">
+    <div class="wrap">
+      <h2>Les graisses</h2>
+      <p class="intro">Trois : Light, Regular, Bold. Chacune existe en fer et or, et en une seule couleur. La Fontanne est une rivière du Napf, entre Berne et Lucerne. On y lave encore de l'or, à la batée.</p>
+      <div class="weights" id="weights"></div>
+    </div>
+  </section>
+
+  <section id="testeur">
+    <div class="wrap">
+      <h2>Testeur</h2>
+      <p class="intro">Clique et écris. Glisse les curseurs : change le fer, l'or, le fond.</p>
+      <div class="tester">
+        <div class="axes">
+          <label><span><b>Graisse</b> <output id="og">Regular</output></span><input id="tg" type="range" min="0" max="2" step="1" value="1" aria-label="Graisse"></label>
+          <label><span><b>Dorure</b> <output id="od">Avec</output></span><input id="td" type="range" min="0" max="1" step="1" value="1" aria-label="Dorure"></label>
+          <label><span><b>Taille</b></span><input id="tz" type="range" min="16" max="260" value="96" aria-label="Taille"></label>
+          <label><span><b>Fer</b> <output></output></span><input class="encre" type="range" min="0" max="100" value="0" data-rampe="fer" aria-label="Couleur du fer"></label>
+          <label><span><b>Or</b> <output></output></span><input class="encre" type="range" min="0" max="100" value="0" data-rampe="or" aria-label="Couleur de l'or"></label>
+          <label><span><b>Fond</b> <output></output></span><input class="encre" type="range" min="0" max="100" value="0" data-rampe="fond" aria-label="Couleur du fond"></label>
+        </div>
+        <div class="feuille" id="feuille">
+          <div class="pile" id="pile">
+            <div class="couche" id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
+            <div class="couche miroir" id="dorure" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Majuscules : lettres dorées. Minuscules : lettres nues. Dorure sur « Sans » : tout est nu, même les majuscules.</p>
+    </div>
+  </section>
+
+  <section id="couleurs">
+    <div class="wrap">
+      <h2>Tes couleurs</h2>
+      <p class="intro">Fer noir et or, c'est le portail. Mais rien ne t'oblige.</p>
+      <div class="teintes">
+        <div class="teinte"><div class="papier" style="background:#24272c;color:#ece8df;font-palette:--t0"><span class="mot" style="font-size:calc(100cqw/1.70)">GONDO</span></div><small><b>Nuit</b> · or #d8ab3f · fer #ece8df · fond #24272c</small></div>
+        <div class="teinte"><div class="papier" style="background:#ebe6dc;color:#16181c;font-palette:--t1"><span class="mot" style="font-size:calc(100cqw/1.70)">GONDO</span></div><small><b>Argent</b> · or #a3abb3 · fer #16181c · fond #ebe6dc</small></div>
+        <div class="teinte"><div class="papier" style="background:#1f3a5f;color:#f4f1ec;font-palette:--t2"><span class="mot" style="font-size:calc(100cqw/1.70)">GONDO</span></div><small><b>Lac</b> · or #e6c766 · fer #f4f1ec · fond #1f3a5f</small></div>
+        <div class="teinte"><div class="papier" style="background:#e3e8e0;color:#1d2f2b;font-palette:--t3"><span class="mot" style="font-size:calc(100cqw/1.70)">GONDO</span></div><small><b>Vert-de-gris</b> · or #5aa58c · fer #1d2f2b · fond #e3e8e0</small></div>
+      </div>
+      <div class="versions">
+        <div class="version">
+          <b>Fer et or</b>
+          <p><strong>FeAu</strong>, un seul fichier par graisse. Le fer prend la couleur de ton texte. L'or est dans la palette : sur un site, tu le changes en une ligne.</p>
+          <p>Si ton logiciel la montre d'une seule couleur, prends les plaques.</p>
+        </div>
+        <div class="version">
+          <b>Une couleur</b>
+          <p><strong>FeAu Uni</strong>. Pour un tampon, une gravure, un vinyle. Le fer s'écarte un peu autour de l'ornement : on lit les deux, même en noir.</p>
+        </div>
+        <div class="version">
+          <b>Deux plaques</b>
+          <p><strong>FeAu Fer</strong> dessous, <strong>FeAu Or</strong> dessus. Même texte, même taille, même position, une couleur chacune. Pour Illustrator, InDesign, Photoshop, Affinity ou Figma.</p>
+          <p>La plaque Or n'a rien sur les lettres nues : elle laisse leur place vide.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div>
+            <h3>Le texte ne bouge pas</h3>
+            <p>Mêmes largeurs, même crénage : tu passes d'une version à l'autre, tout reste à sa place.</p>
+          </div>
+          <div class="demo" aria-label="Le texte ne bouge pas">
+            <div class="row"><small>Fer et or</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">SESSA</span></div>
+            <div class="row"><small>Une couleur</small><span style="font-weight:700;font-size:calc(100cqw/2.90);font-family:'FeAu Uni'">SESSA</span></div>
+            <div class="row"><small>Plaque Fer</small><span class="p-fer" style="font-weight:700;font-size:calc(100cqw/2.90)">SESSA</span></div>
+            <div class="row"><small>Plaque Or</small><span class="p-or" style="font-weight:700;font-size:calc(100cqw/2.90)">SESSA</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="caracteres">
+    <div class="wrap">
+      <h2>Caractères</h2>
+      <p class="intro">Capitales dorées, capitales nues, chiffres, ponctuation, signes, ornements, lettres accentuées. 448 glyphes par graisse.</p>
+      <div class="glyph-controls" id="gw"></div>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
+  </section>
+
+  <section id="origine">
+    <div class="wrap">
+      <h2>Comment on l'a faite</h2>
+      <p class="intro"><strong>Le fer dessine, l'or habille.</strong> Les mots d'exemple, eux, suivent l'or suisse : les orpailleurs du Napf, la mine de Gondo en Valais, celle de Sessa au Tessin.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div>
+            <h3>D'où elle vient</h3>
+            <p>D'un grand portail baroque, à Prague. Du fer noir : de longues barres fines, des volutes au bout plein, des lyres, des anneaux. Et par-dessus, de l'or : des colliers, des pousses de feuilles, une coquille. On a pris ces pièces une par une, et on en a fait un alphabet.</p>
+          </div>
+          <div class="demo" aria-label="D'où elle vient">
+            <div class="row"><small>Les lyres</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">I X Y</span></div>
+            <div class="row"><small>Les anneaux</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">O D Q</span></div>
+            <div class="row"><small>La coquille, les pousses</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">T U M</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le nom</h3>
+            <p><strong>Fe</strong>, c'est le symbole du fer. <strong>Au</strong>, celui de l'or : <em>aurum</em>, en latin. Sa sœur s'appelle <a href="../fe3c/">Fe₃C</a> : elle aussi vient d'une porte de Prague, mais sans or.</p>
+          </div>
+          <div class="demo" aria-label="Le nom">
+            <div class="row"><small>Fer, numéro 26</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">Fe</span></div>
+            <div class="row"><small>Or, numéro 79</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">Au</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Dorée ou nue</h3>
+            <p>Les majuscules tapent les lettres <strong>dorées</strong>. Les minuscules tapent les mêmes lettres <strong>sans l'or</strong>, plus calmes, à la même hauteur. Tu mélanges comme tu veux.</p>
+          </div>
+          <div class="demo" aria-label="Dorée ou nue">
+            <div class="row"><small>Majuscules</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">ROMOOS</span></div>
+            <div class="row"><small>Minuscules</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">romoos</span></div>
+            <div class="row"><small>Les deux</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">Romoos</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Trois graisses</h3>
+            <p>Le fer fait <strong>34, 46 ou 63 unités</strong> d'épaisseur. Les volutes, les colliers et les feuilles sont réglés pour chaque graisse.</p>
+          </div>
+          <div class="demo" aria-label="Trois graisses">
+            <div class="row"><small>Light</small><span style="font-weight:300;font-size:calc(100cqw/2.90)">ASTANO</span></div>
+            <div class="row"><small>Regular</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">ASTANO</span></div>
+            <div class="row"><small>Bold</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">ASTANO</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le pied se redresse</h3>
+            <p>Le A finit par deux volutes. Quand une autre lettre arrive trop près, la volute de ce côté disparaît, toute seule : le pied devient droit.</p>
+          </div>
+          <div class="demo" aria-label="Le pied se redresse">
+            <div class="row"><small>Deux A côte à côte</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">AARE</span></div>
+            <div class="row"><small>Un A tout seul</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">A</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les chiffres</h3>
+            <p>Dorés aussi. L'or du Napf livré à Lucerne entre 1511 et 1798 ? 31,4 kilos en presque trois siècles. Pour les tableaux, <code>tnum</code> donne la même largeur à tous.</p>
+          </div>
+          <div class="demo" aria-label="Les chiffres">
+            <div class="row"><small>L'or du Napf</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">31,4 kg</span></div>
+            <div class="row"><small>La mine de Gondo fait faillite en</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">1897</span></div>
+            <div class="row"><small>De tableau (tnum)</small><span style="font-weight:400;font-size:calc(100cqw/3.28);font-feature-settings:'tnum' 1">0123456789</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les signes, les ornements</h3>
+            <p>Les signes n'ont pas d'or, sauf l'esperluette. Et il y a deux ornements : une fleur de lys, et la coquille du portail avec sa pousse.</p>
+          </div>
+          <div class="demo" aria-label="Les signes, les ornements">
+            <div class="row"><small>Arobase, esperluette, dièse</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">@ &amp; #</span></div>
+            <div class="row"><small>Monnaies, renvois</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">€ £ ¥ § №</span></div>
+            <div class="row"><small>Fleur de lys, coquille</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">⚜ ❦</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="wrap">
+      <h2>Télécharger</h2>
+      <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
+      <div class="dl">
+        <a class="card" href="FeAu.zip" download><b>FeAu.zip</b><span>3 graisses : fer et or, une couleur, deux plaques. En TTF + licence</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/feau/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/feau/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
+      </div>
+      <details class="code-web">
+<summary class="label">Installation sur un site web</summary>
+<pre><code>@font-face { font-family: "FeAu"; font-weight: 400;
+  src: url("FeAu-Regular.woff2") format("woff2"); }
+@font-face { font-family: "FeAu"; font-weight: 700;
+  src: url("FeAu-Bold.woff2") format("woff2"); }
+/* Light 300, Regular 400, Bold 700 */
+
+/* le fer suit color ; l'or est la couleur 0 de la palette */
+@font-palette-values --mon-or { font-family: "FeAu"; override-colors: 0 #a3abb3; }
+h1 { font-family: "FeAu"; font-weight: 700; color: #16181c; font-palette: --mon-or; }
+
+/* sur un fond sombre, l'or plus clair est déjà prêt */
+.nuit { font-palette: dark; }
+/* tout en lettres nues, même les majuscules */
+h2 { font-family: "FeAu"; font-feature-settings: "ss01"; }</code></pre>
+</details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>FeAu © 2026 LaFleurStudio · Jonathan Kern · <a href="LICENCE.txt">Licence : usage personnel gratuit, commercial sur autorisation</a></span>
+    <span>Construite en Python (fontTools, skia-pathops, shapely).</span>
+  </div>
+</footer>
+
+<script>
+window.SPECIMEN = {
+  family: "FeAu",
+  sample: "FONTANNE",
+  styles: [{n: "Light", w: 300, label: "300, fer et or"}, {n: "Regular", w: 400, label: "400, fer et or"}, {n: "Bold", w: 700, label: "700, fer et or"}, {n: "Light Uni", w: 300, label: "300, une couleur", fam: "FeAu Uni"}, {n: "Regular Uni", w: 400, label: "400, une couleur", fam: "FeAu Uni"}, {n: "Bold Uni", w: 700, label: "700, une couleur", fam: "FeAu Uni"}],
+  glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" +
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþœÿß" +
+    ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$¢£¥€°ªº+−×÷=<>~^§¶©®™†‡№⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉¼½¾‰⚜❦",
+  glyphChips: [0, 1, 2, 3, 4, 5],
+  glyphDefault: 1
+};
+</script>
+<script src="../shared/specimen.js"></script>
+<script src="../shared/titres.js"></script>
+<script>
+/* le testeur : la plaque Fer reçoit le texte, la plaque Or le recopie par-dessus.
+   Un curseur par couleur : il glisse le long d'une rampe, les couleurs de la page sont tout à gauche. */
+(() => {
+  const SOMBRE = matchMedia("(prefers-color-scheme: dark)");
+  const nuit = () => { const m = document.documentElement.dataset.theme; return m ? m === "dark" : SOMBRE.matches; };
+  const OR = [[15, "#e6c766"], [30, "#a3abb3"], [45, "#b56a4c"], [60, "#4f9a83"], [75, "#2f6fd6"], [88, "#c23a52"], [100, "#16181c"]];
+  const JOUR = {fer: [[0, "#16181c"], [20, "#1f3a5f"], [40, "#4a2230"], [60, "#1d3f36"], [80, "#6d737b"], [100, "#f4f1ec"]], or: [[0, "#b98a24"], ...OR], fond: [[0, "#f4f1ec"], [15, "#ebe6dc"], [30, "#dbe5ea"], [45, "#dbe5d8"], [60, "#ecd9dc"], [75, "#1f3a5f"], [88, "#2b3036"], [100, "#121110"]]};
+  const NUIT = {fer: [[0, "#ece8df"], [20, "#bcd3ea"], [40, "#eec3cb"], [60, "#bfe0cc"], [80, "#8b929b"], [100, "#16181c"]], or: [[0, "#d8ab3f"], ...OR], fond: [[0, "#121110"], [15, "#24272c"], [30, "#1f3a5f"], [45, "#1d3f36"], [60, "#4a2230"], [75, "#dbe5ea"], [88, "#ebe6dc"], [100, "#f4f1ec"]]};
+  let RAMPES = nuit() ? NUIT : JOUR;
+  const $ = i => document.getElementById(i), S = window.SPECIMEN.styles, t = $("tester-text"), d = $("dorure"), pile = $("pile"), feuille = $("feuille"), g = $("tg"), o = $("td"), z = $("tz");
+  const encres = [...document.querySelectorAll("input.encre")], rvb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const teinte = (nom, v) => {
+    const R = RAMPES[nom]; let i = 0; while (i < R.length - 2 && v > R[i + 1][0]) i++;
+    const [a, ca] = R[i], [b, cb] = R[i + 1], k = Math.min(1, Math.max(0, (v - a) / (b - a))), x = rvb(ca), y = rvb(cb);
+    return "#" + x.map((n, j) => Math.round(n + (y[j] - n) * k).toString(16).padStart(2, "0")).join("");
+  };
+  const rampes = () => encres.forEach(c => { c.style.background = "linear-gradient(to right," + RAMPES[c.dataset.rampe].map(([a, h]) => `${h} calc(11px + (100% - 22px) * ${a / 100})`).join(",") + ")"; });
+  const copie = () => { d.textContent = t.textContent; };
+  const apply = () => {
+    encres.forEach(c => { const h = teinte(c.dataset.rampe, +c.value); c.closest("label").querySelector("output").textContent = h; c.setAttribute("aria-valuetext", h);
+      if (c.dataset.rampe === "fond") feuille.style.background = h; else (c.dataset.rampe === "fer" ? t : d).style.color = h; if (c.dataset.rampe === "fer") t.style.caretColor = h; });
+    const s = S[+g.value]; $("og").textContent = s.n; g.setAttribute("aria-valuetext", s.n); pile.style.fontWeight = s.w;
+    $("od").textContent = +o.value ? "Avec" : "Sans"; o.setAttribute("aria-valuetext", $("od").textContent); pile.style.fontFeatureSettings = +o.value ? "normal" : '"ss01"';
+    pile.style.fontSize = z.value + "px";
+  };
+  z.value = Math.min(120, Math.max(16, Math.floor((pile.clientWidth || 340) / 4.78)));   /* le mot le plus long tient sur une ligne */
+  [...encres, g, o, z].forEach(i => i.addEventListener("input", apply)); t.addEventListener("input", copie);
+  SOMBRE.addEventListener("change", () => { RAMPES = nuit() ? NUIT : JOUR; rampes(); apply(); });
+  rampes(); copie(); apply();
+})();
+</script>
+</body>
+</html>

@@ -40,6 +40,7 @@ Les mots déjà pris sur les pages des polices, pour ne pas se répéter.
 | doublure | Les rubans de soie du Baselbiet et leurs tisserands, les Posamenter : chose suisse, plus de canton libre | Posamenter | Seidenband · Webstuhl · Oberbaselbiet · Oltingen · Gassen · Bordüren · Rünenberg · Ziefen – 2001 · 4500 |
 | toteninsel | Le tableau du Bâlois Böcklin et les Suisses du Bauhaus (Klee, Itten, Hannes Meyer, Max Bill) : chose suisse, plus de canton libre | Münchenbuchsee | Freidorf · Muttenz · Winterthur · Haus am Horn · Vorkurs · Volksbedarf (les 5 graisses) · Stuttgart 1904 · L'île des morts · Mai 1880 · 1919 – 1933 · 150 |
 | fe3c | Le fer suisse : les forges de Vallorbe et d'Undervelier, Gerlafingen, la mine du Gonzen : chose suisse, plus de canton libre | VALLORBE | UNDERVELIER · undervelier · Undervelier · GERLAFINGEN · GONZEN (les 3 graisses) · 1966 · Fe₃C · 6,67 % · H₂O |
+| feau | L'or suisse : les orpailleurs du Napf (la Fontanne, Romoos), la mine de Gondo, celle de Sessa et Astano : chose suisse, plus de canton libre | FONTANNE | GONDO (les couleurs) · SESSA (les familles) · ROMOOS · romoos · Romoos · ASTANO (les 3 graisses) · AARE · Fe · Au · 31,4 kg · 1897 · ⚜ ❦ |
 | shearline | Schwyz | Einsiedeln | Klosterkirche · Mythen · Messe in Einsiedeln · Schwyzer-Platz · † ✠ ℣ ℟ ☩ · MCCXCI · 1291 · 01.08.1291 |
 | psalter | Obwald | Engelberg | Titlis · Sachseln · Psalter |
 | trap | Nidwald | Stanserhorn | BÜRGENSTOCK · Stans · Hergiswil ? · STANSERHORN |
