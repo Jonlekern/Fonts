@@ -149,6 +149,11 @@
 /* --k : chaque sous-titre est grossi ou réduit pour que les minuscules aient à peu près la même hauteur d'une police à l'autre */
 /* filtre par famille */
 .filtre{margin:6px 0 22px}
+/* sous-catégories de « Expérimental » : une seconde rangée, qui ne se montre que sous ce filtre */
+.filtre:has(+ .sous-filtre:not([hidden])){margin-bottom:10px}
+.sous-filtre[hidden],.sous-texte[hidden]{display:none}
+.sous-filtre:has(+ .sous-texte:not([hidden])){margin-bottom:10px}
+.sous-texte{margin:0 0 22px;font-size:14px;opacity:.7}
 .filtre .chip small{font-size:11px;opacity:.6;margin-left:2px}
 .font-card[hidden]{display:none}
 /* étiquettes gardées dans la page (pour un futur filtre), pas affichées */
@@ -189,18 +194,54 @@
         <button class="chip" type="button" data-f="display" aria-pressed="false">Display <small>30</small></button>
         <button class="chip" type="button" data-f="main" aria-pressed="false">Écrite à la main <small>8</small></button>
         <button class="chip" type="button" data-f="machine" aria-pressed="false">Machine à écrire <small>3</small></button>
-        <button class="chip" type="button" data-f="experimental" aria-pressed="false">Expérimental <small>20</small></button>
+        <button class="chip" type="button" data-f="experimental" aria-pressed="false">Expérimental <small>31</small></button>
         <button class="chip" type="button" data-f="cyrillique" aria-pressed="false" lang="ru">Кириллица <small>6</small></button>
       </div>
+      <div class="glyph-controls filtre sous-filtre" role="group" aria-label="Filtrer les polices expérimentales" hidden>
+        <button class="chip" type="button" data-s="mecanique" data-t="La mécanique : transformer les contraintes d’un outil en caractères." aria-pressed="false">La mécanique <small>4</small></button>
+        <button class="chip" type="button" data-s="matiere" data-t="La matière : fer, or, pierre, encre, ruban." aria-pressed="false">La matière <small>12</small></button>
+        <button class="chip" type="button" data-s="construction" data-t="La construction : ligatures, géométrie, assemblage." aria-pressed="false">La construction <small>7</small></button>
+        <button class="chip" type="button" data-s="memoire" data-t="La mémoire : conserver les imperfections d’une écriture réelle." aria-pressed="false">La mémoire <small>5</small></button>
+        <button class="chip" type="button" data-s="mouvement" data-t="Le mouvement : torsion, vitesse, largeur, inclinaison." aria-pressed="false">Le mouvement <small>9</small></button>
+      </div>
+      <p class="sous-texte" aria-live="polite" hidden></p>
       <div class="catalogue">
-        <a class="font-card" href="typefive/" data-fam="machine experimental">
+        <a class="font-card" href="karkas/" data-fam="display experimental cyrillique" data-sub="construction">
+          <div class="name" style="--l:1.502;font-family:'KARKAS';font-weight:800;line-height:1.15;padding-left:0;padding-right:0;margin-left:0;margin-right:0;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/7)">KARKAS</div>
+          <div class="sample" style="--e:-0.273;--k:2.2;font-family:'KARKAS';font-weight:500;line-height:1.2">Vyaz latine · béton brut · 948 ligatures</div>
+          <div class="meta"><span>Vyaz latine</span><span>3 graisses</span><span>M150 → M500</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+
+        <a class="font-card" href="karkas-classic/" data-fam="display experimental cyrillique" data-sub="construction">
+          <div class="name" style="--l:1.875;font-family:'KARKAS C';font-weight:800;line-height:1.15;padding-left:0;padding-right:0;margin-left:0;margin-right:0;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/6)">KARKAS CLASSIC</div>
+          <div class="sample" style="--e:-0.358;--k:2.6;font-family:'KARKAS C';font-weight:500;line-height:1.2">Vyaz manuscrite · plume large · 651 ligatures</div>
+          <div class="meta"><span>Vyaz latine manuscrite</span><span>3 graisses</span><span>Skoropis → Ustav</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+
+        <a class="font-card" href="karkas-display/" data-fam="display experimental cyrillique" data-sub="construction">
+          <div class="name" style="--l:3.248;font-family:'KARKAS D Bande';font-weight:400;line-height:1.25;padding-left:0;padding-right:0;margin-left:0;margin-right:0;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/9)">KARKAS DISPLAY</div>
+          <div class="sample" style="--e:-0.311;--k:2.2;font-family:'KARKAS D';font-weight:400;line-height:1.2">Liaisons qui tournent · bande · mot-bloc</div>
+          <div class="meta"><span>Vyaz latine expérimentale</span><span>3 graisses</span><span>Italique = bande</span><span>Gras = bloc</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+
+        <a class="font-card" href="the-forever-font/" data-fam="machine experimental" data-sub="memoire matiere">
+          <div class="name encre" style="--l:7.843;font-family:'The Forever Font';font-weight:400;line-height:1.25;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/8.6)">THE FOREVER FONT</div>
+          <div class="sample encre" style="--e:0.025;--k:1.14;font-family:'The Forever Font';font-weight:400;line-height:1.4">Chasse fixe / encre diffuse / frappe et tatouage</div>
+          <div class="meta"><span>1 style</span><span>3 versions de chaque signe</span><span>Usage perso gratuit</span><span>2026</span></div>
+          <div class="go">Voir la police →</div>
+        </a>
+
+        <a class="font-card" href="typefive/" data-fam="machine experimental" data-sub="memoire matiere">
           <div class="name encre" style="--l:4.800;font-family:'Typefive';font-weight:400;line-height:1.25;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/7)">TypeFive</div>
           <div class="sample encre" style="--e:0.123;--k:1.03;font-family:'Typefive';font-weight:400;line-height:1.4">Chasse fixe · frappe dactylographique · grain du ruban</div>
           <div class="meta"><span>1 style</span><span>5 versions de chaque signe</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="jalousia/" data-fam="main experimental">
+        <a class="font-card" href="jalousia/" data-fam="main experimental" data-sub="memoire">
           <div class="name" style="--l:4.838;font-family:'Jalousia Net';font-weight:400">JALOUSIA</div>
           <div class="sample" style="--e:-0.031;--k:1.09;font-family:'Jalousia Craie';font-weight:300">Chiffres romains · néo-gothique · tracé à la main</div>
           <div class="meta"><span>Net et Craie</span><span>4 graisses + 4 italiques</span><span>Usage perso gratuit</span><span>2026</span></div>
@@ -235,7 +276,7 @@
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="espresso-440/" data-fam="main experimental">
+        <a class="font-card" href="espresso-440/" data-fam="main experimental" data-sub="memoire">
           <div class="name" style="--l:7.252;font-family:'Espresso440';font-weight:500;line-height:1.2">ESPRESSO 4.40.-</div>
           <div class="sample" style="--e:-0.067;--k:1.02;font-family:'Espresso440';font-weight:400;line-height:1.3;padding:.5em 0 .1em">Manuscrite · craie sur ardoise · ductus rapide</div>
           <div class="meta"><span>Projet artistique</span><span>5 graisses</span><span>Lungo → Moka</span><span>SIL OFL 1.1</span><span>2026</span></div>
@@ -246,13 +287,6 @@
           <div class="name" style="--l:10.485;font-family:'Calebard Extreme','Calebard';font-weight:1000">CALEBARD</div>
           <div class="sample" style="--e:0.571;--k:0.85;font-family:'Calebard';font-weight:400">Grotesque super étendue · contre-formes larges</div>
           <div class="meta"><span>11 graisses</span><span>Hairline → Extreme Black</span><span>+ Goofy</span><span>SIL OFL 1.1</span><span>2026</span></div>
-          <div class="go">Voir la police →</div>
-        </a>
-
-        <a class="font-card" href="the-forever-font/" data-fam="machine experimental">
-          <div class="name encre" style="--l:7.843;font-family:'The Forever Font';font-weight:400;line-height:1.25;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/8.6)">THE FOREVER FONT</div>
-          <div class="sample encre" style="--e:0.025;--k:1.14;font-family:'The Forever Font';font-weight:400;line-height:1.4">Chasse fixe / encre diffuse / frappe et tatouage</div>
-          <div class="meta"><span>1 style</span><span>3 versions de chaque signe</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
@@ -284,27 +318,6 @@
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="karkas/" data-fam="display experimental cyrillique">
-          <div class="name" style="--l:1.502;font-family:'KARKAS';font-weight:800;line-height:1.15;padding-left:0;padding-right:0;margin-left:0;margin-right:0;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/7)">KARKAS</div>
-          <div class="sample" style="--e:-0.273;--k:2.2;font-family:'KARKAS';font-weight:500;line-height:1.2">Vyaz latine · béton brut · 948 ligatures</div>
-          <div class="meta"><span>Vyaz latine</span><span>3 graisses</span><span>M150 → M500</span><span>Usage perso gratuit</span><span>2026</span></div>
-          <div class="go">Voir la police →</div>
-        </a>
-
-        <a class="font-card" href="karkas-classic/" data-fam="display cyrillique">
-          <div class="name" style="--l:1.875;font-family:'KARKAS C';font-weight:800;line-height:1.15;padding-left:0;padding-right:0;margin-left:0;margin-right:0;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/6)">KARKAS CLASSIC</div>
-          <div class="sample" style="--e:-0.358;--k:2.6;font-family:'KARKAS C';font-weight:500;line-height:1.2">Vyaz manuscrite · plume large · 651 ligatures</div>
-          <div class="meta"><span>Vyaz latine manuscrite</span><span>3 graisses</span><span>Skoropis → Ustav</span><span>Usage perso gratuit</span><span>2026</span></div>
-          <div class="go">Voir la police →</div>
-        </a>
-
-        <a class="font-card" href="karkas-display/" data-fam="display experimental cyrillique">
-          <div class="name" style="--l:3.248;font-family:'KARKAS D Bande';font-weight:400;line-height:1.25;padding-left:0;padding-right:0;margin-left:0;margin-right:0;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/9)">KARKAS DISPLAY</div>
-          <div class="sample" style="--e:-0.311;--k:2.2;font-family:'KARKAS D';font-weight:400;line-height:1.2">Liaisons qui tournent · bande · mot-bloc</div>
-          <div class="meta"><span>Vyaz latine expérimentale</span><span>3 graisses</span><span>Italique = bande</span><span>Gras = bloc</span><span>Usage perso gratuit</span><span>2026</span></div>
-          <div class="go">Voir la police →</div>
-        </a>
-
         <a class="font-card" href="shearline/" data-fam="main">
           <div class="name" style="--l:3.399;font-family:'SHEARLINE';font-weight:900;line-height:1.3">Shearline</div>
           <div class="sample" style="--e:-0.198;--k:1.0;font-family:'SHEARLINE';font-weight:600;line-height:1.4">Fraktur · plume à 40° · croix liturgiques</div>
@@ -312,35 +325,35 @@
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="krummstab/" data-fam="main experimental">
+        <a class="font-card" href="krummstab/" data-fam="main experimental" data-sub="mecanique mouvement">
           <div class="name" style="--l:4.359;font-family:'Krummstab';line-height:1.25">Krummstab</div>
           <div class="sample" style="--e:-0.131;--k:1.0;font-family:'Krummstab';font-variation-settings:'TORS' 100;line-height:1.4">Gothique à la plume · un curseur la tord</div>
           <div class="meta"><span>Gothique</span><span>Variable</span><span>Torsion</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="masswerk/" data-fam="display">
+        <a class="font-card" href="masswerk/" data-fam="display experimental" data-sub="matiere">
           <div class="name vitrail" style="--l:2.436;font-family:'Masswerk Vitrail';line-height:1.25">Masswerk</div>
           <div class="sample" style="--e:-0.210;font-family:'Masswerk';font-weight:600;line-height:1.4">Pierre gothique et vitraux, six saints</div>
           <div class="meta"><span>Pierre gothique</span><span>Vitrail en couleur</span><span>6 graisses</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="feau/" data-fam="display">
+        <a class="font-card" href="feau/" data-fam="display experimental" data-sub="matiere">
           <div class="name feau" style="--l:1.450;font-family:'FeAu';font-weight:700;line-height:1.2">FeAu</div>
           <div class="sample feau" style="--e:-0.193;--k:1.5;font-family:'FeAu';line-height:1.4">Capitales en fer et or</div>
           <div class="meta"><span>Fer et or</span><span>Fonte en couleur</span><span>2 plaques</span><span>3 graisses</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="fe3c/" data-fam="display">
+        <a class="font-card" href="fe3c/" data-fam="display experimental" data-sub="matiere">
           <div class="name" style="--l:1.814;font-family:'Fe3C';font-weight:700;line-height:1.2">Fe₃C</div>
           <div class="sample" style="--e:-0.013;--k:.9;font-family:'Fe3C';line-height:1.4">Capitales en fer forgé</div>
           <div class="meta"><span>Fer forgé</span><span>Forgée ou simple</span><span>Avec ou sans rivets</span><span>3 graisses</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="toteninsel/" data-fam="display">
+        <a class="font-card" href="toteninsel/" data-fam="display experimental" data-sub="matiere">
           <div class="name" style="--l:5.560;font-family:'Toteninsel';font-weight:700;line-height:1.2">Toteninsel</div>
           <div class="sample" style="--e:0.012;--k:.9;font-family:'Toteninsel';line-height:1.4">Une grotesque pliée dans un ruban</div>
           <div class="meta"><span>Grotesque</span><span>Bauhaus</span><span>5 graisses</span><span>Usage perso gratuit</span><span>2026</span></div>
@@ -354,21 +367,21 @@
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="echoppe/" data-fam="display experimental">
+        <a class="font-card" href="echoppe/" data-fam="display experimental" data-sub="construction">
           <div class="name" style="--l:2.844;font-family:'Echoppe Couleur';font-weight:400;line-height:1.2">Échoppe</div>
           <div class="sample" style="--e:-0.124;--k:1.0;font-family:'Echoppe';line-height:1.4">Gothique brisée · un outil par capitale</div>
           <div class="meta"><span>Gothique</span><span>52 outils</span><span>Une encre ou deux</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="laminar/" data-fam="display experimental">
+        <a class="font-card" href="laminar/" data-fam="display experimental" data-sub="mouvement">
           <div class="name" style="--l:5.246;font-family:'LAMINAR V';font-weight:400;line-height:1.3">LAMINAR</div>
           <div class="sample" style="--e:-0.134;--k:1.0;font-family:'LAMINAR';font-weight:600;line-height:1.2">ART DÉCO · PLEINS ET DÉLIÉS · BARRES HAUTES</div>
           <div class="meta"><span>Art déco</span><span>3 graisses</span><span>Italique = vitesse</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="isocircle/" data-fam="sans experimental">
+        <a class="font-card" href="isocircle/" data-fam="sans experimental" data-sub="mecanique construction">
           <div class="name" style="--l:5.365;font-family:'ISOCIRCLE C';font-weight:700;line-height:1.3">ISOCIRCLE</div>
           <div class="sample" style="--e:0.028;--k:1.0;font-family:'ISOCIRCLE';font-weight:900;line-height:1.2">Géométrique · ronds au compas · a à un étage</div>
           <div class="meta"><span>Sans géométrique</span><span>5 graisses</span><span>Italique</span><span>Gras = construction</span><span>Usage perso gratuit</span><span>2026</span></div>
@@ -389,7 +402,7 @@
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="ballastline/" data-fam="serif experimental">
+        <a class="font-card" href="ballastline/" data-fam="serif experimental" data-sub="construction">
           <div class="name" style="--l:6.623;font-family:'BALLASTLINE F';font-weight:400;line-height:1.3">BALLASTLINE</div>
           <div class="sample" style="--e:-0.102;--k:1.07;font-family:'BALLASTLINE';font-weight:400;line-height:1.4">Serif de lecture · monolinéaire · poids en bas des courbes</div>
           <div class="meta"><span>Serif</span><span>5 graisses</span><span>Usage perso gratuit</span><span>2026</span></div>
@@ -459,14 +472,14 @@
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="biel-bienne-wildstyle/" data-fam="main experimental">
+        <a class="font-card" href="biel-bienne-wildstyle/" data-fam="main experimental" data-sub="memoire">
           <div class="name" style="--l:10.129;font-family:'BielBienneWildStyle';font-weight:700;line-height:1.3;padding-top:.2em">BIEL/BIENNE WILDSTYLE</div>
           <div class="sample" style="--e:0.012;--k:1.05;font-family:'BielBienneWildStyle';font-weight:400;line-height:1.4">wildstyle - capitales imbriquées - minuscules bubble</div>
           <div class="meta"><span>Graffiti</span><span>4 graisses</span><span>Toy → Legend</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="dotsignal/" data-fam="display experimental">
+        <a class="font-card" href="dotsignal/" data-fam="display experimental" data-sub="mecanique">
           <div class="name" style="--l:4.650;font-family:'DOTSIGNAL';font-weight:900;line-height:1.25;font-size:max(52px,calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/11.6));color:var(--ink)">DOTSIGNAL</div>
           <div class="sample" style="--e:-0.068;--k:1.01;font-family:'DOTSIGNAL Italic','DOTSIGNAL';font-weight:400;line-height:1.35;font-size:clamp(24px,2.6vw,32px);color:var(--ink)">Matrice de points · affichage LED · italique glitch</div>
           <div class="meta"><span>6 graisses</span><span>Thin → Black</span><span>+ 6 italiques glitch</span><span>SIL OFL 1.1</span><span>2026</span></div>
@@ -487,84 +500,91 @@
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="guepard/" data-fam="display experimental">
+        <a class="font-card" href="guepard/" data-fam="display experimental" data-sub="mouvement">
           <div class="name" style="--l:5.070;font-family:'Guepard';font-variation-settings:'VITE' 100,'BAND' 50">GUÉPARD</div>
           <div class="sample" style="--e:0.132;--k:0.8;font-family:'Guepard';font-variation-settings:'VITE' 100,'BAND' 0">Sport années 70 · police variable</div>
           <div class="meta"><span>Police variable</span><span>Vitesse · Bandes</span><span>+ 6 styles fixes</span><span>SIL OFL 1.1</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="epoque/" data-fam="display">
+        <a class="font-card" href="epoque/" data-fam="display experimental" data-sub="mouvement">
           <div class="name" style="--l:4.529;font-family:'Epoque';font-weight:700;font-variation-settings:'VITE' 100;line-height:1.2">Époque</div>
           <div class="sample" style="--e:0.044;--k:0.8;font-family:'Epoque';font-weight:500;line-height:1.35">Course années 30 · une signature par lettre</div>
           <div class="meta"><span>Art déco</span><span>Variable</span><span>Graisse + Vitesse</span><span>Forsthaus → Glasbrunnen</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="slibard/" data-fam="display">
+        <a class="font-card" href="slibard/" data-fam="display experimental" data-sub="mouvement">
           <div class="name" style="--l:6.109;font-family:'Slibard';font-weight:1000;line-height:1.2">Slibard</div>
           <div class="sample" style="--e:0.034;--k:0.8;font-family:'Slibard';font-weight:500;line-height:1.35">Le frère sage d'Époque · plus gras</div>
           <div class="meta"><span>Art déco</span><span>Variable</span><span>Graisse + Vitesse</span><span>Frais → Brevine</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="flaquard/" data-fam="display">
+        <a class="font-card" href="flaquard/" data-fam="display experimental" data-sub="mouvement">
           <div class="name" style="--l:7.796;font-family:'Flaquard';line-height:1.25">FLAQUARD</div>
           <div class="sample" style="--e:0.258;--k:1.25;font-family:'Flaquard';font-variation-settings:'REMO' 70;line-height:1.45">Aquaparc</div>
           <div class="meta"><span>Techno liquide</span><span>D'après Overshoot</span><span>Variable</span><span>3 curseurs</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
-        <a class="font-card" href="nacho-display/" data-fam="display">
+
+        <a class="font-card" href="nacho-display/" data-fam="display experimental" data-sub="mecanique mouvement">
           <div class="name" style="--l:7.496;font-family:'Nacho Display';line-height:1.25">NACHO DISPLAY</div>
           <div class="sample" style="--e:0.172;--k:1.25;font-family:'Nacho Display';font-variation-settings:'DANS' 100;line-height:1.45">{Diablerets}</div>
           <div class="meta"><span>Enseigne</span><span>Papier découpé</span><span>Variable</span><span>5 curseurs</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
-        <a class="font-card" href="mutz/" data-fam="display experimental">
+
+        <a class="font-card" href="mutz/" data-fam="display experimental" data-sub="matiere">
           <div class="name" style="--l:2.806;font-family:'Mutz';line-height:1.25">Mutz</div>
           <div class="sample" style="--e:0.114;--k:1.3;font-family:'Mutz';line-height:1.45;opacity:1">Bärengraben</div>
           <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>2 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
-        <a class="font-card" href="waggis/" data-fam="display experimental">
+
+        <a class="font-card" href="waggis/" data-fam="display experimental" data-sub="matiere">
           <div class="name waggis" style="--l:4.582;font-family:'Waggis';line-height:1.25">Waggis</div>
           <div class="sample waggis" style="--e:0.182;--k:1.3;font-family:'Waggis';line-height:1.45;opacity:1">Morgestraich</div>
           <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>3 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
-        <a class="font-card" href="alti-dante/" data-fam="display experimental">
+
+        <a class="font-card" href="alti-dante/" data-fam="display experimental" data-sub="matiere">
           <div class="name" style="--l:5.581;font-family:'Alti Dante';line-height:1.25">Alti Dante</div>
           <div class="sample" style="--e:0.115;--k:1.3;font-family:'Alti Dante';line-height:1.45;opacity:1">Schnitzelbangg</div>
           <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>2 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
-        <a class="font-card" href="vreneli/" data-fam="display experimental">
+
+        <a class="font-card" href="vreneli/" data-fam="display experimental" data-sub="matiere">
           <div class="name" style="--l:3.798;font-family:'Vreneli';line-height:1.25">Vreneli</div>
           <div class="sample" style="--e:0.077;--k:1.3;font-family:'Vreneli';line-height:1.45;opacity:1">Goldvreneli</div>
           <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>2 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
-        <a class="font-card" href="pingu/" data-fam="display experimental">
+
+        <a class="font-card" href="pingu/" data-fam="display experimental" data-sub="matiere">
           <div class="name" style="--l:2.007;font-family:'Pingu';line-height:1.25">Pingu</div>
           <div class="sample" style="--e:-0.130;--k:1.3;font-family:'Pingu';line-height:1.45;opacity:1">Pinguinparade</div>
           <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>2 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
-        <a class="font-card" href="globi/" data-fam="display experimental">
+
+        <a class="font-card" href="globi/" data-fam="display experimental" data-sub="matiere">
           <div class="name" style="--l:4.998;font-family:'Globi';line-height:1.25">Globi</div>
           <div class="sample" style="--e:0.440;--k:1.3;font-family:'Globi';line-height:1.45;opacity:1">Papagei</div>
           <div class="meta"><span>Sérigraphie</span><span>Fonte en couleur</span><span>2 plaques</span><span>Encres au choix</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="cabine/" data-fam="display">
+        <a class="font-card" href="cabine/" data-fam="display experimental" data-sub="construction mouvement">
           <div class="name" style="--l:3.378;font-family:'Cabine';line-height:1.2">CABINE</div>
           <div class="sample" style="--e:-0.071;--k:1.25;font-family:'Cabine';font-variation-settings:'slnt' -14;line-height:1.35">PHOTOS · BUDAPEST</div>
           <div class="meta"><span>Enseigne</span><span>Capitales</span><span>Variable</span><span>5 curseurs</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
-        <a class="font-card" href="shrikhard/" data-fam="display">
+        <a class="font-card" href="shrikhard/" data-fam="display experimental" data-sub="mouvement">
           <div class="name" style="--l:7.278;font-family:'Shrikhard Italic';font-variation-settings:'HAUT' 0">Shrikhard</div>
           <div class="sample" style="--e:0.205;--k:0.68;font-family:'Shrikhard Italic';font-variation-settings:'HAUT' -40">Sport années 70 · élargie à 129 %</div>
           <div class="meta"><span>Police variable</span><span>Hauteur</span><span>Droite + italique</span><span>SIL OFL 1.1</span><span>2026</span></div>
@@ -585,15 +605,22 @@
 </footer>
 
 <script>
-/* filtre : une famille à la fois ; « Expérimental » et « Кириллица » montrent les polices expérimentales ou qui écrivent le russe, quelle que soit leur famille */
+/* filtre : une famille à la fois ; « Expérimental » et « Кириллица » montrent les polices expérimentales ou qui écrivent le russe, quelle que soit leur famille.
+   Sous « Expérimental », une seconde rangée : cinq sous-catégories (data-sub). Recliquer sur celle qui est active revient à toutes les expérimentales */
 (() => {
   const bar = document.querySelector('.filtre'); if (!bar) return;
+  const sous = document.querySelector('.sous-filtre'), texte = document.querySelector('.sous-texte');
   const cards = [...document.querySelectorAll('.catalogue .font-card')];
-  const apply = f => {
+  const apply = (f, s) => {
+    if (f !== 'experimental') s = null;
     bar.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
-    cards.forEach(c => c.hidden = f !== 'tout' && !c.dataset.fam.split(' ').includes(f));
+    sous.hidden = f !== 'experimental';
+    sous.querySelectorAll('.chip').forEach(b => { b.setAttribute('aria-pressed', b.dataset.s === s); if (b.dataset.s === s) texte.textContent = b.dataset.t; });
+    texte.hidden = !s;
+    cards.forEach(c => c.hidden = f !== 'tout' && (!c.dataset.fam.split(' ').includes(f) || !!s && !(c.dataset.sub || '').split(' ').includes(s)));
   };
   bar.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) apply(b.dataset.f); });
+  sous.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) apply('experimental', b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.s); });
 })();
 </script>
 <script>
