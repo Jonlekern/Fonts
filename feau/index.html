@@ -38,8 +38,8 @@ section > .wrap > h2{font-size:clamp(46px,7vw,84px);line-height:1.15}
 /* le titre est une affiche : un aplat graphite, un seul mot */
 .panneau{--p:clamp(18px,4.4vw,64px);max-width:none;margin:34px 0 0;background:#24272c;padding:calc(var(--p)*.9) var(--p);font-palette:dark}
 .hero .panneau h1{margin:0;color:#ece8df;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 2*var(--p))/1.45);line-height:1.05;white-space:nowrap}
-.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/3.00);line-height:1.15}
-@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/3.00)}}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/2.60);line-height:1.15}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/2.60)}}
 .glyphs div{font-size:46px;line-height:1.2}
 .demo .row span{line-height:1.15;white-space:nowrap}
 .demo .row .empile{position:relative;display:inline-block}
@@ -112,7 +112,7 @@ section > .wrap > h2{font-size:clamp(46px,7vw,84px);line-height:1.15}
   <section id="styles">
     <div class="wrap">
       <h2>Les graisses</h2>
-      <p class="intro">Trois : Light, Regular, Bold. Chacune existe en fer et or, et en une seule couleur. La Fontanne est une rivière du Napf, entre Berne et Lucerne. On y lave encore de l'or, à la batée.</p>
+      <p class="intro">Trois : Light, Regular, Bold. Chacune existe en fer et or, et en une seule couleur. Zlatá ulička, la Ruelle d'or, est au château de Prague. Des orfèvres y ont vécu.</p>
       <div class="weights" id="weights"></div>
     </div>
   </section>
@@ -144,12 +144,12 @@ section > .wrap > h2{font-size:clamp(46px,7vw,84px);line-height:1.15}
   <section id="couleurs">
     <div class="wrap">
       <h2>Tes couleurs</h2>
-      <p class="intro">Fer noir et or, c'est le portail. Mais rien ne t'oblige.</p>
+      <p class="intro">Fer noir et or, c'est le portail. Mais rien ne t'oblige. Mihulka, c'est la tour du château où travaillaient les alchimistes de Rodolphe II.</p>
       <div class="teintes">
-        <div class="teinte"><div class="papier" style="background:#24272c;color:#ece8df;font-palette:--t0"><span class="mot" style="font-size:calc(100cqw/1.70)">GONDO</span></div><small><b>Nuit</b> · or #d8ab3f · fer #ece8df · fond #24272c</small></div>
-        <div class="teinte"><div class="papier" style="background:#ebe6dc;color:#16181c;font-palette:--t1"><span class="mot" style="font-size:calc(100cqw/1.70)">GONDO</span></div><small><b>Argent</b> · or #a3abb3 · fer #16181c · fond #ebe6dc</small></div>
-        <div class="teinte"><div class="papier" style="background:#1f3a5f;color:#f4f1ec;font-palette:--t2"><span class="mot" style="font-size:calc(100cqw/1.70)">GONDO</span></div><small><b>Lac</b> · or #e6c766 · fer #f4f1ec · fond #1f3a5f</small></div>
-        <div class="teinte"><div class="papier" style="background:#e3e8e0;color:#1d2f2b;font-palette:--t3"><span class="mot" style="font-size:calc(100cqw/1.70)">GONDO</span></div><small><b>Vert-de-gris</b> · or #5aa58c · fer #1d2f2b · fond #e3e8e0</small></div>
+        <div class="teinte"><div class="papier" style="background:#24272c;color:#ece8df;font-palette:--t0"><span class="mot" style="font-size:calc(100cqw/2.89)">MIHULKA</span></div><small><b>Nuit</b> · or #d8ab3f · fer #ece8df · fond #24272c</small></div>
+        <div class="teinte"><div class="papier" style="background:#ebe6dc;color:#16181c;font-palette:--t1"><span class="mot" style="font-size:calc(100cqw/2.89)">MIHULKA</span></div><small><b>Argent</b> · or #a3abb3 · fer #16181c · fond #ebe6dc</small></div>
+        <div class="teinte"><div class="papier" style="background:#1f3a5f;color:#f4f1ec;font-palette:--t2"><span class="mot" style="font-size:calc(100cqw/2.89)">MIHULKA</span></div><small><b>Lac</b> · or #e6c766 · fer #f4f1ec · fond #1f3a5f</small></div>
+        <div class="teinte"><div class="papier" style="background:#e3e8e0;color:#1d2f2b;font-palette:--t3"><span class="mot" style="font-size:calc(100cqw/2.89)">MIHULKA</span></div><small><b>Vert-de-gris</b> · or #5aa58c · fer #1d2f2b · fond #e3e8e0</small></div>
       </div>
       <div class="versions">
         <div class="version">
@@ -174,10 +174,10 @@ section > .wrap > h2{font-size:clamp(46px,7vw,84px);line-height:1.15}
             <p>Mêmes largeurs, même crénage : tu passes d'une version à l'autre, tout reste à sa place.</p>
           </div>
           <div class="demo" aria-label="Le texte ne bouge pas">
-            <div class="row"><small>Fer et or</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">SESSA</span></div>
-            <div class="row"><small>Une couleur</small><span style="font-weight:700;font-size:calc(100cqw/2.90);font-family:'FeAu Uni'">SESSA</span></div>
-            <div class="row"><small>Plaque Fer</small><span class="p-fer" style="font-weight:700;font-size:calc(100cqw/2.90)">SESSA</span></div>
-            <div class="row"><small>Plaque Or</small><span class="p-or" style="font-weight:700;font-size:calc(100cqw/2.90)">SESSA</span></div>
+            <div class="row"><small>Fer et or</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">NÁRODNÍ</span></div>
+            <div class="row"><small>Une couleur</small><span style="font-weight:700;font-size:calc(100cqw/2.90);font-family:'FeAu Uni'">NÁRODNÍ</span></div>
+            <div class="row"><small>Plaque Fer</small><span class="p-fer" style="font-weight:700;font-size:calc(100cqw/2.90)">NÁRODNÍ</span></div>
+            <div class="row"><small>Plaque Or</small><span class="p-or" style="font-weight:700;font-size:calc(100cqw/2.90)">NÁRODNÍ</span></div>
           </div>
         </div>
       </div>
@@ -196,7 +196,7 @@ section > .wrap > h2{font-size:clamp(46px,7vw,84px);line-height:1.15}
   <section id="origine">
     <div class="wrap">
       <h2>Comment on l'a faite</h2>
-      <p class="intro"><strong>Le fer dessine, l'or habille.</strong> Les mots d'exemple, eux, suivent l'or suisse : les orpailleurs du Napf, la mine de Gondo en Valais, celle de Sessa au Tessin.</p>
+      <p class="intro"><strong>Le fer dessine, l'or habille.</strong> Les mots d'exemple, eux, suivent l'or de Prague : la Ruelle d'or, le toit doré du Théâtre national (Národní divadlo), les enseignes de la rue Nerudova, et les mines de Jílové, tout près de la ville.</p>
 
       <div class="steps">
 
@@ -229,9 +229,9 @@ section > .wrap > h2{font-size:clamp(46px,7vw,84px);line-height:1.15}
             <p>Les majuscules tapent les lettres <strong>dorées</strong>. Les minuscules tapent les mêmes lettres <strong>sans l'or</strong>, plus calmes, à la même hauteur. Tu mélanges comme tu veux.</p>
           </div>
           <div class="demo" aria-label="Dorée ou nue">
-            <div class="row"><small>Majuscules</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">ROMOOS</span></div>
-            <div class="row"><small>Minuscules</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">romoos</span></div>
-            <div class="row"><small>Les deux</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">Romoos</span></div>
+            <div class="row"><small>Majuscules</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">JÍLOVÉ</span></div>
+            <div class="row"><small>Minuscules</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">jílové</span></div>
+            <div class="row"><small>Les deux</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">Jílové</span></div>
           </div>
         </div>
 
@@ -241,9 +241,9 @@ section > .wrap > h2{font-size:clamp(46px,7vw,84px);line-height:1.15}
             <p>Le fer fait <strong>34, 46 ou 63 unités</strong> d'épaisseur. Les volutes, les colliers et les feuilles sont réglés pour chaque graisse.</p>
           </div>
           <div class="demo" aria-label="Trois graisses">
-            <div class="row"><small>Light</small><span style="font-weight:300;font-size:calc(100cqw/2.90)">ASTANO</span></div>
-            <div class="row"><small>Regular</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">ASTANO</span></div>
-            <div class="row"><small>Bold</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">ASTANO</span></div>
+            <div class="row"><small>Light</small><span style="font-weight:300;font-size:calc(100cqw/3.04)">NERUDOVA</span></div>
+            <div class="row"><small>Regular</small><span style="font-weight:400;font-size:calc(100cqw/3.04)">NERUDOVA</span></div>
+            <div class="row"><small>Bold</small><span style="font-weight:700;font-size:calc(100cqw/3.04)">NERUDOVA</span></div>
           </div>
         </div>
 
@@ -253,7 +253,7 @@ section > .wrap > h2{font-size:clamp(46px,7vw,84px);line-height:1.15}
             <p>Le A finit par deux volutes. Quand une autre lettre arrive trop près, la volute de ce côté disparaît, toute seule : le pied devient droit.</p>
           </div>
           <div class="demo" aria-label="Le pied se redresse">
-            <div class="row"><small>Deux A côte à côte</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">AARE</span></div>
+            <div class="row"><small>Deux A côte à côte : le grand magasin Haas, 1871</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">HAAS</span></div>
             <div class="row"><small>Un A tout seul</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">A</span></div>
           </div>
         </div>
@@ -261,11 +261,11 @@ section > .wrap > h2{font-size:clamp(46px,7vw,84px);line-height:1.15}
         <div class="step">
           <div>
             <h3>Les chiffres</h3>
-            <p>Dorés aussi. L'or du Napf livré à Lucerne entre 1511 et 1798 ? 31,4 kilos en presque trois siècles. Pour les tableaux, <code>tnum</code> donne la même largeur à tous.</p>
+            <p>Dorés aussi. L'or sorti de la région de Jílové ? Plus de onze tonnes, en plusieurs siècles. Pour les tableaux, <code>tnum</code> donne la même largeur à tous.</p>
           </div>
           <div class="demo" aria-label="Les chiffres">
-            <div class="row"><small>L'or du Napf</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">31,4 kg</span></div>
-            <div class="row"><small>La mine de Gondo fait faillite en</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">1897</span></div>
+            <div class="row"><small>L'or de Jílové, plus de</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">11 t</span></div>
+            <div class="row"><small>La mine de Jílové ferme en</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">1968</span></div>
             <div class="row"><small>De tableau (tnum)</small><span style="font-weight:400;font-size:calc(100cqw/3.28);font-feature-settings:'tnum' 1">0123456789</span></div>
           </div>
         </div>
@@ -326,7 +326,7 @@ h2 { font-family: "FeAu"; font-feature-settings: "ss01"; }</code></pre>
 <script>
 window.SPECIMEN = {
   family: "FeAu",
-  sample: "FONTANNE",
+  sample: "ZLATÁ",
   styles: [{n: "Light", w: 300, label: "300, fer et or"}, {n: "Regular", w: 400, label: "400, fer et or"}, {n: "Bold", w: 700, label: "700, fer et or"}, {n: "Light Uni", w: 300, label: "300, une couleur", fam: "FeAu Uni"}, {n: "Regular Uni", w: 400, label: "400, une couleur", fam: "FeAu Uni"}, {n: "Bold Uni", w: 700, label: "700, une couleur", fam: "FeAu Uni"}],
   glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" +
     "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþœÿß" +

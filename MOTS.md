@@ -8,7 +8,7 @@ Les mots déjà pris sur les pages des polices, pour ne pas se répéter.
 - Les polices inspirées de Bienne gardent Bienne et des lieux de Bienne (Biel/Bienne WildStyle, Espresso 4.40.-, DotSignal).
 - On ne touche pas à Espresso 4.40.- ni à DotSignal.
 - Polices russes (ШКВАЛ) : les mots sont des lieux russes, la page est entièrement en russe, et le testeur démarre sur « LAFLEURSTUDIO графический дизайн ». Voir « Les polices russes » dans MARCHE-A-SUIVRE.md.
-- Une police née d'une photo prise dans une ville étrangère prend ses mots dans cette ville, pas en Suisse : Masswerk (Prague), Échoppe et Doublure (Vienne), Cabine (Budapest). La page reste en français.
+- Une police née d'une photo prise dans une ville étrangère prend ses mots dans cette ville, pas en Suisse : Masswerk, Fe₃C et FeAu (Prague), Échoppe et Doublure (Vienne), Cabine (Budapest). La page reste en français.
 - KARKAS, KARKAS CLASSIC et KARKAS DISPLAY (la vyaz en lettres latines) : les mots sont des lieux russes, écrits en lettres latines. La page reste en français.
 - Les sous-titres ne changent pas, le testeur non plus (« LAFLEURSTUDIO création graphique »).
 - Section Graisses : un seul mot par police, le même sur toutes les graisses.
@@ -40,8 +40,8 @@ Les mots déjà pris sur les pages des polices, pour ne pas se répéter.
 | echoppe | Vienne : la ville de l'enseigne d'outils d'orfèvre | Goldschmiedgasse | Naschmarkt · Leopoldstadt · GRABEN · CAFÉ CENTRAL · MARIAHILF · STEPHANSPLATZ · Hoher Markt · Alte Schmiede · Salzgries · Josefstadt |
 | doublure | Vienne : la ville de l'enseigne de boutique | Seidengasse | Naglergasse · Wieden · Ober St. Veit · Hofburg · Rossau · Karlskirche · Schönbrunn · Prater – 1766 · 1070 |
 | toteninsel | Le tableau du Bâlois Böcklin et les Suisses du Bauhaus (Klee, Itten, Hannes Meyer, Max Bill) : chose suisse, plus de canton libre | Münchenbuchsee | Freidorf · Muttenz · Winterthur · Haus am Horn · Vorkurs · Volksbedarf (les 5 graisses) · Stuttgart 1904 · L'île des morts · Mai 1880 · 1919 – 1933 · 150 |
-| fe3c | Le fer suisse : les forges de Vallorbe et d'Undervelier, Gerlafingen, la mine du Gonzen : chose suisse, plus de canton libre | VALLORBE | UNDERVELIER · undervelier · Undervelier · GERLAFINGEN · GONZEN (les 3 graisses) · 1966 · Fe₃C · 6,67 % · H₂O |
-| feau | L'or suisse : les orpailleurs du Napf (la Fontanne, Romoos), la mine de Gondo, celle de Sessa et Astano : chose suisse, plus de canton libre | FONTANNE | GONDO (les couleurs) · SESSA (les familles) · ROMOOS · romoos · Romoos · ASTANO (les 3 graisses) · AARE · Fe · Au · 31,4 kg · 1897 · ⚜ ❦ |
+| fe3c | Prague : le fer de la ville de la porte (rue Železná, palais de l'Industrie, pont riveté de Výtoň) | ŽELEZNÁ | HOLEŠOVICE · holešovice · Holešovice · VÝTOŇ (avec et sans rivets) · SMÍCHOV (les 3 graisses) · 1891 · Fe₃C · 6,67 % · H₂O |
+| feau | Prague : l'or de la ville du portail (Ruelle d'or, Théâtre national, rue Nerudova, mines de Jílové) | ZLATÁ | MIHULKA (les couleurs) · NÁRODNÍ (les familles) · JÍLOVÉ · jílové · Jílové · NERUDOVA (les 3 graisses) · HAAS · Fe · Au · 11 t · 1968 · ⚜ ❦ |
 | masswerk | Prague : les lieux de la ville de la cathédrale (demande de Johnny, pas de mots suisses) | Hradčany | Kampa (les couleurs) · Břevnov (pierre, vitrail) · Strahov · Loreta · VYŠEHRAD · Žižkov · Petřín · Masswerk · Maßwerk · A m n · O Q R o · H I Y · 1344 – 1929 · 1357 · 1410 · ✠ ❖ ✿ ⚜ ; les graisses : Veit · Sigismund · Ludmila · Wenzel · Adalbert · Prokop |
 | shearline | Schwyz | Einsiedeln | Klosterkirche · Mythen · Messe in Einsiedeln · Schwyzer-Platz · † ✠ ℣ ℟ ☩ · MCCXCI · 1291 · 01.08.1291 |
 | psalter | Obwald | Engelberg | Titlis · Sachseln · Psalter |
