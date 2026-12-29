@@ -6,7 +6,8 @@ Masswerk, c'est le mot allemand pour le remplage, la dentelle de pierre dans les
 
 ## D'où elle vient
 
-Elle est **inspirée de la cathédrale Saint-Guy, à Prague** (chantier de 1344 à 1929) : ogives, trèfles, roses, pinacles à crochets, fleurons, piliers à moulure.
+L'idée est venue pendant une **balade nocturne autour de la cathédrale Saint-Guy, à Prague**.
+La police en reprend les formes (chantier de 1344 à 1929) : ogives, trèfles, roses, pinacles à crochets, fleurons, piliers à moulure.
 On a pris ces pièces une par une, et on en a fait un alphabet. Tout est dessiné à neuf, à la règle et au compas : que des droites et des arcs de cercle.
 
 ## Les deux familles

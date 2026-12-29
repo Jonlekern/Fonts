@@ -8,6 +8,7 @@ Les mots déjà pris sur les pages des polices, pour ne pas se répéter.
 - Les polices inspirées de Bienne gardent Bienne et des lieux de Bienne (Biel/Bienne WildStyle, Espresso 4.40.-, DotSignal).
 - On ne touche pas à Espresso 4.40.- ni à DotSignal.
 - Polices russes (ШКВАЛ) : les mots sont des lieux russes, la page est entièrement en russe, et le testeur démarre sur « LAFLEURSTUDIO графический дизайн ». Voir « Les polices russes » dans MARCHE-A-SUIVRE.md.
+- Une police née d'une photo prise dans une ville étrangère prend ses mots dans cette ville, pas en Suisse : Masswerk (Prague), Échoppe et Doublure (Vienne), Cabine (Budapest). La page reste en français.
 - KARKAS, KARKAS CLASSIC et KARKAS DISPLAY (la vyaz en lettres latines) : les mots sont des lieux russes, écrits en lettres latines. La page reste en français.
 - Les sous-titres ne changent pas, le testeur non plus (« LAFLEURSTUDIO création graphique »).
 - Section Graisses : un seul mot par police, le même sur toutes les graisses.
@@ -28,7 +29,7 @@ Les mots déjà pris sur les pages des polices, pour ne pas se répéter.
 | slibard | La Brévine, la Sibérie de la Suisse (lieu, plus de canton libre) | La Brévine | Frais · Froid · Gel · Givre · Glace · Bise · Banquise · Brevine (les 8 graisses) · HOND · AQRTEK · gihftp · EFFET · −41,8 °C |
 | flaquard | Aquaparc, Le Bouveret, au bord du Léman (lieu, plus de canton libre ; un parc aquatique, pour l'eau) | Aquaparc | Aquaparc (avant, après) · Bouveret · toboggan · ooooooo · Léman |
 | nacho-display | Les Diablerets et les Alpes vaudoises (lieu, plus de canton libre ; pour les diablotins) | {Diablerets} | MANCHO (l'enseigne) · NH · ABDPR · O*Q · AaEeSs · dIaBLeReTs · EEEEEE · {} · {OLLON} · GRYON · 3209 M · QUILLE |
-| cabine | Vevey, ville d'images (lieu, plus de canton libre) | PHOTOS | VEVEY · 4 POSES · EFFET · HAUT · BDPR · NZS0 · F · BUDAPEST (où l'enseigne a été trouvée) |
+| cabine | Budapest : la ville où l'enseigne a été trouvée | PHOTOS (le mot de l'enseigne) | NYUGATI · OKTOGON · FŐ UTCA · HŐSÖK TERE · BUDAPEST · BDPR · NZS0 · F |
 | mutz | L'ours de Berne (« Mutz », en bernois) et sa fosse : chose suisse, plus de canton libre | Bärengraben | BÄRENPARK · Bärenpark · Bärenplatz · 1513 · BB RR 11 · BÄRENPLATZ · Zähringerbrunnen · Nydeggbrücke |
 | waggis | Le carnaval de Bâle (Basler Fasnacht) et sa figure du Waggis : chose suisse, plus de canton libre | Morgestraich | MORGESTRAICH · Morgestraich · Die drey scheenschte Dääg · Räppli · CORTÈGE · Mählsuppe · GG PP 44 · Guggemusig · WAGGISWAGEN |
 | alti-dante | Le carnaval de Bâle (Basler Fasnacht) et sa figure de l'Alti Dante, la vieille tante : chose suisse, plus de canton libre | Schnitzelbangg | SCHNITZELBANGG · Schnitzelbangg · Ladäärne · LARVE · EE DD 44 · Zeedel · FASNACHT · Blätzlibajass · Stänzler |
@@ -36,12 +37,12 @@ Les mots déjà pris sur les pages des polices, pour ne pas se répéter.
 | pingu | Les manchots : la Pinguinparade du zoo de Zurich (quand il fait moins de 10 °C) et Russikon, où Pingu a été tourné : chose suisse, plus de canton libre | Pinguinparade | PINGUINPARADE · Pinguinparade · Eispalast · MWGŒ · NN II 00 · Königspinguin · WATSCHELN · < 10 °C · Russikon · Südpol |
 | globi | Globi, le perroquet des livres d'enfants suisses (1932), mascotte de Lenzerheide : chose suisse, plus de canton libre | Papagei | PAPAGEI · Papagei · Béret · EE 33 · Reime · KAROHOSE · 1932 · Schnabel · Bücher · Baskenmütze |
 | krummstab | Le Bâle du Moyen Âge et sa crosse d'évêque (« Baselstab ») : chose suisse, plus de canton libre | Spalentor | Münster · CEG · Rathaus · Der Rhein. Die Rheinbrücke. · K K K · RHEINSPRUNG · Käppelijoch · Fischmarkt · Basilisk · Barfüsser · ✝ ✞ ✟ ☨ ☦ ☩ ♰ ✢ ✚ † ‡ |
-| echoppe | Les cabinotiers, horlogers et graveurs de Saint-Gervais, à Genève : chose suisse, plus de canton libre | Cabinotiers | Coutance · Guillochage · CADRAN · Émailleurs · LA FABRIQUE · SOUS LES TOITS · Saint-Gervais · Corps-Saints · Bronze · Ressort |
-| doublure | Les rubans de soie du Baselbiet et leurs tisserands, les Posamenter : chose suisse, plus de canton libre | Posamenter | Seidenband · Webstuhl · Oberbaselbiet · Oltingen · Gassen · Bordüren · Rünenberg · Ziefen – 2001 · 4500 |
+| echoppe | Vienne : la ville de l'enseigne d'outils d'orfèvre | Goldschmiedgasse | Naschmarkt · Leopoldstadt · GRABEN · CAFÉ CENTRAL · MARIAHILF · STEPHANSPLATZ · Hoher Markt · Alte Schmiede · Salzgries · Josefstadt |
+| doublure | Vienne : la ville de l'enseigne de boutique | Seidengasse | Naglergasse · Wieden · Ober St. Veit · Hofburg · Rossau · Karlskirche · Schönbrunn · Prater – 1766 · 1070 |
 | toteninsel | Le tableau du Bâlois Böcklin et les Suisses du Bauhaus (Klee, Itten, Hannes Meyer, Max Bill) : chose suisse, plus de canton libre | Münchenbuchsee | Freidorf · Muttenz · Winterthur · Haus am Horn · Vorkurs · Volksbedarf (les 5 graisses) · Stuttgart 1904 · L'île des morts · Mai 1880 · 1919 – 1933 · 150 |
 | fe3c | Le fer suisse : les forges de Vallorbe et d'Undervelier, Gerlafingen, la mine du Gonzen : chose suisse, plus de canton libre | VALLORBE | UNDERVELIER · undervelier · Undervelier · GERLAFINGEN · GONZEN (les 3 graisses) · 1966 · Fe₃C · 6,67 % · H₂O |
 | feau | L'or suisse : les orpailleurs du Napf (la Fontanne, Romoos), la mine de Gondo, celle de Sessa et Astano : chose suisse, plus de canton libre | FONTANNE | GONDO (les couleurs) · SESSA (les familles) · ROMOOS · romoos · Romoos · ASTANO (les 3 graisses) · AARE · Fe · Au · 31,4 kg · 1897 · ⚜ ❦ |
-| masswerk | Les vitraux et les abbayes gothiques de Suisse : chose suisse, plus de canton libre | Königsfelden | Romont (les couleurs) · Hauterive (pierre, vitrail) · Kappel · Zofingen · Valère · Masswerk · Maßwerk · HIYA · A m n · O Q R o · H I Y · 515 · 1344 – 1929 · ✠ ❖ ✿ ⚜ ; les graisses : Veit · Sigismund · Ludmila · Wenzel · Adalbert · Prokop |
+| masswerk | Prague : les lieux de la ville de la cathédrale (demande de Johnny, pas de mots suisses) | Hradčany | Kampa (les couleurs) · Břevnov (pierre, vitrail) · Strahov · Loreta · VYŠEHRAD · Žižkov · Petřín · Masswerk · Maßwerk · A m n · O Q R o · H I Y · 1344 – 1929 · 1357 · 1410 · ✠ ❖ ✿ ⚜ ; les graisses : Veit · Sigismund · Ludmila · Wenzel · Adalbert · Prokop |
 | shearline | Schwyz | Einsiedeln | Klosterkirche · Mythen · Messe in Einsiedeln · Schwyzer-Platz · † ✠ ℣ ℟ ☩ · MCCXCI · 1291 · 01.08.1291 |
 | psalter | Obwald | Engelberg | Titlis · Sachseln · Psalter |
 | trap | Nidwald | Stanserhorn | BÜRGENSTOCK · Stans · Hergiswil ? · STANSERHORN |
