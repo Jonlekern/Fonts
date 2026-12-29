@@ -55,10 +55,14 @@ def _():
 @lettre('c')
 def _():
     P = bas(); x = 236; h, r, y0, y1 = mandorle(P, x); P.arche(x, y1, h, r).arche(x, y0, h, r, -1).barre((x-h, y0), (x-h, y1), bout=1); fermoir(P, x+h, y1+DY, r=r, dy=DY); fermoir(P, x+h, y0-DY, -1, r=r, dy=DY); return P.out(2*x+10)
+def un_e(P, x):
+    """le e, seul ou collé dans æ et œ : la barre est haute, à la naissance de l'ogive, pour qu'en petit on ne le prenne pas pour un o ; dans l'œil, trois boules"""
+    h, r, y0, y1 = mandorle(P, x); e = e_(58); yb = y1+e/2; oeil = y1+sqrt((r-TB/2)**2-(r-h)**2)-yb-e/2; a, b = degrees(asin((yb-y1)/r)), degrees(acos((r-h)/r)); m = GB/2+3
+    P.arche(x, y1, h, r).arche(x, y0, h, r, -1).barre((x-h, y0), (x-h, y1), bout=1).plus(barre((x-h, yb), (x+h+TB/2-7, yb), e)); fermoir(P, x+h, y0-DY-GRASB*.4, -1, r=r, dy=DY+GRASB*.4)
+    P.fige().plus(poly((x+h-m, y1), (x+h+m, y1), (x+h+m, yb), (x+h-m, yb))).verre(arc((x-r+h, y1), r, a, b)+arc((x+r-h, y1), r, 180-b, 180-a, 'L')+[('Z',)])      # la moulure s'arrête dans la barre
+    point(P, x, yb+e/2+.4*oeil, .16*oeil, 3, .075*oeil, 90); return h
 @lettre('e')
-def _():
-    P = bas(); x = 236; h, r, y0, y1 = mandorle(P, x); yb = 470+GRASB*.4; P.arche(x, y1, h, r).arche(x, y0, h, r, -1).barre((x-h, y0), (x-h, y1), bout=1).barre((x+h, yb), (x+h, y1), bout=1); P.plus(barre((x-h, yb), (x+h+TB/2, yb), e_(58))); fermoir(P, x+h, y0-DY-GRASB*.4, -1, r=r, dy=DY+GRASB*.4)
-    P.verre(baie(x, yb, y1, h, r)); tb(P, x, y1, h, r, bas=-70); return P.out(2*x+10)
+def _(): P = bas(); un_e(P, 236); return P.out(482)
 @lettre('r')
 def _():
     P = bas(); x = 76; h = lb(236); r = 1.5*h; y = X-MX-haut_ogive(h, r); P.arche(x, y, h, r, 1, 'd').plus(pointe(x, y, h, r, TB)); fermoir(P, x+h, y+50, r=r, dy=50); P.fige().pilier(x, sommet(y, h, r, TB), d=32, joint=True); coin(P, x, y, h, r); return P.out(x+h+66)

@@ -12,7 +12,7 @@ import jeu, espace, regles
 from formes import segments
 from graisses import GRAISSE, CLASSE, e_
 
-NOM, VERSION = 'Masswerk', '1.000'
+NOM, VERSION = 'Masswerk', '1.100'
 SORTES = {'pierre': '', 'vitrail': ' Vitrail'}
 VERRE_CLAIR, VERRE_SOMBRE, TEXTE = '#d9a62e', '#b97f14', 0xFFFF      # le verre sur un fond clair, sur un fond sombre ; TEXTE : la couche prend la couleur du texte
 LICENCE = 'Free for personal use. Commercial use requires prior written permission from LaFleurStudio'

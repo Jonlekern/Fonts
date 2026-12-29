@@ -281,8 +281,7 @@ def _():
     P.fige().plus(barre((x, 0), (x, H), T))
     for z in (True, False): console(P, x, xr, z, lambda cx, cy, r, e: bouton((cx+(r-e/2-5)*cos(radians(135)), cy+(r-e/2-5)*sin(radians(135))), (cx, cy), 24), e_(48))
     P.g.append(barre((x, 60), (x, H-60), G)); y = H/2; P.barre((x, y), (x+T/2+190, y), e_(88)).plus(fleur_couchee((x+T/2+186, y), 1.1)); return P.out(xr)
-def e_droit(P, x):
-    h, r, y0, y1 = mandorle(P, x); yb = 470+GRASB*.4; P.arche(x, y1, h, r).arche(x, y0, h, r, -1).barre((x-h, y0), (x-h, y1), bout=1).barre((x+h, yb), (x+h, y1), bout=1); P.plus(barre((x-h, yb), (x+h+TB/2, yb), e_(58))); fermoir(P, x+h, y0-DY-GRASB*.4, -1, r=r, dy=DY+GRASB*.4); P.verre(baie(x, yb, y1, h, r)); tb(P, x, y1, h, r, bas=-70); return x+h+62
+def e_droit(P, x): return x+un_e(P, x)+62
 def loin(P, x, d, xb, b):
     """de combien pousser la panse pour que son bouton du bas garde un peu d'air avec le socle, même en gras"""
     return max(0, x+P.T/2+d_(d)+26-(xb+8-2.35*k_(b)))
