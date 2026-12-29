@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fe₃C</title>
+<meta name="description" content="Fe₃C : des capitales en fer forgé, inspirées d'une grille de porte à Prague. Forgées ou simples, 3 graisses. Gratuit en perso. Par LaFleurStudio.">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+@font-face{font-family:"Fe3C";font-weight:300;font-display:swap;src:url("fonts/woff2/Fe3C-Light.woff2") format("woff2")}
+@font-face{font-family:"Fe3C";font-weight:400;font-display:swap;src:url("fonts/woff2/Fe3C-Regular.woff2") format("woff2")}
+@font-face{font-family:"Fe3C";font-weight:700;font-display:swap;src:url("fonts/woff2/Fe3C-Bold.woff2") format("woff2")}
+/* Fe3C partout sur sa propre page */
+.brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,#tester-text,.glyphs div,.demo .row span,.hero h1{font-family:"Fe3C",var(--sans);letter-spacing:0;text-transform:none}
+.brand,section > .wrap > h2,.step h3,.card b,.hero h1{font-weight:700}
+#tester-text{font-weight:400;line-height:1.25}
+.brand{font-size:22px}
+section > .wrap > h2{font-size:clamp(31px,5vw,60px);line-height:1.2}
+.step h3{font-size:clamp(25px,2.7vw,34px);line-height:1.2}
+.card b{font-size:clamp(21px,3.8vw,26px);line-height:1.25;overflow-wrap:anywhere}
+/* le titre est une affiche : un aplat gris fer, un seul mot */
+.panneau{--p:clamp(18px,4.4vw,64px);max-width:none;margin:34px 0 0;background:#2b3036;padding:calc(var(--p)*.9) var(--p)}
+.hero .panneau h1{margin:0;color:#ece8df;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 2*var(--p))/2.20);line-height:1.1;white-space:nowrap}
+.wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/4.49);line-height:1.3}
+@media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/4.49)}}
+.glyphs div{font-size:32px}
+.reglages{display:flex;flex-wrap:wrap;gap:14px 28px;margin:0 0 14px}
+.reglage{display:flex;flex-direction:column;gap:6px;flex:1 1 240px;max-width:420px;font-size:14px}
+.reglage b{font-weight:600}
+.reglage input{width:100%}
+.demo .row span{line-height:1.3;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Fe₃C</a>
+    <a class="back" href="../">← Toutes les polices</a>
+    <ul>
+      <li><a href="#styles">Graisses</a></li>
+      <li><a href="#testeur">Testeur</a></li>
+      <li><a href="#caracteres">Caractères</a></li>
+      <li><a href="#origine">Comment on l'a faite</a></li>
+      <li><a href="#telecharger">Télécharger</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <p class="label">LaFleurStudio · 2026 · Fer forgé</p>
+      <div class="wrap panneau"><h1>Fe₃C</h1></div>
+      <div class="lede">
+        <p><strong>Des capitales en fer forgé.</strong> Inspirées d'une grille de porte à Prague. Fe₃C, c'est le carbure de fer : trois atomes de fer, un de carbone.</p>
+      </div>
+      <div class="facts">
+        <span>3 graisses</span><span>Forgée ou simple</span><span>Rivets percés</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="styles">
+    <div class="wrap">
+      <h2>Les graisses</h2>
+      <p class="intro">Trois : Light, Regular, Bold. Vallorbe, dans le Jura vaudois, a vécu du fer : entre 1600 et 1800, plus de cinquante petites forges y tournaient.</p>
+      <div class="weights" id="weights"></div>
+    </div>
+  </section>
+
+  <section id="testeur">
+    <div class="wrap">
+      <h2>Testeur</h2>
+      <p class="intro">Clique et écris.</p>
+      <div class="tester">
+        <div class="reglages">
+          <label class="reglage"><span><b>Graisse</b> <output id="og">Regular</output></span><input id="tg" type="range" min="0" max="2" step="1" value="1" aria-label="Graisse"></label>
+          <label class="reglage"><b>Taille</b><input id="tz" type="range" min="16" max="260" value="84" aria-label="Taille"></label>
+        </div>
+        <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
+      </div>
+      <p class="hint">Majuscules : lettres forgées. Minuscules : lettres simples.</p>
+    </div>
+  </section>
+
+  <section id="caracteres">
+    <div class="wrap">
+      <h2>Caractères</h2>
+      <p class="intro">Capitales forgées, capitales simples, chiffres, ponctuation, signes, lettres accentuées. 384 glyphes par graisse.</p>
+      <div class="glyph-controls" id="gw"></div>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
+  </section>
+
+  <section id="origine">
+    <div class="wrap">
+      <h2>Comment on l'a faite</h2>
+      <p class="intro"><strong>Des pièces de grille, puis des lettres.</strong> Les mots d'exemple, eux, suivent le fer suisse : les forges de Vallorbe et d'Undervelier (1599), Gerlafingen, la mine du Gonzen.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div>
+            <h3>D'où elle vient</h3>
+            <p>D'une grille en fer forgé, sur une porte à Prague. Des barres plates, des cornes, des pointes, des volutes, deux anneaux l'un dans l'autre. On a pris ces pièces une par une, et on en a fait un alphabet.</p>
+          </div>
+          <div class="demo" aria-label="D'où elle vient">
+            <div class="row"><small>Les cornes</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">I T Y</span></div>
+            <div class="row"><small>Les pointes, les volutes</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">H L S</span></div>
+            <div class="row"><small>Les deux anneaux</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">O Q Ø</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Le nom</h3>
+            <p>Fe₃C, c'est le <strong>carbure de fer</strong> : trois atomes de fer pour un de carbone. Les métallurgistes disent cémentite. C'est ce composé, très dur, qui durcit l'acier.</p>
+          </div>
+          <div class="demo" aria-label="Le nom">
+            <div class="row"><small>La formule</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">Fe₃C</span></div>
+            <div class="row"><small>Carbone, en poids</small><span style="font-weight:400;font-size:calc(100cqw/2.90)">6,67 %</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Forgée ou simple</h3>
+            <p>Les majuscules tapent les lettres <strong>forgées</strong>. Les minuscules tapent les lettres <strong>simples</strong> : la même charpente, la même hauteur, coupée net. Tu mélanges comme tu veux.</p>
+          </div>
+          <div class="demo" aria-label="Forgée ou simple">
+            <div class="row"><small>Majuscules</small><span style="font-weight:400;font-size:calc(100cqw/5.39)">UNDERVELIER</span></div>
+            <div class="row"><small>Minuscules</small><span style="font-weight:400;font-size:calc(100cqw/5.06)">undervelier</span></div>
+            <div class="row"><small>Les deux</small><span style="font-weight:400;font-size:calc(100cqw/5.06)">Undervelier</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les rivets</h3>
+            <p>Là où deux fers se croisent, il y a un rivet. C'est un vrai trou : on voit le fond à travers.</p>
+          </div>
+          <div class="demo" aria-label="Les rivets">
+            <div class="row"><small>La forge de Ludwig von Roll, 1810</small><span style="font-weight:700;font-size:calc(100cqw/6.44)">GERLAFINGEN</span></div>
+            <div class="row"><small>Six rivets, huit rivets</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">H O</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Trois graisses</h3>
+            <p>Le fer fait <strong>38, 54 ou 74 unités</strong> d'épaisseur. Les volutes et les pointes sont réglées pour chaque graisse.</p>
+          </div>
+          <div class="demo" aria-label="Trois graisses">
+            <div class="row"><small>Light</small><span style="font-weight:300;font-size:calc(100cqw/3.64)">GONZEN</span></div>
+            <div class="row"><small>Regular</small><span style="font-weight:400;font-size:calc(100cqw/3.74)">GONZEN</span></div>
+            <div class="row"><small>Bold</small><span style="font-weight:700;font-size:calc(100cqw/3.83)">GONZEN</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les chiffres</h3>
+            <p>Forgés comme les lettres. Pour les tableaux, <code>tnum</code> donne la même largeur à tous. Et les petits chiffres sont là, en haut et en bas, pour écrire la chimie.</p>
+          </div>
+          <div class="demo" aria-label="Les chiffres">
+            <div class="row"><small>La mine du Gonzen ferme en</small><span style="font-weight:700;font-size:calc(100cqw/2.90)">1966</span></div>
+            <div class="row"><small>De tableau (tnum)</small><span style="font-weight:400;font-size:calc(100cqw/4.97);font-feature-settings:'tnum' 1">0123456789</span></div>
+            <div class="row"><small>Indices, exposants</small><span style="font-weight:400;font-size:calc(100cqw/3.51)">H₂O · m²</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Les signes</h3>
+            <p>Le dièse est une grille, l'astérisque six pointes rivées.</p>
+          </div>
+          <div class="demo" aria-label="Les signes">
+            <div class="row"><small>Arobase, esperluette, dièse, astérisque</small><span style="font-weight:700;font-size:calc(100cqw/3.52)">@ &amp; # *</span></div>
+            <div class="row"><small>Monnaies, renvois</small><span style="font-weight:400;font-size:calc(100cqw/4.28)">€ £ ¥ § №</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="telecharger">
+    <div class="wrap">
+      <h2>Télécharger</h2>
+      <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
+      <div class="dl">
+        <a class="card" href="Fe3C.zip" download><b>Fe3C.zip</b><span>Les 3 graisses en TTF + licence</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/fe3c/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
+        <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/fe3c/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
+      </div>
+      <details class="code-web">
+<summary class="label">Installation sur un site web</summary>
+<pre><code>@font-face { font-family: "Fe3C"; font-weight: 400;
+  src: url("Fe3C-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Fe3C"; font-weight: 700;
+  src: url("Fe3C-Bold.woff2") format("woff2"); }
+/* Light 300, Regular 400, Bold 700 */
+
+h1 { font-family: "Fe3C"; font-weight: 700; }
+/* tout en lettres simples, même les majuscules */
+h2 { font-family: "Fe3C"; font-feature-settings: "ss01"; }</code></pre>
+</details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Fe₃C © 2026 LaFleurStudio · Jonathan Kern · <a href="LICENCE.txt">Licence : usage personnel gratuit, commercial sur autorisation</a></span>
+    <span>Construite en Python (fontTools, skia-pathops, shapely).</span>
+  </div>
+</footer>
+
+<script>
+window.SPECIMEN = {
+  family: "Fe3C",
+  sample: "VALLORBE",
+  styles: [{n: "Light", w: 300}, {n: "Regular", w: 400}, {n: "Bold", w: 700}],
+  glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" +
+    "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞŒŸẞàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþœÿß" +
+    ".,:;!?¡¿'\"‘’‚“”„«»‹›()[]{}/\\|-–—_…·•*#@&%$¢£¥€°ªº+−×÷=<>~^§¶©®™†‡№⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉¼½¾‰",
+  glyphChips: [0, 1, 2],
+  glyphDefault: 1
+};
+</script>
+<script src="../shared/specimen.js"></script>
+<script src="../shared/titres.js"></script>
+<script>
+(() => {
+  const S = window.SPECIMEN.styles, g = document.getElementById("tg"), o = document.getElementById("og"), z = document.getElementById("tz"), t = document.getElementById("tester-text");
+  const apply = () => { const s = S[+g.value]; o.textContent = s.n; g.setAttribute("aria-valuetext", s.n); t.style.fontWeight = s.w; t.style.fontSize = z.value + "px"; };
+  z.value = Math.min(110, Math.max(24, Math.round((t.clientWidth || 340) / 9.5)));
+  g.addEventListener("input", apply); z.addEventListener("input", apply); apply();
+})();
+</script>
+</body>
+</html>
