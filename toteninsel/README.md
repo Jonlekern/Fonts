@@ -6,7 +6,7 @@ Une grotesque Bauhaus, pliée dans un ruban. Création de LaFleurStudio, 5 grais
 
 ## D'où elle vient
 
-Elle est **inspirée d'Arnold Böcklin**, un caractère Art nouveau de la fonderie Otto Weisert (Stuttgart, 1904), vu sur une enseigne à Prague, et **du Bauhaus**.
+Elle est **inspirée d'Arnold Böcklin**, un caractère Art nouveau de la fonderie Otto Weisert (Stuttgart, 1904), et **du Bauhaus**.
 De la première, elle garde une idée : le trait qui s'enroule, puis passe devant la lettre. Du second, elle prend la règle, le compas, l'épaisseur unique et l'alphabet unique.
 Aucun contour n'est repris : tout est dessiné à neuf.
 

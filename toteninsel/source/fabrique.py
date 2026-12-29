@@ -12,7 +12,7 @@ from lettres import GRAISSES
 
 FAMILLE, VERSION = 'Toteninsel', '1.000'
 LICENCE = 'Free for personal use. Commercial use requires prior written permission from LaFleurStudio'
-SOURCE = 'A Bauhaus grotesque folded from a single ribbon, inspired by Arnold Böcklin (Otto Weisert foundry, Stuttgart, 1904) seen on a sign in Prague. Named after the best known painting by the Swiss painter Arnold Böcklin.'
+SOURCE = 'A Bauhaus grotesque folded from a single ribbon, inspired by Arnold Böcklin (Otto Weisert foundry, Stuttgart, 1904). Named after the best known painting by the Swiss painter Arnold Böcklin.'
 ASC, DESC = 980, -270
 NOTDEF = [[(50, 0), (50, 700), (450, 700), (450, 0)], [(100, 50), (400, 50), (400, 650), (100, 650)]]
 
