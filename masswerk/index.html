@@ -30,12 +30,19 @@
 /* Masswerk partout sur sa propre page */
 .brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,.demo .row span,.version b,.saint b{font-family:"Masswerk",var(--sans);letter-spacing:0;text-transform:none}
 .hero h1,.teinte .mot{font-family:"Masswerk Vitrail",var(--sans);letter-spacing:0;text-transform:none}
-.brand,section > .wrap > h2,.step h3,.card b,.version b{font-weight:600}
+.brand,section > .wrap > h2,.step h3,.card b,.version b{font-weight:350;font-feature-settings:"ss01"}
+/* les explications aussi : la légère, la plus nette en petit, sans fleurons pour garder des lignes régulières */
+.hero .lede p,section > .wrap > .intro,.step p,.saint p,.version p,.hint{font-family:"Masswerk",var(--sans);font-weight:350;font-feature-settings:"ss01";font-synthesis:none;font-size:clamp(30px,2.6vw,34px);line-height:1.34;color:var(--ink);text-wrap:pretty;hyphens:manual}
+.hero .lede strong,.intro strong,.step p strong,.saint p strong,.version p strong{font-weight:600!important}
+.hero .lede{max-width:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+section > .wrap > .intro{max-width:860px}
+.step p code{font-size:.6em}
+#telecharger .intro{font:inherit;font-feature-settings:normal;color:var(--muted);max-width:640px}
 .brand{font-size:30px;line-height:1.1}
-section > .wrap > h2{font-size:clamp(50px,7vw,88px);line-height:1.2}
-.step h3{font-size:clamp(36px,3.8vw,48px);line-height:1.2}
-.step h3::before{color:inherit}
-.card b{font-size:clamp(32px,5vw,38px);line-height:1.2;overflow-wrap:anywhere}
+section > .wrap > h2{font-size:clamp(60px,7.6vw,96px);line-height:1.2}
+.step h3{font-size:clamp(42px,4.2vw,54px);line-height:1.2}
+.step h3::before{color:inherit;font-weight:inherit}
+.card b{font-size:clamp(40px,5vw,46px);line-height:1.2;overflow-wrap:anywhere}
 /* le titre est une affiche : un aplat bleu nuit, un seul mot */
 .panneau{--p:clamp(18px,4.4vw,64px);max-width:none;margin:34px 0 0;background:#1b2233;padding:calc(var(--p)*.9) var(--p);font-palette:light}
 .hero .panneau h1{margin:0;color:#e9e4d8;font-weight:400;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 2*var(--p))/2.52);line-height:1.1;white-space:nowrap}
@@ -49,7 +56,7 @@ section > .wrap > h2{font-size:clamp(50px,7vw,88px);line-height:1.2}
 .saints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:clamp(28px,4vw,48px)}
 .saint{border:1px solid var(--line);border-radius:14px;padding:16px 18px;container-type:inline-size}
 .saint b{display:block;white-space:nowrap;font-size:min(92px,calc(100cqw/2.29));line-height:1.25}
-.saint p{margin:.3em 0 0;color:var(--muted)}
+.saint p{margin:.3em 0 0}
 .saint p strong{color:var(--ink);font-weight:600}
 .saint sup,.intro sup{line-height:0;font-size:.7em}
 /* le testeur : une couleur par curseur */
@@ -71,7 +78,7 @@ section > .wrap > h2{font-size:clamp(50px,7vw,88px);line-height:1.2}
 .version{border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
 .version b{display:block;font-size:64px;line-height:1.2;margin-bottom:6px}
 .version b.v{font-family:"Masswerk Vitrail",var(--sans)}
-.version p{margin:.4em 0 0;color:var(--muted)}
+.version p{margin:.4em 0 0}
 .version p strong{color:var(--ink);font-weight:600}
 .teintes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;margin-bottom:clamp(28px,4vw,48px)}
 .teinte .papier{border-radius:12px;padding:22px 24px;container-type:inline-size;overflow:hidden}
@@ -212,9 +219,9 @@ section > .wrap > h2{font-size:clamp(50px,7vw,88px);line-height:1.2}
             <p>De la cathédrale Saint-Guy, à Prague. Des ogives, des roses, des trèfles, des pinacles à crochets, des fleurons. On a pris ces pièces une par une, et on en a fait un alphabet. Tout est dessiné à neuf.</p>
           </div>
           <div class="demo" aria-label="D'où elle vient">
-            <div class="row"><small>Les ogives</small><span style="font-weight:400;font-size:calc(100cqw/2.60)">A m n</span></div>
-            <div class="row"><small>Les roses</small><span style="font-weight:400;font-size:calc(100cqw/2.60)">O Q R o</span></div>
-            <div class="row"><small>Les pinacles</small><span style="font-weight:400;font-size:calc(100cqw/2.60)">H I Y</span></div>
+            <div class="row"><small>Les ogives</small><span style="font-weight:350;font-size:calc(100cqw/2.60)">A m n</span></div>
+            <div class="row"><small>Les roses</small><span style="font-weight:350;font-size:calc(100cqw/2.60)">O Q R o</span></div>
+            <div class="row"><small>Les pinacles</small><span style="font-weight:350;font-size:calc(100cqw/2.60)">H I Y</span></div>
           </div>
         </div>
 
@@ -224,8 +231,8 @@ section > .wrap > h2{font-size:clamp(50px,7vw,88px);line-height:1.2}
             <p><strong>Masswerk</strong>, c'est le mot allemand pour le remplage : la dentelle de pierre dans les fenêtres gothiques. <em>Mass</em>, la mesure. <em>Werk</em>, l'ouvrage. En Suisse, on l'écrit avec deux s.</p>
           </div>
           <div class="demo" aria-label="Le nom">
-            <div class="row"><small>En Suisse</small><span style="font-weight:600;font-size:calc(100cqw/2.67)">Masswerk</span></div>
-            <div class="row"><small>En Allemagne</small><span style="font-weight:600;font-size:calc(100cqw/2.67)">Maßwerk</span></div>
+            <div class="row"><small>En Suisse</small><span style="font-weight:350;font-size:calc(100cqw/2.60)">Masswerk</span></div>
+            <div class="row"><small>En Allemagne</small><span style="font-weight:350;font-size:calc(100cqw/2.60)">Maßwerk</span></div>
           </div>
         </div>
 
@@ -235,8 +242,8 @@ section > .wrap > h2{font-size:clamp(50px,7vw,88px);line-height:1.2}
             <p>Que des droites et des arcs de cercle, comme sur les plans des bâtisseurs. Chaque trait a sa moulure : un sillon creusé au milieu de la pierre.</p>
           </div>
           <div class="demo" aria-label="Règle et compas">
-            <div class="row"><small>Kappel am Albis, l'abbaye</small><span style="font-weight:700;font-size:calc(100cqw/2.60)">Kappel</span></div>
-            <div class="row"><small>Zofingen, la collégiale</small><span style="font-weight:700;font-size:calc(100cqw/2.60)">Zofingen</span></div>
+            <div class="row"><small>Kappel am Albis, l'abbaye</small><span style="font-weight:350;font-size:calc(100cqw/2.60)">Kappel</span></div>
+            <div class="row"><small>Zofingen, la collégiale</small><span style="font-weight:350;font-size:calc(100cqw/2.60)">Zofingen</span></div>
           </div>
         </div>
 
@@ -246,8 +253,8 @@ section > .wrap > h2{font-size:clamp(50px,7vw,88px);line-height:1.2}
             <p>Même texte, mêmes largeurs, même crénage : tu passes de l'une à l'autre, rien ne bouge. La pierre seule convient pour une gravure, un tampon, un vinyle.</p>
           </div>
           <div class="demo" aria-label="Pierre ou vitrail">
-            <div class="row"><small>Pierre</small><span style="font-weight:300;font-size:calc(100cqw/2.60)">Hauterive</span></div>
-            <div class="row"><small>Vitrail</small><span style="font-weight:300;font-size:calc(100cqw/2.60);font-family:'Masswerk Vitrail'">Hauterive</span></div>
+            <div class="row"><small>Pierre</small><span style="font-weight:350;font-size:calc(100cqw/2.60)">Hauterive</span></div>
+            <div class="row"><small>Vitrail</small><span style="font-weight:350;font-size:calc(100cqw/2.60);font-family:'Masswerk Vitrail'">Hauterive</span></div>
           </div>
         </div>
 
@@ -257,8 +264,8 @@ section > .wrap > h2{font-size:clamp(50px,7vw,88px);line-height:1.2}
             <p>A, H, I et Y portent des fleurons qui montent plus haut que les autres lettres. Pour des lignes serrées, <code>ss01</code> les enlève.</p>
           </div>
           <div class="demo" aria-label="Avec ou sans fleurons">
-            <div class="row"><small>Avec</small><span style="font-weight:400;font-size:calc(100cqw/2.60);font-family:'Masswerk Vitrail'">HIYA</span></div>
-            <div class="row"><small>Sans (ss01)</small><span style="font-weight:400;font-size:calc(100cqw/2.60);font-family:'Masswerk Vitrail';font-feature-settings:'ss01' 1">HIYA</span></div>
+            <div class="row"><small>Avec</small><span style="font-weight:350;font-size:calc(100cqw/2.60);font-family:'Masswerk Vitrail'">HIYA</span></div>
+            <div class="row"><small>Sans (ss01)</small><span style="font-weight:350;font-size:calc(100cqw/2.60);font-family:'Masswerk Vitrail';font-feature-settings:'ss01' 1">HIYA</span></div>
           </div>
         </div>
 
@@ -280,10 +287,10 @@ section > .wrap > h2{font-size:clamp(50px,7vw,88px);line-height:1.2}
             <p>Toutes les langues d'Europe en lettres latines. Et quatre ornements : une croix, un quatre-feuilles, une rosace, une fleur de lys.</p>
           </div>
           <div class="demo" aria-label="Les accents, les signes">
-            <div class="row"><small>La basilique de Valère, à Sion</small><span style="font-weight:400;font-size:calc(100cqw/3.07)">Valère</span></div>
-            <div class="row"><small>Arobase, esperluette, paragraphe</small><span style="font-weight:400;font-size:calc(100cqw/3.07)">@ &amp; §</span></div>
-            <div class="row"><small>Monnaies, renvois</small><span style="font-weight:400;font-size:calc(100cqw/3.07)">€ £ ¥ № †</span></div>
-            <div class="row"><small>Les ornements</small><span style="font-weight:400;font-size:calc(100cqw/3.07);font-family:'Masswerk Vitrail'">✠ ❖ ✿ ⚜</span></div>
+            <div class="row"><small>La basilique de Valère, à Sion</small><span style="font-weight:350;font-size:calc(100cqw/3.02)">Valère</span></div>
+            <div class="row"><small>Arobase, esperluette, paragraphe</small><span style="font-weight:350;font-size:calc(100cqw/3.02)">@ &amp; §</span></div>
+            <div class="row"><small>Monnaies, renvois</small><span style="font-weight:350;font-size:calc(100cqw/3.02)">€ £ ¥ № †</span></div>
+            <div class="row"><small>Les ornements</small><span style="font-weight:350;font-size:calc(100cqw/3.02);font-family:'Masswerk Vitrail'">✠ ❖ ✿ ⚜</span></div>
           </div>
         </div>
 
