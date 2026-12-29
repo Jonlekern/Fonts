@@ -5,7 +5,8 @@
 # le blanc ne descend jamais sous min(blanc sans crénage, la moitié du blanc entre deux fûts de n).
 # Les paires corrigées vont dans une sous-table posée devant le crénage existant : rien d'autre ne bouge.
 # Ensuite : refaire le zip, changer la version sur la page, repasser les contrôles.
-import io,sys,glob,os,json,uharfbuzz as hb
+import io,sys,os,unicodedata,uharfbuzz as hb
+QUOTES="’'‘”“\""
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.pointPen import SegmentToPointPen
