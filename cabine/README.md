@@ -34,7 +34,7 @@ Police d'enseigne de LaFleurStudio, **dessinée à neuf**, d'après l'enseigne l
 pip install fonttools skia-pathops brotli pillow
 python3 source/build_all.py            # la variable + Regular + Italic
 python3 -m pytest source/tests -q      # les contrôles
-python3 source/planche.py essai.png "PHOTOS|VEVEY"
+python3 source/planche.py essai.png "PHOTOS|NYUGATI"
 ```
 
 Le moteur est dans `source/` : `formes.py` (blocs, disques, cheveux), `lettres.py`, `signes.py`, `glyphes.py` (assemblage, crénage), `fabrique.py`. Les curseurs déplacent les points du même tracé : tous les états ont les mêmes points. Conséquences : à Hauteur −100, les bandes horizontales sont plus fines que les verticales ; les glitchs sont calculés sur la lettre droite, à hauteur normale, et s'ajoutent tels quels aux autres curseurs.

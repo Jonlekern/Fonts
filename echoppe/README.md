@@ -2,7 +2,7 @@
 
 Gothique brisée de LaFleurStudio, **dessinée à neuf**, avec un outil d'établi à gauche de chaque capitale.
 
-L'échoppe est le burin plat du graveur, et aussi la petite boutique. La police est rangée comme l'établi d'un cabinotier, l'horloger-graveur de Saint-Gervais, à Genève.
+L'échoppe est le burin plat du graveur, et aussi la petite boutique. L'idée vient d'une enseigne d'outils d'orfèvre, vue à Vienne : devant chaque capitale, une pièce détachée. La police est rangée comme l'établi d'un orfèvre.
 
 ## La recette
 
