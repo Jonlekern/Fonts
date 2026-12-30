@@ -70,10 +70,11 @@ def test_dedans():
 def test_couleurs(e):
     f = F['couleur', e]; assert f['COLR'].version == 0 and len(f['CPAL'].palettes) == len(PALETTES) and all(len(p) == len(COUCHES) for p in f['CPAL'].palettes); g = f['glyf']
     for n, l in f['COLR'].ColorLayers.items(): assert all(f['hmtx'][x.name][0] == f['hmtx'][n][0] and g[x.name].numberOfContours for x in l), n
-    assert set(f['COLR'].ColorLayers) >= set(f.getBestCmap().values())-{'space', 'uni00A0'}
+    assert set(f['COLR'].ColorLayers) >= set(f.getBestCmap().values())-{'space', 'uni00A0', 'uni202F'}
 @toutes
 def test_espaces_fines(c):
     m = dict(compose(c, 'A B')); w = m['space']; assert compose(c, 'A !')[1][1] < w and compose(c, 'A !', kern=False)[1][1] == w and compose(c, '« A')[0][1] < compose(c, '« A', kern=False)[0][1]
+    assert compose(c, 'A\u202f!')[1][1] == compose(c, 'A !')[1][1]          # la fine insécable tapée au clavier = l'espace que la fonte resserre toute seule
 @toutes
 def test_turc(c): assert base(noms(c, 'i', langue='tr')[0]) == base(F[c].getBestCmap()[0x130]) and base(noms(c, 'i')[0]) == 'I' and base(noms(c, 'ı', langue='tr')[0]) == 'I'
 @toutes
@@ -82,7 +83,7 @@ def test_noms(c):
 @toutes
 def test_contours(c):
     """des contours fermés, sans croisement, sans miette"""
-    f = F[c]; g = f['glyf']; vides = {n for n in f.getGlyphOrder() if g[n].numberOfContours == 0}; assert vides == {'space', 'uni00A0'}
+    f = F[c]; g = f['glyf']; vides = {n for n in f.getGlyphOrder() if g[n].numberOfContours == 0}; assert vides == {'space', 'uni00A0', 'uni202F'}
     for n in f.getGlyphOrder():
         if n in vides: continue
         co, fin, _ = g[n].getCoordinates(g); d = 0

@@ -71,7 +71,7 @@ class Fonte:
                 T = [n, n+'.b', n+'.c'] if n in CHIFFRES or J.car[n] in REVIENT else [n, n+'.b'] if n in basses else [n]
                 for m, p in zip(T, P[n]['melange']): self.a[m] = p; self.src[m] = n
         if 'I.b' not in self.a: self.a['I.b'], self.src['I.b'] = self.a['I'], 'I'                 # le i, à part du I : en turc il garde son point
-        self.cmap = dict(J.cmap) | {m: n+'.b' if n+'.b' in self.a else n for m, n in J.petite.items()} | {32: 'space', 160: 'uni00A0', 0x131: 'I'}
+        self.cmap = dict(J.cmap) | {m: n+'.b' if n+'.b' in self.a else n for m, n in J.petite.items()} | {32: 'space', 160: 'uni00A0', 0x202F: 'uni202F', 0x131: 'I'}
         self.dx = {n: -J.boite[n].bounds[0]+ESP/2 for n in J.lar}; self.av = {n: round((J.boite[n].bounds[2]-J.boite[n].bounds[0]+ESP)*K) for n in J.lar}; self.lumiere, self.vive = {}, {}
 
     def lueurs(self):
@@ -116,7 +116,7 @@ class Fonte:
         if V:
             tous = [n for n in self.a]; L += [z for s in ('', '.b', '.c') for z in (f'lookup VERS{s.upper().replace(".", "_") or "_A"} {{', *[f'  sub {n+x} by {n+s};' for n in V for x in ('', '.b', '.c') if x != s], f'}} VERS{s.upper().replace(".", "_") or "_A"};')]+['feature calt {']          # un tour à trois : la lumière qui suit celle de la même lettre, juste avant
             for n in V:
-                T = [n, n+'.b', n+'.c']; L.append(f'  @T_{n} = [{" ".join(T)}];'); L.append(f'  @N_{n} = [{" ".join(x for x in tous if x not in T)} space uni00A0];')
+                T = [n, n+'.b', n+'.c']; L.append(f'  @T_{n} = [{" ".join(T)}];'); L.append(f'  @N_{n} = [{" ".join(x for x in tous if x not in T)} space uni00A0 uni202F];')
                 L += [f"  lookup REVIENT_{n} {{"]+[f"    sub {v} {('@N_'+n+' ')*d}@T_{n}' lookup {w};" for v, w in zip(T, ('VERS_B', 'VERS_C', 'VERS_A')) for d in range(7)]+[f'  }} REVIENT_{n};']
             L.append('} calt;')
         c = self.J.cmap; e = -round(FINE*K); L += ['feature kern {', f'  pos [space uni00A0] [{" ".join(c[ord(x)] for x in ";:!?»›%‰€")}] {e};', f'  pos [{c[0xAB]} {c[0x2039]}] [space uni00A0] {e};', '} kern;']       # l'espace fine de la typographie française
@@ -124,7 +124,7 @@ class Fonte:
 
     def fonte(self, sorte):
         G, C = getattr(self, sorte)(); nd = Stylo(0); nd.forme(box(ESP/2, -M, 400, H+M).difference(box(ESP/2+BORD, -M+BORD, 400-BORD, H+M-BORD))); vide = TTGlyphPen(None).glyph
-        gl = {'.notdef': nd.glyphe(), 'space': vide(), 'uni00A0': vide()} | {n: G[n] for n in self.a} | {n: g for n, g in G.items() if n not in self.a}; ch = {'.notdef': round(408*K), 'space': round(MOT*K), 'uni00A0': round(MOT*K)} | {n: self.av[self.src[n]] for n in self.a}
+        gl = {'.notdef': nd.glyphe(), 'space': vide(), 'uni00A0': vide(), 'uni202F': vide()} | {n: G[n] for n in self.a} | {n: g for n, g in G.items() if n not in self.a}; ch = {'.notdef': round(408*K), 'space': round(MOT*K), 'uni00A0': round(MOT*K), 'uni202F': round(MOT*K)-round(FINE*K)} | {n: self.av[self.src[n]] for n in self.a}
         for n, l in C.items():
             for x, _ in l: ch.setdefault(x, ch[n])
         fb = FontBuilder(UPM, isTTF=True); fb.setupGlyphOrder(list(gl)); fb.setupCharacterMap(self.cmap); fb.setupGlyf(gl); g = fb.font['glyf']; e, famille = self.ecl, NOM+SORTES[sorte]; ps = f'{famille.replace(" ", "")}-{e}'; base = e == 'Lustre'
