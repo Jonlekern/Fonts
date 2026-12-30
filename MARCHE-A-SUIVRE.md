@@ -90,6 +90,11 @@ Pour une police faite pour écrire le russe (comme ШКВАЛ) :
   - Une police expérimentale porte aussi sa ou ses sous-catégories dans `data-sub` : `mecanique`, `matiere`, `construction`, `memoire`, `mouvement`. On met à jour les compteurs de « Expérimental » et des sous-catégories touchées.
 - Puis `python3 outils/accueil.py` : l'accueil charge des versions réduites des polices (seulement les lettres des cartes, dans `shared/accueil/`). À relancer après chaque changement de carte, sinon une lettre nouvelle s'affiche dans la police du système.
 - Une ligne dans le tableau du `README.md`.
+- Après chaque fabrication, trois retouches sur les fichiers livrés (elles ne sont pas dans les fabriques, donc une police refaite les perd) :
+  - `python3 outils/crenage.py police/fonts/otf/*.otf` : desserre les paires que le crénage colle (« peut-être », « Fleur », « fîmes »). Pas pour les polices larges comme Calebard : là, on regarde à l'œil.
+  - `python3 outils/livraison.py --woff2 police` : refait les WOFF2 depuis les OTF/TTF.
+  - `python3 outils/insecables.py police/fonts/*/*` : ajoute l'espace insécable et la fine insécable.
+  - `python3 outils/livraison.py` : version + 0.001 dans chaque fichier modifié, sur la page, dans le README et dans les zips.
 - Rien ne déborde : on mesure sur ordi (1280 px) et sur téléphone (390 px). Si un mot ne rentre pas, on baisse la taille, on ne coupe pas le mot.
 - Pas d'emoji style Apple sur le site. Adresse publique : info@lafleurstudio.ch.
 
