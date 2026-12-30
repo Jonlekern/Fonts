@@ -1,6 +1,6 @@
 # L'accueil, en léger : chaque police des cartes réduite aux seules lettres que la page affiche.
-#   python3 outils/accueil.py              (tout)
-#   python3 outils/accueil.py --largeurs   (seulement la largeur des noms)
+#   python3 outils/unplugged.py              (tout)
+#   python3 outils/unplugged.py --largeurs   (seulement la largeur des noms)
 # À relancer après chaque changement de carte (nouvelle police, nouveau nom, nouvel exemple).
 # Les versions réduites vont dans shared/accueil/ ; index.html pointe dessus. Les pages des polices et les téléchargements gardent les fichiers complets.
 import os, re, sys, glob, json, subprocess, socket, threading, http.server, functools, tempfile
@@ -25,12 +25,12 @@ def navigateur(script):
 
 def textes():
     """{pile de polices|graisse|style: caractères}"""
-    return navigateur('accueil-textes.js')
+    return navigateur('unplugged-textes.js')
 
 def largeurs():
     """écrit dans chaque carte la largeur de son nom (--l) : sur téléphone, la feuille de style en tire la bonne taille tout de suite, avant que la police arrive.
     Et le réglage du sous-titre (--e) : dans la police d'attente, il prend déjà la place de la vraie, donc la page ne saute pas"""
-    L = navigateur('accueil-largeurs.js'); html = open(IDX).read()
+    L = navigateur('unplugged-largeurs.js'); html = open(IDX).read()
     for classe, var, k in (('name', '--l', 0), ('sample', '--e', 2)):
         i = iter(L)
         def pose(m):

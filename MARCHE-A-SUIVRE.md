@@ -34,8 +34,8 @@ Comment on fait une police LaFleurStudio, de l'idée à la mise en ligne. Chaque
 Tous, sur chaque fichier, avant de montrer et avant de publier :
 
 1. **fontbakery** `check-universal` : 0 erreur, 0 avertissement.
-2. **Le détecteur** : `python3 outils/defauts.py police.otf 5 defauts.json` cherche les échardes (encre trop fine), les fentes (blanc trop étroit qui entre dans l'encre) et les marches (petit zigzag dans un contour). Puis `python3 outils/zooms.py police.otf defauts.json planche` fait un gros plan de chaque endroit touché.
-3. **La loupe sur chaque lettre** : `python3 outils/loupe.py police.otf dossier`. Voir la section suivante : c'est la plus importante.
+2. **Le détecteur** : `python3 outils/negative_creep.py police.otf 5 defauts.json` cherche les échardes (encre trop fine), les fentes (blanc trop étroit qui entre dans l'encre) et les marches (petit zigzag dans un contour). Puis `python3 outils/come_as_you_are.py police.otf defauts.json planche` fait un gros plan de chaque endroit touché.
+3. **La loupe sur chaque lettre** : `python3 outils/in_bloom.py police.otf dossier`. Voir la section suivante : c'est la plus importante.
 4. **Le vrai texte** : la police sur sa page, sur ordi et sur téléphone (390 px), en mode clair et sombre.
 
 ## 6. La loupe sur chaque lettre : indispensable
@@ -62,10 +62,10 @@ Tous, sur chaque fichier, avant de montrer et avant de publier :
 
 ### Comment
 
-1. `python3 outils/loupe.py police.otf dossier` : toutes les lettres en grand, 6 par planche. Pour quelques lettres seulement : `python3 outils/loupe.py police.otf dossier a g Q é ß`.
+1. `python3 outils/in_bloom.py police.otf dossier` : toutes les lettres en grand, 6 par planche. Pour quelques lettres seulement : `python3 outils/in_bloom.py police.otf dossier a g Q é ß`.
 2. On regarde **chaque case** : les bords, les jonctions, les bouts, les blancs intérieurs, les accents.
 3. On le fait pour **chaque graisse et chaque style**, surtout la plus fine et la plus grasse.
-4. Sur chaque défaut, on zoome encore avec `outils/zooms.py`, on corrige dans `source/`, on refabrique, et **on repasse la loupe sur toute la police**.
+4. Sur chaque défaut, on zoome encore avec `outils/come_as_you_are.py`, on corrige dans `source/`, on refabrique, et **on repasse la loupe sur toute la police**.
 5. On ne montre une police que quand la loupe ne trouve plus rien.
 
 ## Les polices russes
@@ -88,14 +88,14 @@ Pour une police faite pour écrire le russe (comme ШКВАЛ) :
   - les sous-titres ne changent pas une fois validés.
 - La carte sur l'accueil `index.html` : le nom, l'exemple, la famille pour le filtre (`data-fam`), à sa place dans l'ordre.
   - Une police expérimentale porte aussi sa ou ses sous-catégories dans `data-sub` : `mecanique`, `matiere`, `construction`, `memoire`, `mouvement`. On met à jour les compteurs de « Expérimental » et des sous-catégories touchées.
-- Puis `python3 outils/accueil.py` : l'accueil charge des versions réduites des polices (seulement les lettres des cartes, dans `shared/accueil/`). À relancer après chaque changement de carte, sinon une lettre nouvelle s'affiche dans la police du système.
+- Puis `python3 outils/unplugged.py` : l'accueil charge des versions réduites des polices (seulement les lettres des cartes, dans `shared/accueil/`). À relancer après chaque changement de carte, sinon une lettre nouvelle s'affiche dans la police du système.
 - Une ligne dans le tableau du `README.md`.
 - Après chaque fabrication, trois retouches sur les fichiers livrés (elles ne sont pas dans les fabriques, donc une police refaite les perd) :
-  - `python3 outils/crenage.py police/fonts/otf/*.otf` : desserre les paires que le crénage colle (« peut-être », « Fleur », « fîmes »). Pas pour les polices larges comme Calebard : là, on regarde à l'œil.
-  - `python3 outils/livraison.py --woff2 police` : refait les WOFF2 depuis les OTF/TTF.
-  - `python3 outils/insecables.py police/fonts/*/*` : ajoute l'espace insécable et la fine insécable.
-  - `python3 outils/livraison.py` : version + 0.001 dans chaque fichier modifié, sur la page, dans le README et dans les zips.
-- Rien ne déborde : on mesure sur ordi (1280 px) et sur téléphone (390 px). Si un mot ne rentre pas, on baisse la taille, on ne coupe pas le mot.
+  - `python3 outils/stay_away.py police/fonts/otf/*.otf` : desserre les paires que le crénage colle (« peut-être », « Fleur », « fîmes »). Pas pour les polices larges comme Calebard : là, on regarde à l'œil.
+  - `python3 outils/breed.py --woff2 police` : refait les WOFF2 depuis les OTF/TTF.
+  - `python3 outils/endless_nameless.py police/fonts/*/*` : ajoute l'espace insécable et la fine insécable.
+  - `python3 outils/breed.py` : version + 0.001 dans chaque fichier modifié, sur la page, dans le README et dans les zips.
+- Rien ne déborde : on mesure sur ordi (1280 px) et sur téléphone (390 px). `node outils/lithium.js police/` le fait sur la page, `node outils/lithium.js` sur l'accueil, et `node outils/radio_friendly_unit_shifter.js police/` essaie tous les curseurs. Si un mot ne rentre pas, on baisse la taille, on ne coupe pas le mot.
 - Pas d'emoji style Apple sur le site. Adresse publique : info@lafleurstudio.ch.
 
 ## 8. La mise en ligne

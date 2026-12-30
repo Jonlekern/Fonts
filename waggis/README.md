@@ -65,7 +65,7 @@ Il faut Python 3 et les modules fontTools, shapely, numpy et brotli (plus uharfb
 
 - fontbakery `check-universal`, fichier par fichier. La fonte en couleur : 0 erreur, 1 avertissement (le nombre de contours n'est pas celui d'une police ordinaire : c'est le dessin).
 - Les plaques : les accents tapés seuls n'ont pas de plaque noire, et l'anneau et la virgule souscrite n'ont pas de rouge. Une plaque seule a donc des signes vides, et fontbakery les compte en erreur (1 pour Waggis Plaque, 1 pour Waggis Aplat, 0 pour Waggis Lettre). Aucun signe n'est vide sur toutes les plaques.
-- Détecteur du dépôt (`outils/defauts.py`), sur les trois plaques : 0 fente, 0 écharde.
+- Détecteur du dépôt (`outils/negative_creep.py`), sur les trois plaques : 0 fente, 0 écharde.
 
 ## Licence
 

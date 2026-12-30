@@ -56,7 +56,7 @@ Les tags sont en capitales parce que ce sont des axes maison (pas des axes enreg
 - Une table **STAT** et des **instances nommées** : Droite, Course, Bandes, Course Bandes, Glitch, Course Glitch.
 - Les instances fixes sont exportées en OTF/TTF pour les logiciels sans variable.
 - Les fichiers : `Guepard[VITE,BAND].ttf` + WOFF2, les fixes, le zip, `OFL.txt` (copyright Danfo Project Authors + LaFleurStudio), le README et la page `guepard/index.html` avec les curseurs, sur le modèle des autres pages (`shared/specimen.js`).
-- La carte d'accueil est ajoutée, puis `outils/accueil.py` est relancé.
+- La carte d'accueil est ajoutée, puis `outils/unplugged.py` est relancé.
 - Contrôles : fontbakery `check-universal`, et un rendu en grille (VITE × BAND) pour vérifier qu'aucune lettre ne casse.
 
 ## Ce qui reste au fabricant

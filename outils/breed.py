@@ -1,6 +1,6 @@
-# Après une retouche des fichiers livrés (outils/crenage.py, outils/insecables.py, outils/apostrophes.py) :
-#   python3 outils/livraison.py --woff2 police ...   refait les WOFF2 de ces polices depuis leurs OTF/TTF (après crenage.py)
-#   python3 outils/livraison.py                      pour chaque fichier de police modifié depuis le dernier commit :
+# Après une retouche des fichiers livrés (outils/stay_away.py, outils/endless_nameless.py, outils/something_in_the_way.py) :
+#   python3 outils/breed.py --woff2 police ...   refait les WOFF2 de ces polices depuis leurs OTF/TTF (après stay_away.py)
+#   python3 outils/breed.py                      pour chaque fichier de police modifié depuis le dernier commit :
 #                                                    version + 0.001 (noms 3 et 5, head), puis la page, le README et les zips de sa police
 import sys,os,re,glob,subprocess,zipfile
 from fontTools.ttLib import TTFont

@@ -1,4 +1,4 @@
-# Planche de gros plans : python3 zooms.py police.otf defauts.json sortie_prefixe [types] [glyphes...]
+# Planche de gros plans : python3 come_as_you_are.py police.otf defauts.json sortie_prefixe [types] [glyphes...]
 import sys, json, math
 from PIL import Image, ImageDraw, ImageFont, ImageChops
 from fontTools.ttLib import TTFont

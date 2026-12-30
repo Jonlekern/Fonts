@@ -62,7 +62,7 @@ Il faut Python 3 et les modules fontTools, shapely, numpy et brotli (plus uharfb
 
 - fontbakery `check-universal`, fichier par fichier. La fonte en couleur : 0 erreur, 1 avertissement (le nombre de contours n'est pas celui d'une police ordinaire : c'est le dessin).
 - Les plaques : les points et les tout petits signes n'ont pas de filet rouge. Une plaque seule a donc des signes vides, et fontbakery les compte en erreur (2 pour Pingu Aplat, 0 pour Pingu Trait). Aucun signe n'est vide sur toutes les plaques.
-- Détecteur du dépôt (`outils/defauts.py`), sur les deux plaques : 0 fente, 0 écharde.
+- Détecteur du dépôt (`outils/negative_creep.py`), sur les deux plaques : 0 fente, 0 écharde.
 
 ## Licence
 

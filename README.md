@@ -72,7 +72,7 @@ index.html              Catalogue des polices (page d'accueil du site)
 shared/
   site.css              Styles communs à toutes les pages
   specimen.js           Spécimen commun : graisses, testeur, caractères
-  accueil/              Polices de l'accueil réduites aux lettres des cartes (outils/accueil.py)
+  accueil/              Polices de l'accueil réduites aux lettres des cartes (outils/unplugged.py)
 calebard/, falsard/,    Un dossier par police
 clebard/, malabard/,
 dihedron-008/, nexum/,
@@ -89,7 +89,7 @@ drastic-sans/, ballastline/, anisotrope/, isoslab/, isocircle/, laminar/, shearl
   fonts/woff2/          Polices pour le web
   images/               Images de la page
   source/               Scripts de fabrication
-outils/                 La loupe (loupe.py), le détecteur de défauts (defauts.py) et les gros plans (zooms.py)
+outils/                 Les outils communs : contrôles, crénage, accueil, pages (la liste est dans outils/README.md)
 MOTS.md                 Les mots d'exemple déjà pris, police par police
 MARCHE-A-SUIVRE.md      Comment on fait une police, de l'idée à la mise en ligne
 ```

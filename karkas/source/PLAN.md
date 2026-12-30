@@ -81,7 +81,7 @@ Capitales russes А–Я et Ё dans le même dessin, minuscules sur les mêmes g
 ## Les contrôles
 
 - fontbakery `check-universal` sur chaque fichier.
-- `outils/defauts.py` puis `outils/zooms.py`.
+- `outils/negative_creep.py` puis `outils/come_as_you_are.py`.
 - La loupe sur toutes les lettres et toutes les ligatures, dans les 3 graisses.
 - La page à 1280 px et 390 px, clair et sombre.
 

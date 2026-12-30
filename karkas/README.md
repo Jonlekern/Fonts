@@ -65,7 +65,7 @@ Il faut Python 3 avec fontTools et skia-pathops.
 ## Les contrôles
 
 - fontbakery `check-universal` : 0 erreur, 0 avertissement sur les 3 fichiers.
-- `outils/defauts.py` : il signale les angles aigus des obliques (pointe d'encre, pointe de blanc) et le décrochement voulu du B. Ils font partie du dessin : pas d'écharde, de fente ni de marche accidentelle.
+- `outils/negative_creep.py` : il signale les angles aigus des obliques (pointe d'encre, pointe de blanc) et le décrochement voulu du B. Ils font partie du dessin : pas d'écharde, de fente ni de marche accidentelle.
 
 ## Licence
 

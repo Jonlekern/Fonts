@@ -1,5 +1,5 @@
 # Le crénage autour des apostrophes et des guillemets hauts (’ ' ‘ ” “ ").
-#   python3 outils/apostrophes.py police/fonts/otf/*.otf
+#   python3 outils/something_in_the_way.py police/fonts/otf/*.otf
 # Pour une police dont on n'a plus la fabrique : corrige les OTF sur place, refait les WOFF2, passe la version à 1.001.
 # Règle : entre une lettre et le signe (prolongé vers le bas d'une demi-hauteur d'x, pour compter aussi la lettre qui se glisse dessous),
 # le blanc ne descend jamais sous min(blanc sans crénage, la moitié du blanc entre deux fûts de n).

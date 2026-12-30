@@ -1,4 +1,4 @@
-// Pour chaque police de l'accueil : le texte qu'elle affiche (toutes les cartes, téléphone et ordi, clair et sombre). Appelé par outils/accueil.py.
+// Pour chaque police de l'accueil : le texte qu'elle affiche (toutes les cartes, téléphone et ordi, clair et sombre). Appelé par outils/unplugged.py.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const out = {};

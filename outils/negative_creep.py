@@ -2,7 +2,7 @@
 #  - écharde : morceau d'encre plus fin que 2r (ouverture morphologique)
 #  - fente   : blanc plus étroit que 2r qui entre dans l'encre (fermeture morphologique)
 #  - marche  : petit segment droit entre deux bords parallèles (zigzag)
-# python3 defauts.py police.otf [r] [sortie.json] [glyphes...]   (sans liste : tous les glyphes)
+# python3 negative_creep.py police.otf [r] [sortie.json] [glyphes...]   (sans liste : tous les glyphes)
 import sys, math, json
 import numpy as np
 from scipy import ndimage as ndi

@@ -1,5 +1,5 @@
 // Pour chaque carte, en « em » : la largeur du nom dans sa vraie police (--l), et de combien serrer ou écarter chaque lettre du sous-titre,
-// dans la police d'attente, pour qu'il prenne la même place que dans la vraie (--e). Appelé par outils/accueil.py, qui les écrit dans la page.
+// dans la police d'attente, pour qu'il prenne la même place que dans la vraie (--e). Appelé par outils/unplugged.py, qui les écrit dans la page.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 900 } });

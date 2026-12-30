@@ -101,10 +101,10 @@ Pour le crénage : dans le master VITE 100, chaque valeur GPOS de paire est mult
 
 ### Tâche 7 : la page, le README et la carte d'accueil
 
-**Fichiers :** créer `guepard/index.html` (sur le modèle de `karkas/index.html`, avec `shared/specimen.js`) et `guepard/README.md` (sur le modèle de `karkas-classic/README.md`) ; modifier `index.html` (la carte), le tableau de `README.md` et `shared/accueil/` (via `python3 outils/accueil.py`).
+**Fichiers :** créer `guepard/index.html` (sur le modèle de `karkas/index.html`, avec `shared/specimen.js`) et `guepard/README.md` (sur le modèle de `karkas-classic/README.md`) ; modifier `index.html` (la carte), le tableau de `README.md` et `shared/accueil/` (via `python3 outils/unplugged.py`).
 
 La page a deux curseurs, Vitesse et Bandes, qui pilotent `font-variation-settings` dans le testeur et les grands titres. Elle a aussi des boutons pour les 6 instances. Le texte est en français, et les exemples sont sport 70s.
 
 - [ ] Rendu Playwright de la page (bureau + 390 px, clair + sombre), regardé : rien ne déborde.
-- [ ] `outils/accueil.py` relancé, et la carte vérifiée.
+- [ ] `outils/unplugged.py` relancé, et la carte vérifiée.
 - [ ] Commit. On attend « Pousse ».

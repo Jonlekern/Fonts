@@ -1,6 +1,6 @@
 # La loupe : chaque lettre de la police, en très grand, sur des planches.
 #
-#   python3 outils/loupe.py police.otf dossier_sortie [glyphes...]
+#   python3 outils/in_bloom.py police.otf dossier_sortie [glyphes...]
 #
 # Sans liste, toutes les lettres de la police y passent. Avec une liste : des noms de glyphes ou les lettres elles-mêmes.
 # Chaque case montre une lettre en noir, entourée de sa chasse (traits gris) et de la ligne de base.

@@ -1,14 +1,14 @@
 # Le crénage qui colle deux signes (« peut-être » lu « peutêtre », le F soudé au l, le î qui cogne le F).
-#   python3 outils/crenage.py police/fonts/otf/*.otf             corrige sur place
-#   python3 outils/crenage.py --mesure police/fonts/otf/*.otf    compte seulement
+#   python3 outils/stay_away.py police/fonts/otf/*.otf             corrige sur place
+#   python3 outils/stay_away.py --mesure police/fonts/otf/*.otf    compte seulement
 # Pour chaque paire de signes que le crénage rapproche : si l'encre des deux arrive à moins d'un cinquième du blanc
 # entre deux n (20 millièmes de cadratin au plus), on desserre jusqu'aux deux cinquièmes de ce blanc (40 millièmes au plus),
 # sans jamais dépasser le blanc de la police sans crénage.
 # Les retouches vont dans une table ajoutée après le crénage existant : aucune autre paire ne bouge.
-# Ne touche ni aux WOFF2 ni à la version : voir outils/livraison.py.
+# Ne touche ni aux WOFF2 ni à la version : voir outils/breed.py.
 import sys,os,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from apostrophes import F
+from something_in_the_way import F
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.otlLib.builder import buildPairPosGlyphs,buildValue
 from shapely import affinity

@@ -1,8 +1,8 @@
 # Les espaces insécables qui manquent : U+00A0 (insécable) et U+202F (fine insécable, celle d'avant ; ! ? »).
-#   python3 outils/insecables.py police/fonts/*/*        ajoute sur place, dans chaque fichier (OTF, TTF, WOFF2, variable)
+#   python3 outils/endless_nameless.py police/fonts/*/*        ajoute sur place, dans chaque fichier (OTF, TTF, WOFF2, variable)
 # U+00A0 : le même dessin que l'espace. U+202F : l'espace fine de la police si elle en a une (U+2009) ;
 # sinon un signe neuf « uni202F », vide, large de 6 dixièmes de l'espace. Chasse fixe et polices en photo : le même dessin que l'espace.
-# Ne touche pas à la version : voir outils/livraison.py.
+# Ne touche pas à la version : voir outils/breed.py.
 import sys,os
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import Glyph

@@ -5,7 +5,7 @@
 (() => {
   const RULES = [
     ['.hero h1, .hero .titres span', el => el.closest('.wrap')],
-    ['.font-card .name:not([style*="--l:"])', el => el]     // accueil : une carte dont la largeur du nom n'est pas encore écrite (outils/accueil.py l'écrit, et la feuille de style fait le reste)
+    ['.font-card .name:not([style*="--l:"])', el => el]     // accueil : une carte dont la largeur du nom n'est pas encore écrite (outils/unplugged.py l'écrit, et la feuille de style fait le reste)
   ];
   const widest = el => {
     const r = document.createRange(); r.selectNodeContents(el);

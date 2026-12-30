@@ -13,7 +13,7 @@
 <style>
 /* chargement différé : une carte loin de l'écran attend dans la police du système ; sa police ne se télécharge qu'à son approche */
 .paresse .font-card:not(.prete) .name,.paresse .font-card:not(.prete) .sample{font-family:var(--sans) !important}
-/* caché en attendant, et déjà à la bonne place : --e (écrit par outils/accueil.py) donne au sous-titre la largeur qu'il aura dans sa vraie police */
+/* caché en attendant, et déjà à la bonne place : --e (écrit par outils/unplugged.py) donne au sous-titre la largeur qu'il aura dans sa vraie police */
 .paresse .font-card:not(.prete) .sample{letter-spacing:calc(var(--e,0)*1em)}
 @font-face{font-family:"Calebard";font-weight:400;font-display:swap;src:url(shared/accueil/Calebard-Regular.woff2) format("woff2")}
 @font-face{font-family:"Calebard";font-weight:500;font-display:swap;src:url(shared/accueil/Calebard-Medium.woff2) format("woff2")}
@@ -138,7 +138,7 @@
 .font-card{grid-template-rows:1fr auto auto}
 .font-card .name{align-self:center}
 @media (max-width:700px){.font-card{grid-template-columns:minmax(0,1fr)}}
-/* téléphone : le nom touche les deux bords de sa carte. --l est sa largeur dans sa vraie police (écrite par outils/accueil.py) : la taille est juste avant même que la police arrive */
+/* téléphone : le nom touche les deux bords de sa carte. --l est sa largeur dans sa vraie police (écrite par outils/unplugged.py) : la taille est juste avant même que la police arrive */
 @media (max-width:700px){.font-card .name[style*="--l:"]{font-size:min(260px,calc((100vw - 2*var(--gutter) - 2*clamp(20px,3vw,36px) - 2px)*.97/var(--l))) !important}}
 /* un nom ne se montre que dans sa vraie police */
 .font-card .name,.font-card .sample{transition:opacity .2s}
