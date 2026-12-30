@@ -87,7 +87,7 @@ Pour une police faite pour écrire le russe (comme ШКВАЛ) :
   - les mots d'exemple pris dans **`MOTS.md`** : un canton suisse par police, Bienne pour les polices biennoises, le même mot dans chaque boîte qui compare des graisses, jamais un mot déjà pris ;
   - les sous-titres ne changent pas une fois validés.
 - La carte sur l'accueil `index.html` : le nom, l'exemple, la famille pour le filtre (`data-fam`), à sa place dans l'ordre.
-  - Une police expérimentale porte aussi sa ou ses sous-catégories dans `data-sub` : `mecanique`, `matiere`, `construction`, `memoire`, `mouvement`. On met à jour les compteurs de « Expérimental » et des sous-catégories touchées.
+  - Une police expérimentale porte aussi sa ou ses sous-catégories dans `data-sub` : `mecanique`, `matiere`, `serigraphie`, `construction`, `memoire`, `mouvement`. On met à jour les compteurs de « Expérimental » et des sous-catégories touchées.
 - Puis `python3 outils/unplugged.py` : l'accueil charge des versions réduites des polices (seulement les lettres des cartes, dans `shared/accueil/`). À relancer après chaque changement de carte, sinon une lettre nouvelle s'affiche dans la police du système.
 - Une ligne dans le tableau du `README.md`.
 - Après chaque fabrication, trois retouches sur les fichiers livrés (elles ne sont pas dans les fabriques, donc une police refaite les perd) :
