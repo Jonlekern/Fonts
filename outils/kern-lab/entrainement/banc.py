@@ -1,0 +1,397 @@
+"""
+Le banc d'essai : l'œil face à ce qu'on peut faire tourner à côté de lui.
+
+    python3 banc.py fontforge DOSSIER   le crénage automatique de FontForge sur chaque police de maître
+    python3 banc.py juge DOSSIER        le tableau comparatif (après « entraine.py epreuve »)
+    python3 banc.py outil DOSSIER       l'outil entier, mise au propre comprise, sur des polices jamais vues
+
+Tout le monde est jugé sur les mêmes paires, contre le crénage du dessinateur,
+et passe par la même mise au propre que l'outil (rien sous 12 millièmes de
+cadratin, arrondi à 5).
+
+  aucun crénage         ne rien faire
+  FontForge, calibré    font.autoKern, la séparation réglée pour que nn et HH
+                        restent à zéro : ce que ferait un utilisateur soigneux,
+                        sans rien savoir du dessinateur
+  FontForge, au mieux   la séparation qui colle le plus au dessinateur, police
+                        par police, en ne gardant au besoin que les
+                        rapprochements : un réglage qu'on ne peut pas trouver en
+                        vrai, c'est le plafond de FontForge
+  consensus des lettres la moyenne de ce que les autres familles ont posé sur la
+                        même paire de lettres, recopiée sans regarder le dessin
+  l'œil, à l'aveugle    Kern Lab sur une famille qu'il n'a jamais vue,
+                        réglé comme le maître médian
+  l'œil, habitudes      le même, à qui l'on dit quelle part des paires ce
+  connues               dessinateur crène, et de combien
+
+FontForge règle son crénage par une « séparation » ; ses valeurs suivent la
+séparation à l'unité près (une unité de séparation en plus, une unité de crénage
+en plus), si bien qu'un seul passage suffit : on décale ensuite.
+"""
+import io
+import json
+import os
+import pickle
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+
+import numpy as np
+from fontTools.ttLib import TTFont
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import entraine  # noqa: E402
+from entraine import Jeu, affiche, bilan, comme_l_outil  # noqa: E402
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+ILLISIBLE = 32767  # dans maitres.pkl : une paire que la police n'a pas laissé lire
+ENTIER_SANS_GARDE_FOUS = "5. l'outil entier, sans les garde-fous du dépôt, à l'aveugle"
+ENTIER = "6. l'outil entier, garde-fous compris, à l'aveugle"
+
+
+# ---------------------------------------------------------------------------
+# FontForge
+# ---------------------------------------------------------------------------
+def fontforge(travail):
+    with open(os.path.join(travail, "polices.json"), encoding="utf-8") as entree:
+        fiches = json.load(entree)
+    with open(os.path.join(travail, "maitres.pkl"), "rb") as entree:
+        fut_a_fut = {(p["fam"], p["ecr"], p["poids"], p["style"]): p["V"]["d"] for p in pickle.load(entree)}
+    os.makedirs(os.path.join(travail, "fontforge"), exist_ok=True)
+
+    def une(numero):
+        fiche = fiches[numero]
+        sortie = os.path.join(travail, "fontforge", f"{numero}.json")
+        if os.path.exists(sortie):
+            return None
+        cle = (fiche["fam"], fiche["ecr"], fiche["poids"], fiche["style"])
+        source = os.path.join(
+            travail, "x", fiche["fam"], "package", "files",
+            f"{fiche['fam']}-{fiche['ecr']}-{fiche['poids']}-{fiche['style']}.woff2",
+        )
+        try:
+            police = TTFont(source)
+            police.flavor = None  # FontForge lit mieux un fichier nu qu'un WOFF2
+            nue = os.path.join(travail, "fontforge", f"{numero}." + ("otf" if "CFF " in police else "ttf"))
+            police.save(nue)
+            signes = os.path.join(travail, "fontforge", f"{numero}.txt")
+            with io.open(signes, "w", encoding="utf-8") as fichier:
+                fichier.write(fiche["chars"])
+            separation = max(1, round(0.45 * fut_a_fut[cle]))
+            passe = subprocess.run(
+                ["fontforge", "-lang=py", "-script", os.path.join(ICI, "fontforge_crenage.py"), nue, sortie, str(separation), signes],
+                capture_output=True,
+                timeout=600,
+            )
+            os.remove(nue)
+            os.remove(signes)
+            return None if os.path.exists(sortie) else passe.stderr.decode(errors="replace")[-200:]
+        except Exception as erreur:
+            return repr(erreur)[:200]
+
+    with ThreadPoolExecutor(os.cpu_count()) as fils:
+        for numero, souci in enumerate(fils.map(une, range(len(fiches)))):
+            if souci:
+                print("raté", numero, fiches[numero]["fam"], souci, flush=True)
+    print("polices passées par FontForge :", len([f for f in os.listdir(os.path.join(travail, "fontforge")) if f.endswith(".json")]))
+
+
+def valeurs_de_fontforge(travail, jeu):
+    """Pour chaque exemple : la valeur de FontForge calibrée (nn et HH à zéro),
+    en millièmes de cadratin, et si FontForge a donné une valeur à la paire."""
+    valeur = np.zeros(jeu.n, np.float32)
+    donnee = np.zeros(jeu.n, bool)
+    for numero, fiche in enumerate(jeu.fiches):
+        with open(os.path.join(travail, "fontforge", f"{numero}.json"), encoding="utf-8") as entree:
+            paires = json.load(entree)["paires"]
+        place = {signe: k for k, signe in enumerate(fiche["chars"])}
+        table = np.zeros((len(place), len(place)), np.float32)
+        presente = np.zeros(table.shape, bool)
+        for paire, v in paires.items():
+            table[place[paire[0]], place[paire[1]]] = v
+            presente[place[paire[0]], place[paire[1]]] = True
+        droits = ("nn", "HH") if fiche["ecr"] == "latin" else ("нн", "НН")
+        table -= np.where(presente, (paires.get(droits[0], 0) + paires.get(droits[1], 0)) / 2, 0)
+        de_la_police = jeu.police == numero
+        valeur[de_la_police] = table[jeu.premier[de_la_police], jeu.second[de_la_police]] * 1000 / fiche["upm"]
+        donnee[de_la_police] = presente[jeu.premier[de_la_police], jeu.second[de_la_police]]
+    return valeur, donnee
+
+
+def fontforge_au_mieux(jeu, valeur, donnee):
+    """Police par police, le décalage (et le choix de ne garder que les
+    rapprochements) qui colle le plus au dessinateur."""
+    mieux = np.zeros(jeu.n, np.float32)
+    pose = jeu.y * jeu.echelle
+    for numero in range(len(jeu.fiches)):
+        s = jeu.police == numero
+        poids = jeu.poids[s] * jeu.vu[s] + 1e-12
+        record = None
+        for decalage in range(-60, 405, 5):
+            for rapproche_seulement in (False, True):
+                essai = valeur[s] + decalage
+                if rapproche_seulement:
+                    essai = np.minimum(essai, 0)
+                essai = comme_l_outil(np.where(donnee[s], essai, 0))
+                erreur = np.average(np.abs(essai - pose[s]), weights=poids)
+                if record is None or erreur < record[0]:
+                    record = (erreur, essai)
+        mieux[s] = record[1]
+    return mieux
+
+
+# ---------------------------------------------------------------------------
+# Le consensus des lettres
+# ---------------------------------------------------------------------------
+def consensus_des_lettres(jeu):
+    """Pour chaque exemple : la moyenne de ce que les familles des autres plis
+    ont posé sur la même paire de signes (en hauteurs d'x)."""
+    tous = sorted({c for fiche in jeu.fiches for c in fiche["chars"]})
+    rang = {c: k for k, c in enumerate(tous)}
+    rangs = [np.array([rang[c] for c in fiche["chars"]]) for fiche in jeu.fiches]
+    a = np.zeros(jeu.n, int)
+    b = np.zeros(jeu.n, int)
+    for numero in range(len(jeu.fiches)):
+        s = jeu.police == numero
+        a[s] = rangs[numero][jeu.premier[s]]
+        b[s] = rangs[numero][jeu.second[s]]
+
+    propose = np.zeros(jeu.n, np.float32)
+    for pli in range(entraine.NB_PLIS):
+        apprend = (jeu.pli != pli) & jeu.vu
+        somme = np.zeros((len(tous), len(tous)))
+        poids = np.zeros((len(tous), len(tous)))
+        np.add.at(somme, (a[apprend], b[apprend]), jeu.y[apprend] * jeu.poids[apprend])
+        np.add.at(poids, (a[apprend], b[apprend]), jeu.poids[apprend])
+        moyenne = somme / np.maximum(poids, 1e-12)
+        juge_sur = jeu.pli == pli
+        propose[juge_sur] = moyenne[a[juge_sur], b[juge_sur]]
+    return propose
+
+
+# ---------------------------------------------------------------------------
+# Le tableau
+# ---------------------------------------------------------------------------
+def juge(travail):
+    jeu = Jeu(travail)
+    toutes = np.arange(jeu.n)
+    with np.load(os.path.join(travail, "epreuve.npz")) as epreuve:
+        aveugle, informe = epreuve["aveugle"], epreuve["informe"]
+
+    lignes = {"aucun crénage": np.zeros(jeu.n)}
+    if os.path.isdir(os.path.join(travail, "fontforge")):
+        valeur, donnee = valeurs_de_fontforge(travail, jeu)
+        lignes["FontForge, calibré"] = comme_l_outil(np.where(donnee, valeur, 0))
+        lignes["FontForge, calibré, rapproche seulement"] = comme_l_outil(np.where(donnee, np.minimum(valeur, 0), 0))
+        lignes["FontForge, au mieux"] = fontforge_au_mieux(jeu, valeur, donnee)
+    lignes["consensus des lettres"] = comme_l_outil(consensus_des_lettres(jeu) * jeu.echelle)
+    lignes["l'œil, à l'aveugle"] = comme_l_outil(aveugle * jeu.echelle)
+    lignes["l'œil, habitudes connues"] = comme_l_outil(informe * jeu.echelle)
+
+    resultats = {}
+    for nom, propose in lignes.items():
+        resultats[nom] = bilan(jeu, toutes, propose)
+        affiche(nom, resultats[nom])
+
+    # le détail par type de paire, pour l'œil à l'aveugle
+    casses = ("minuscule", "capitale", "chiffre", "ponctuation")
+    detail = {}
+    pose = jeu.y * jeu.echelle
+    for bloc in range(16):
+        s = (jeu.bloc == bloc) & jeu.vu
+        if s.sum() < 1000:
+            continue
+        detail[f"{casses[bloc // 4]} puis {casses[bloc % 4]}"] = dict(
+            correlation=entraine.correlation(lignes["l'œil, à l'aveugle"][s], pose[s], jeu.poids[s]),
+            erreur=float(np.average(np.abs(lignes["l'œil, à l'aveugle"][s] - pose[s]), weights=jeu.poids[s])),
+            sans_crenage=float(np.average(np.abs(pose[s]), weights=jeu.poids[s])),
+        )
+    with open(os.path.join(travail, "banc.json"), "w", encoding="utf-8") as sortie:
+        json.dump(dict(resultats=resultats, par_type_de_paire=detail), sortie, ensure_ascii=False, indent=1)
+
+
+# ---------------------------------------------------------------------------
+# L'outil entier
+# ---------------------------------------------------------------------------
+def _une_police_par_l_outil(tache):
+    """Le crénage que l'outil écrirait pour une police de maître, à côté de
+    celui du dessinateur. Rend, par réglage, les valeurs proposées (millièmes
+    de cadratin) à chaque étape de l'outil."""
+    travail, maitre, fiche = tache
+    sys.path.insert(0, os.path.join(ICI, ".."))
+    import encre
+    import kern_lab as outil_entier
+    from modele import Modele
+
+    modele = Modele(os.path.join(travail, "modele_passe1.npz"))
+    vue, pose = maitre["V"], maitre["K"]
+    unite = maitre["upm"] / 1000
+    source = os.path.join(
+        travail, "x", fiche["fam"], "package", "files",
+        f"{fiche['fam']}-{fiche['ecr']}-{fiche['poids']}-{fiche['style']}.woff2",
+    )
+    de_l_encre = encre.Encre(vue, TTFont(source).getGlyphSet())
+    bloc = vue["cat"][:, None] * 4 + vue["cat"][None, :]
+    jugees = (pose != ILLISIBLE) & np.array(fiche["vu"])[bloc]  # les paires lisibles des blocs que le dessinateur a travaillés
+
+    sortie = dict(pose=pose[jugees] / unite)
+    sortie["0. aucun crénage"] = np.zeros(int(jugees.sum()))
+    for reglage, (part, ampleur) in (
+        ("à l'aveugle", modele.habitudes(50, 50)),
+        ("habitudes connues", (fiche["part"], fiche["ampleur"])),
+    ):
+        brut = outil_entier.juge(vue, modele, part, ampleur)
+        propre = outil_entier.met_au_propre(brut, vue, vue["chars"], unite)
+        par_la_foret, _, _ = outil_entier.ecarte_ce_qui_se_cogne(
+            propre, vue, vue["chars"], de_l_encre, modele, part, ampleur, unite, accents=False
+        )
+        ecarte, ecartees, _ = outil_entier.ecarte_ce_qui_se_cogne(
+            propre, vue, vue["chars"], de_l_encre, modele, part, ampleur, unite
+        )
+        sortie[f"1. le jugement seul, {reglage}"] = comme_l_outil(brut[jugees] / unite)
+        sortie[f"2. avec la mise au propre, {reglage}"] = propre[jugees] / unite
+        sortie[f"3. en écartant ce que la forêt dit d'écarter, {reglage}"] = par_la_foret[jugees] / unite
+        sortie[f"4. en écartant aussi les accents qui cognent, {reglage}"] = ecarte[jugees] / unite
+        # les paires que l'outil a écartées : qu'en avait fait le maître ?
+        sortie[f"écartées, {reglage}"] = [
+            (vue["chars"][i] + vue["chars"][j], float(pose[i, j] / unite), float(ecarte[i, j] / unite), un_accent)
+            for i, j, un_accent in ecartees
+            if jugees[i, j]
+        ]
+
+    # Enfin le vrai outil, de bout en bout, sur une copie du fichier : il juge
+    # tous les signes de la police (pas seulement l'alphabet lu chez les
+    # maîtres), écrit, se relit. Une fois sans les deux garde-fous du dépôt,
+    # une fois avec.
+    dossier = tempfile.mkdtemp(dir=travail)
+    copie = os.path.join(dossier, "copie.ttf")
+    try:
+        for etape, garde_fous in ((ENTIER_SANS_GARDE_FOUS, False), (ENTIER, True)):
+            police = TTFont(source)
+            police.flavor = None
+            police.save(copie)
+            compte_rendu = outil_entier.crene(copie, modele, garde_fous=garde_fous)
+            police = TTFont(copie)
+            numero = police.getReverseGlyphMap()
+            places = [numero[nom] for nom in vue["noms"]]
+            ecrit = outil_entier.ancien_crenage(police)[np.ix_(places, places)]
+            sortie[etape] = ecrit[jugees] / unite
+        sortie["compte rendu"] = compte_rendu
+    except (outil_entier.PasPourMoi, ValueError) as raison:
+        sortie["refus"] = str(raison)
+    except Exception as plantage:  # un plantage de l'outil : on le compte, on ne le cache pas
+        sortie["plantage"] = f"{fiche['fam']}-{fiche['ecr']}-{fiche['poids']}-{fiche['style']} : {plantage!r}"
+    finally:
+        shutil.rmtree(dossier, ignore_errors=True)
+    if ENTIER not in sortie:
+        sortie.pop(ENTIER_SANS_GARDE_FOUS, None)
+    return sortie
+
+
+def outil(travail):
+    """L'outil entier sur les polices de la première passe, avec l'œil que
+    « entraine.py epreuve » a gardé de cette passe : il ne les a jamais vues.
+
+    Ce banc répond à deux questions. La mise au propre de l'outil (mêmes
+    flancs même crénage, la lettre accentuée qui suit sa lettre nue, les
+    chiffres tabulaires laissés en colonnes, le garde-corps) rapproche-t-elle
+    des maîtres, ou en éloigne-t-elle ? Et les paires que l'outil écarte parce
+    qu'elles se cognent, les maîtres les écartent-ils aussi ? Ici toutes les
+    paires comptent, chaque police pèse autant qu'une autre.
+    """
+    with open(os.path.join(travail, "polices.json"), encoding="utf-8") as entree:
+        fiches = [f for f in json.load(entree) if f["pli"] == 0]
+    with open(os.path.join(travail, "maitres.pkl"), "rb") as entree:
+        maitres = {(p["fam"], p["ecr"], p["poids"], p["style"]): p for p in pickle.load(entree)}
+    taches = [(travail, maitres[(f["fam"], f["ecr"], f["poids"], f["style"])], f) for f in fiches]
+    with ProcessPoolExecutor() as fils:
+        resultats = list(fils.map(_une_police_par_l_outil, taches))
+
+    bilans = {}
+    refus = [r["refus"] for r in resultats if "refus" in r]
+    plantages = [r["plantage"] for r in resultats if "plantage" in r]
+    crenees_par_l_outil = [r for r in resultats if ENTIER in r]
+    etapes = [(nom, nom, resultats) for nom in sorted({n for r in resultats for n in r if n[0].isdigit() and n[0] < "5"})]
+    # L'outil entier refuse quelques polices : pour comparer, on redonne les
+    # étapes d'avant sur les seules polices qu'il a crénées.
+    memes = "sur les polices que l'outil entier a crénées"
+    etapes += [
+        (f"0. aucun crénage, {memes}", "0. aucun crénage", crenees_par_l_outil),
+        (f"4. en écartant aussi les accents qui cognent, à l'aveugle, {memes}",
+         "4. en écartant aussi les accents qui cognent, à l'aveugle", crenees_par_l_outil),
+        (ENTIER_SANS_GARDE_FOUS, ENTIER_SANS_GARDE_FOUS, crenees_par_l_outil),
+        (ENTIER, ENTIER, crenees_par_l_outil),
+    ]
+    for nom, cle, retenues in etapes:
+        erreurs, erreurs_crenees, correlations = [], [], []
+        for r in retenues:
+            pose, propose = r["pose"], r[cle]
+            erreurs.append(np.abs(propose - pose).mean())
+            if (pose != 0).any():
+                erreurs_crenees.append(np.abs(propose - pose)[pose != 0].mean())
+            correlations.append(entraine.correlation(propose, pose, np.ones(len(pose))))
+        bilans[nom] = dict(
+            polices=len(retenues),
+            erreur=float(np.mean(erreurs)),
+            erreur_paires_crenees=float(np.mean(erreurs_crenees)),
+            correlation_par_police=float(np.nanmedian(correlations)),
+        )
+        print(
+            f"{nom:112s} {len(retenues):3d} polices | erreur {bilans[nom]['erreur']:5.2f} | paires crénées "
+            f"{bilans[nom]['erreur_paires_crenees']:5.2f} | corrélation par police {bilans[nom]['correlation_par_police']:.3f}",
+            flush=True,
+        )
+    bilans["l'outil entier"] = dict(
+        polices_crenees=len(crenees_par_l_outil),
+        refus={raison: refus.count(raison) for raison in sorted(set(refus))},
+        plantages=plantages,
+        garde_fous={
+            nom: float(np.median([
+                int(ligne.split(" : ")[1].split()[0])
+                for r in resultats if "compte rendu" in r
+                for ligne in r["compte rendu"]["garde_fous"] if ligne.startswith(nom + " : ") and "paires" in ligne
+            ] or [0]))
+            for nom in ("apostrophes", "collisions")
+        },
+    )
+    print("l'outil entier :", bilans["l'outil entier"], flush=True)
+
+    for reglage in ("à l'aveugle", "habitudes connues"):
+        for raison, garde in (("la forêt", lambda paire: not paire[3]), ("un accent qui cogne", lambda paire: paire[3])):
+            ecartees = [paire for r in resultats for paire in r[f"écartées, {reglage}"] if garde(paire)]
+            if not ecartees:
+                continue
+            par_paire = {}
+            for signes, du_maitre, _, _ in ecartees:
+                total, aussi = par_paire.get(signes, (0, 0))
+                par_paire[signes] = (total + 1, aussi + (du_maitre >= entraine.ZONE_MORTE))
+            frequentes = sorted(par_paire.items(), key=lambda p: -p[1][0])[:40]
+            du_maitre = np.array([paire[1] for paire in ecartees])
+            b = bilans[f"écartées par {raison}, {reglage}"] = dict(
+                paires=len(ecartees),
+                polices_concernees=sum(
+                    1 for r in resultats if any(garde(paire) for paire in r[f"écartées, {reglage}"])
+                ),
+                que_le_maitre_avait_ecartees=float((du_maitre >= entraine.ZONE_MORTE).mean()),
+                que_le_maitre_avait_rapprochees=float((du_maitre <= -entraine.ZONE_MORTE).mean()),
+                ecartement_median_de_l_outil=float(np.median([paire[2] for paire in ecartees])),
+                ecartement_median_du_maitre=float(
+                    np.median(du_maitre[du_maitre >= entraine.ZONE_MORTE]) if (du_maitre >= entraine.ZONE_MORTE).any() else 0
+                ),
+                les_plus_frequentes={signes: f"{aussi} sur {total}" for signes, (total, aussi) in frequentes},
+            )
+            print(
+                f"paires écartées par {raison}, {reglage} : {b['paires']} dans {b['polices_concernees']} polices | "
+                f"le maître les avait écartées lui aussi : {100 * b['que_le_maitre_avait_ecartees']:.0f} % | "
+                f"rapprochées : {100 * b['que_le_maitre_avait_rapprochees']:.0f} % | écartement médian : "
+                f"{b['ecartement_median_de_l_outil']:.0f} (l'outil), {b['ecartement_median_du_maitre']:.0f} (le maître)"
+            )
+            print("   " + "  ".join(f"{signes} {compte}" for signes, compte in b["les_plus_frequentes"].items()))
+    with open(os.path.join(travail, "banc_outil.json"), "w", encoding="utf-8") as sortie:
+        json.dump(bilans, sortie, ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    {"fontforge": fontforge, "juge": juge, "outil": outil}[sys.argv[1]](sys.argv[2])

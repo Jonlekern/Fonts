@@ -1,0 +1,9 @@
+# Pour lancer Kern Lab (kern_lab.py) :
+fonttools
+numpy
+shapely
+uharfbuzz
+
+# En plus, selon ce qu'on veut faire :
+#   controle.py                    opentype-sanitizer
+#   entrainement/ (tout refaire)   lightgbm wordfreq brotli, puis npm et FontForge

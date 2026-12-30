@@ -1,0 +1,850 @@
+#!/usr/bin/env python3
+"""
+Kern Lab — le crénage d'une police, d'après le dessin de ses signes.
+
+    python3 outils/kern-lab/kern_lab.py police/fonts/otf/*.otf
+
+L'outil regarde chaque signe comme il est (oeil.py), demande à un modèle
+entraîné sur le crénage de 183 familles libres ce qu'un maître aurait posé
+entre deux signes (modele.py), écarte les signes dont l'encre se touche
+(encre.py), et écrit ce crénage dans la police, à la place de l'ancien.
+
+Réglages :
+    --minutie 50     la part des paires crénées : 50 = comme le maître médian,
+                     75 = comme un maître minutieux, 25 = comme un maître sobre
+    --vigueur 50     l'ampleur des valeurs, sur la même échelle
+    --comme-avant    reprend les habitudes du crénage que la police porte déjà
+    --vers DOSSIER   écrit des copies dans DOSSIER au lieu de modifier sur place
+    --essai          n'écrit rien : montre seulement ce qui changerait
+    --sans-garde-fous
+                     saute outils/something_in_the_way.py et outils/stay_away.py
+
+Ce que l'outil ne sait pas juger, il n'y touche pas : symboles, chiffres en
+exposant ou en indice, polices variables, polices à chasse fixe, écritures
+liées et gothiques serrées. Le positionnement des accents (mark, mkmk) reste
+tel quel.
+
+Dans ce dépôt, ensuite, comme pour toute retouche : outils/breed.py (WOFF2,
+version, zips).
+
+Gratuit, pour tout usage, à condition de créditer : voir LICENCE.txt.
+"""
+import argparse
+import math
+import os
+import shutil
+import sys
+import unicodedata
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+from fontTools import agl
+from fontTools.otlLib.builder import buildLookup, buildPairPosClassesSubtable, buildValue
+from fontTools.ttLib import TTFont, TTLibError, newTable
+from fontTools.ttLib.tables import otTables as ot
+
+import fontTools.subset  # noqa: F401  (donne prune_lookups aux tables OpenType)
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+import encre  # noqa: E402
+import oeil  # noqa: E402
+from modele import Modele  # noqa: E402
+
+ZONE_MORTE = 12  # millièmes de cadratin : en dessous, on ne crène pas
+PAS = 5  # les valeurs sont arrondies à 5 millièmes
+TOLERANCE_DE_FORME = 0.015  # en hauteurs d'x : deux flancs plus proches que ça sont le même flanc
+IGNORE_LES_ACCENTS = 8  # drapeau OpenType « IgnoreMarks »
+
+# Ce qui se cogne (voir ecarte_ce_qui_se_cogne) :
+SEUIL_POUR_ECARTER = 0.5  # on écarte si la forêt « ecarter » dit qu'un maître sur deux au moins le ferait
+BLANC_A_RENDRE = 0.15  # en fûts à fût : le blanc que les maîtres laissent quand ils écartent…
+BLANC_A_RENDRE_MAX = 25  # … sans dépasser 25 millièmes de cadratin
+ECARTEMENT_MAX = 120  # millièmes : on n'écarte jamais plus
+ACCENT_QUI_DEPASSE = 40  # un accent qui touche au moins 40 voisins du même côté : on le signale
+SERRE_EXPRES = 0.15  # plus de 15 % des paires de minuscules se touchent sans crénage : c'est voulu, on n'écarte rien
+LETTRES_LIEES = 0.30  # plus de 30 % : une écriture liée ou une gothique serrée, l'outil la refuse
+LETTRES_SONDEES = 40  # le nombre de minuscules nues qu'on sonde pour le savoir
+
+# Suffixes des chiffres et lettres hors ligne (exposants, indices, fractions) :
+# l'œil n'en a jamais vu, il les laisse comme ils sont.
+HORS_LIGNE = {"dnom", "numr", "sups", "subs", "sinf", "frac", "ordn", "superior", "inferior"}
+
+PAIRES_TEMOINS = "AV To Ty LT r. f) ’a L’ F, Va Te P. y, Yo «A ТА Го".split()
+
+
+class PasPourMoi(Exception):
+    """La police sort de ce que l'outil sait traiter."""
+
+
+# ---------------------------------------------------------------------------
+# 1. Quels glyphes juger
+# ---------------------------------------------------------------------------
+def se_juge(caractere):
+    """Lettres, chiffres et ponctuation : ce que l'œil a appris à regarder."""
+    categorie = unicodedata.category(caractere)
+    return categorie[0] in "LP" or categorie == "Nd"
+
+
+def inventaire(police):
+    """Les glyphes que l'œil va juger : {nom du glyphe: texte qu'il représente}.
+
+    Ceux qui ont un code, et ceux qui n'en ont pas mais dont le nom dit ce
+    qu'ils sont : « a.ss01 » est un a, « f_f_i » se lit ffi.
+    """
+    cmap = police.getBestCmap()
+    glyphes = {}
+    for code in sorted(cmap):
+        if se_juge(chr(code)) and cmap[code] not in glyphes:
+            glyphes[cmap[code]] = chr(code)
+    codes = set(cmap.values())
+    for nom in police.getGlyphOrder():
+        if nom in codes:
+            continue
+        texte = agl.toUnicode(nom)
+        suffixes = set(nom.split(".")[1:])
+        if texte and all(se_juge(c) for c in texte) and not (suffixes & HORS_LIGNE):
+            glyphes[nom] = texte
+    return glyphes
+
+
+# ---------------------------------------------------------------------------
+# 2. Le crénage que la police porte déjà
+# ---------------------------------------------------------------------------
+def listes_du_crenage(police):
+    """Les tables de crénage de la police : [(lookups, écritures qui s'en servent)].
+
+    Le plus souvent il n'y en a qu'une. Une police qui range son crénage par
+    écriture (une feature kern pour le latin, une autre pour le cyrillique) en
+    a plusieurs : on les rend toutes, celles des écritures nommées d'abord,
+    celle de l'écriture par défaut (« DFLT ») seule en dernier.
+    """
+    if "GPOS" not in police or not police["GPOS"].table.FeatureList:
+        return []
+    table = police["GPOS"].table
+    features = table.FeatureList.FeatureRecord
+    ecritures = {}
+    for ecriture in table.ScriptList.ScriptRecord if table.ScriptList else []:
+        langues = [ecriture.Script.DefaultLangSys] + [l.LangSys for l in ecriture.Script.LangSysRecord]
+        for langue in langues:
+            for index in langue.FeatureIndex if langue else []:
+                if features[index].FeatureTag == "kern":
+                    liste = tuple(features[index].Feature.LookupListIndex)
+                    ecritures.setdefault(liste, set()).add(ecriture.ScriptTag)
+    if not ecritures:  # aucune écriture ne cite le crénage : on prend les features kern comme elles viennent
+        for record in features:
+            if record.FeatureTag == "kern":
+                ecritures.setdefault(tuple(record.Feature.LookupListIndex), set())
+    return sorted(ecritures.items(), key=lambda liste: liste[1] == {"DFLT"})
+
+
+def crenage_des_lookups(police, liste):
+    """Le crénage que donne une liste de lookups : une matrice glyphe × glyphe,
+    en unités.
+
+    Lit les tables de paires comme un logiciel de composition : dans un lookup,
+    la première sous-table qui connaît la paire l'emporte ; d'un lookup à
+    l'autre, les valeurs s'ajoutent.
+    """
+    ordre = police.getGlyphOrder()
+    numero = {nom: i for i, nom in enumerate(ordre)}
+    total = np.zeros((len(ordre), len(ordre)), dtype=np.int32)
+
+    for index in liste:
+        lookup = police["GPOS"].table.LookupList.Lookup[index]
+        reglee = np.zeros(total.shape, dtype=bool)
+        for sous_table in lookup.SubTable:
+            sous_table = getattr(sous_table, "ExtSubTable", sous_table)
+            if (
+                sous_table.LookupType != 2
+                or sous_table.ValueFormat1 not in (0, 4)
+                or sous_table.ValueFormat2 != 0
+            ):
+                raise PasPourMoi("le crénage de la police n'est pas fait de simples paires")
+            premiers = [numero[nom] for nom in sous_table.Coverage.glyphs]
+
+            if sous_table.Format == 1:  # une liste de paires
+                for premier, paires in zip(premiers, sous_table.PairSet):
+                    for paire in paires.PairValueRecord:
+                        second = numero[paire.SecondGlyph]
+                        if not reglee[premier, second]:
+                            reglee[premier, second] = True
+                            total[premier, second] += paire.Value1.XAdvance if paire.Value1 else 0
+            else:  # des classes : pour un premier glyphe connu, toute paire est réglée
+                classe_du_second = np.zeros(len(ordre), dtype=int)
+                for nom, classe in sous_table.ClassDef2.classDefs.items():
+                    classe_du_second[numero[nom]] = classe
+                valeurs = np.array(
+                    [
+                        [c2.Value1.XAdvance if c2.Value1 else 0 for c2 in c1.Class2Record]
+                        for c1 in sous_table.Class1Record
+                    ]
+                )
+                classes_du_premier = sous_table.ClassDef1.classDefs
+                for premier in premiers:
+                    ligne = valeurs[classes_du_premier.get(ordre[premier], 0)][classe_du_second]
+                    libre = ~reglee[premier]
+                    total[premier, libre] += ligne[libre]
+                    reglee[premier] = True
+    return total
+
+
+def ancien_crenage(police):
+    """Le crénage que porte la police : une matrice glyphe × glyphe, en unités.
+
+    Quand la police range son crénage par écriture, on réunit le tout : chaque
+    paire prend la valeur de l'écriture qui la crène. Si deux écritures crènent
+    la même paire autrement, l'outil ne saurait pas laquelle garder : il
+    refuse. Seule l'écriture par défaut cède sans discuter aux écritures
+    nommées (dans Inter, elle compte chaque table deux fois).
+    """
+    nombre = len(police.getGlyphOrder())
+    total = np.zeros((nombre, nombre), dtype=np.int32)
+    for liste, ecritures in listes_du_crenage(police):
+        matrice = crenage_des_lookups(police, liste)
+        desaccord = (total != 0) & (matrice != 0) & (total != matrice)
+        if desaccord.any() and ecritures != {"DFLT"}:
+            raise PasPourMoi("une même paire n'a pas le même crénage d'une écriture à l'autre")
+        total = np.where(total != 0, total, matrice)
+    return total
+
+
+def habitudes_de(crenage, casses, hauteur_x):
+    """Les deux habitudes d'un crénage existant, mesurées comme chez les maîtres :
+    la part des paires crénées (dans les blocs de casses qui ont été travaillés)
+    et l'ampleur moyenne, en hauteurs d'x. None s'il n'y a presque rien."""
+    bloc = casses[:, None] * 4 + casses[None, :]
+    crenees = 0
+    paires = 0
+    for b in range(16):
+        dans_le_bloc = bloc == b
+        n = int((crenage[dans_le_bloc] != 0).sum())
+        if n >= 3 and n >= 0.005 * dans_le_bloc.sum():
+            crenees += n
+            paires += int(dans_le_bloc.sum())
+    if not crenees:
+        return None
+    return crenees / paires, float(np.abs(crenage[crenage != 0]).mean() / hauteur_x)
+
+
+# ---------------------------------------------------------------------------
+# 3. Le jugement, puis la mise au propre
+# ---------------------------------------------------------------------------
+def juge(vue, modele, part, ampleur):
+    """Le crénage de toutes les paires de la vue, en unités de la police."""
+    nombre = len(vue["noms"])
+    crenage = np.zeros((nombre, nombre))
+    par_lot = max(1, 60000 // nombre)
+    for debut in range(0, nombre, par_lot):
+        fin = min(debut + par_lot, nombre)
+        traits = np.concatenate([oeil.traits(vue, i) for i in range(debut, fin)])
+        crenage[debut:fin] = modele.juge(traits, part, ampleur).reshape(fin - debut, nombre)
+    return crenage * vue["xh"]
+
+
+def memes_flancs(profils, casses, tolerance):
+    """Range les glyphes en classes de même flanc : même casse, de l'encre aux
+    mêmes hauteurs, et jamais plus de `tolerance` d'écart. Rend le numéro de
+    classe de chaque glyphe."""
+    vide = np.isnan(profils)
+    plein = np.where(vide, 0.0, profils)
+    chefs = []
+    classe = np.zeros(len(profils), dtype=int)
+    for g in range(len(profils)):
+        for c, chef in enumerate(chefs):
+            if (
+                casses[g] == casses[chef]
+                and np.array_equal(vide[g], vide[chef])
+                and np.abs(plein[g] - plein[chef]).max() <= tolerance
+            ):
+                classe[g] = c
+                break
+        else:
+            chefs.append(g)
+            classe[g] = len(chefs) - 1
+    return classe
+
+
+def moyenne_par_classes(crenage, classes_des_lignes, classes_des_colonnes):
+    """Chaque case prend la moyenne de son bloc (classe de ligne × classe de colonne)."""
+    lignes = np.eye(classes_des_lignes.max() + 1)[classes_des_lignes]  # glyphe × classe
+    colonnes = np.eye(classes_des_colonnes.max() + 1)[classes_des_colonnes]
+    somme = lignes.T @ crenage @ colonnes
+    effectif = np.outer(lignes.sum(axis=0), colonnes.sum(axis=0))
+    return (somme / effectif)[np.ix_(classes_des_lignes, classes_des_colonnes)]
+
+
+def lettres_nues(vue, textes):
+    """Pour chaque glyphe, le numéro de sa lettre nue dans la vue (é → e,
+    « eacute.ss01 » → « e.ss01 »), ou son propre numéro s'il n'a pas d'accent,
+    si sa lettre nue manque, ou si elle n'est pas de la même casse."""
+    index = {}
+    for g, (nom, texte) in enumerate(zip(vue["noms"], textes)):
+        index.setdefault((texte, nom.partition(".")[2]), g)
+    nues = np.arange(len(textes))
+    for g, (nom, texte) in enumerate(zip(vue["noms"], textes)):
+        if len(texte) != 1:
+            continue
+        nue = unicodedata.normalize("NFD", texte)[0]
+        base = index.get((nue, nom.partition(".")[2]))
+        if nue != texte and base is not None and vue["cat"][base] == vue["cat"][g]:
+            nues[g] = base
+    return nues
+
+
+def met_au_propre(crenage, vue, textes, unite):
+    """Du jugement brut au crénage qu'on écrit.
+
+    `textes` : ce que représente chaque glyphe (« é », « ffi »…) ; `unite` : un
+    millième de cadratin, en unités de la police.
+    """
+    crenage = crenage.copy()
+    xh = vue["xh"]
+    casses = vue["cat"]
+    chasses = vue["adv"]
+    nombre = len(casses)
+
+    # Des chiffres tous de même chasse sont faits pour s'aligner en colonnes :
+    # on ne crène pas entre eux.
+    chiffres = np.where(casses == oeil.CHIFFRE)[0]
+    if len(chiffres) >= 8:
+        largeurs, effectifs = np.unique(chasses[chiffres], return_counts=True)
+        if effectifs.max() >= 8:
+            tabulaires = chiffres[chasses[chiffres] == largeurs[effectifs.argmax()]]
+            crenage[np.ix_(tabulaires, tabulaires)] = 0
+
+    # Garde-corps contre un jugement aberrant : jamais plus de la moitié de la
+    # chasse du plus étroit des deux signes, jamais plus de 0,15 hauteur d'x d'écartement.
+    plus_etroit = np.minimum(chasses[:, None], chasses[None, :])
+    crenage = np.clip(crenage, -0.5 * plus_etroit, 0.15 * xh)
+
+    # Même flanc, même crénage : o, c et e se présentent pareil à la lettre
+    # qui les précède, ils reçoivent la même valeur.
+    tolerance = TOLERANCE_DE_FORME * xh
+    flancs_droits = memes_flancs(vue["D"], casses, tolerance)
+    flancs_gauches = memes_flancs(vue["G"], casses, tolerance)
+    crenage = moyenne_par_classes(crenage, flancs_droits, flancs_gauches)
+
+    # Une lettre accentuée suit sa lettre nue, côté par côté, tant que l'accent
+    # ne change rien au flanc de la lettre (é suit e ; ï et ľ gardent leur
+    # propre jugement, leur accent déborde).
+    for g, base in enumerate(lettres_nues(vue, textes)):
+        if base == g:
+            continue
+        for profils, axe in ((vue["D"], 0), (vue["G"], 1)):
+            encre_de_la_base = ~np.isnan(profils[base])
+            ecart = np.abs(profils[g][encre_de_la_base] - profils[base][encre_de_la_base])
+            if np.isnan(ecart).any() or (len(ecart) and ecart.max() > tolerance):
+                continue
+            if axe == 0:
+                crenage[g, :] = crenage[base, :]
+            else:
+                crenage[:, g] = crenage[:, base]
+
+    # Rien sous la zone morte, le reste arrondi.
+    crenage = np.where(np.abs(crenage) < ZONE_MORTE * unite, 0, crenage)
+    return (np.round(crenage / (PAS * unite)) * PAS * unite).astype(int)
+
+
+# ---------------------------------------------------------------------------
+# 4. Ce qui se cogne
+# ---------------------------------------------------------------------------
+def minuscules_qui_se_touchent(vue, textes, de_l_encre, unite):
+    """La part des paires de minuscules dont l'encre se touche sans aucun crénage.
+
+    On sonde les minuscules nues (sans accent), quarante au plus. Chez les
+    maîtres (708 polices), cette part est nulle dans la plupart des polices
+    et ne dépasse pas 20 % dans la plus serrée ; dans une gothique, elle
+    passe 40 %, et dans une écriture liée presque tout se touche.
+    """
+    sondees, deja = [], set()
+    for g, texte in enumerate(textes):
+        if (
+            vue["cat"][g] == oeil.MINUSCULE
+            and len(texte) == 1
+            and texte not in deja
+            and not unicodedata.decomposition(texte)
+        ):
+            deja.add(texte)
+            sondees.append(g)
+    if len(sondees) < 10:
+        return 0.0
+    return de_l_encre.part_qui_se_touche(sondees[:LETTRES_SONDEES], encre.alerte(vue, unite))
+
+
+def ecarte_ce_qui_se_cogne(crenage, vue, textes, de_l_encre, modele, part, ampleur, unite, accents=True):
+    """Écarte les paires dont l'encre se touche, quand il le faut.
+
+    Le jugement de l'œil est une moyenne de ce que font les maîtres, et les
+    maîtres écartent rarement : il ne propose presque jamais d'écarter, et
+    « f) » ou « (j » resteraient collés. Ici la question est posée autrement,
+    pour les seules paires dont l'encre se touche (mesurée en deux dimensions,
+    encre.py). Deux raisons d'écarter :
+
+      1. La forêt « ecarter » dit qu'un maître sur deux au moins le ferait.
+         Elle a appris que « f) », « fT » ou « (j » s'écartent, et que « fh »
+         ou « fl » se laissent : le crochet du f s'y fond dans la lettre
+         suivante, c'est voulu.
+      2. C'est un accent qui cogne : sans leurs accents, les deux lettres ne se
+         toucheraient pas (« ľk », « ďk », « Tï »). Là on écarte toujours.
+         La forêt ne suffit pas ici : les maîtres n'ont été lus qu'avec les
+         accents du français, de l'allemand et de l'espagnol, elle ne sait
+         rien de ľ, ď ou ī ; et sur les accents qu'elle connaît, elle a
+         surtout vu des paires qui n'existent dans aucun mot (« ïY »), que
+         les maîtres laissent. Or un accent posé sur la lettre voisine est
+         une faute dans toutes les langues.
+
+    Quand on écarte, on rend le blanc que les maîtres laissent en pareil cas :
+    15 % du fût à fût, 25 millièmes de cadratin au plus.
+
+    `crenage` : la matrice des signes de la vue, en unités de la police.
+    `accents` faux : la règle 2 est coupée (le banc d'essai s'en sert pour
+    mesurer ce que chaque règle apporte).
+    Rend (le crénage corrigé, les paires écartées, la raison de n'avoir rien
+    fait). Une paire écartée : (premier, second, vrai si c'est un accent).
+
+    Une police dont les minuscules se touchent d'un bout à l'autre n'arrive
+    pas jusqu'ici : crene() la refuse (voir minuscules_qui_se_touchent).
+    """
+    nombre = len(vue["noms"])
+    cogne = encre.alerte(vue, unite)
+    cible = min(BLANC_A_RENDRE * vue["d"], BLANC_A_RENDRE_MAX * unite)
+    pas = PAS * unite
+    crenage = crenage.copy()
+
+    # Un titrage serré, des empattements qui se chevauchent : quand plus de
+    # 15 % des minuscules se touchent sans crénage, c'est voulu, on n'écarte rien.
+    minuscules = vue["cat"] == oeil.MINUSCULE
+    if minuscules.sum() >= 10:
+        entre_elles = minuscules[:, None] & minuscules[None, :]
+        collees = de_l_encre.qui_se_cognent(np.zeros((nombre, nombre)), cogne, parmi=entre_elles)
+        if len(collees) > SERRE_EXPRES * minuscules.sum() ** 2:
+            return crenage, [], "ses minuscules se touchent souvent sans crénage : c'est voulu"
+
+    # Deux fois le même signe : des tirets qui se suivent doivent se toucher.
+    cognent = de_l_encre.qui_se_cognent(crenage, cogne, parmi=~np.eye(nombre, dtype=bool))
+    if not cognent:
+        return crenage, [], None
+    traits_de = {i: oeil.traits(vue, i) for i in sorted({i for i, _ in cognent})}
+    avis = modele.ecarterait(np.array([traits_de[i][j] for i, j in cognent]), part, ampleur)
+    if avis is None:
+        return crenage, [], "ce modèle n'a pas appris à écarter"
+    nues = lettres_nues(vue, textes)
+
+    ecartees = []
+    for (i, j), probabilite in zip(cognent, avis):
+        valeur = crenage[i, j]
+        un_accent = (
+            accents
+            and (nues[i] != i or nues[j] != j)
+            and de_l_encre.blanc_sans_accents(i, j, nues[i], nues[j], valeur) >= cogne
+        )
+        if probabilite < SEUIL_POUR_ECARTER and not un_accent:
+            continue
+        essai = max(0.0, math.ceil(valeur / pas) * pas)
+        while essai < ECARTEMENT_MAX * unite and de_l_encre.blanc(i, j, essai) < cible:
+            essai += pas
+        if int(round(essai)) > valeur:
+            crenage[i, j] = int(round(essai))
+            ecartees.append((i, j, bool(un_accent)))
+    return crenage, ecartees, None
+
+
+# ---------------------------------------------------------------------------
+# 5. L'écriture dans la police
+# ---------------------------------------------------------------------------
+def table_de_paires(noms, crenage, casses, glyphes_de_la_police, drapeau):
+    """Le crénage rangé en classes, dans un lookup OpenType.
+
+    Les glyphes dont la ligne est la même forment une classe de premiers ;
+    ceux dont la colonne est la même, une classe de seconds. Une sous-table
+    par casse du premier glyphe : chacune ne cite que les seconds qui lui
+    servent.
+    """
+    sous_tables = []
+    for casse in sorted(set(casses.tolist())):
+        lignes = np.where((casses == casse) & crenage.any(axis=1))[0]
+        if not len(lignes):
+            continue
+        colonnes = np.where(crenage[lignes].any(axis=0))[0]
+        bloc = crenage[np.ix_(lignes, colonnes)]
+
+        premiers = {}
+        for k, ligne in enumerate(bloc):
+            premiers.setdefault(ligne.tobytes(), []).append(k)
+        seconds = {}
+        for k, colonne in enumerate(bloc.T):
+            seconds.setdefault(colonne.tobytes(), []).append(k)
+
+        paires = {}
+        for membres_1 in premiers.values():
+            classe_1 = tuple(sorted(noms[lignes[k]] for k in membres_1))
+            for membres_2 in seconds.values():
+                valeur = int(bloc[membres_1[0], membres_2[0]])
+                if valeur:
+                    classe_2 = tuple(sorted(noms[colonnes[k]] for k in membres_2))
+                    paires[(classe_1, classe_2)] = (buildValue({"XAdvance": valeur}), None)
+        sous_tables.append(buildPairPosClassesSubtable(paires, glyphes_de_la_police))
+    return buildLookup(sous_tables, flags=drapeau) if sous_tables else None
+
+
+def ecritures_de(police):
+    """Les écritures à déclarer quand la police n'a pas encore de table de positionnement."""
+    if "GSUB" in police and police["GSUB"].table.ScriptList:
+        etiquettes = {r.ScriptTag for r in police["GSUB"].table.ScriptList.ScriptRecord}
+    else:
+        etiquettes = {"latn"}
+        codes = police.getBestCmap()
+        if any(0x0400 <= c <= 0x04FF for c in codes):
+            etiquettes.add("cyrl")
+        if any(0x0370 <= c <= 0x03FF for c in codes):
+            etiquettes.add("grek")
+    return sorted(etiquettes | {"DFLT"})
+
+
+def remplace_le_crenage(police, lookup):
+    """Met `lookup` à la place du crénage de la police, sans toucher au reste
+    (ancres des accents, autres features). `lookup` None : la police n'a plus de crénage."""
+    if "GPOS" not in police:
+        if lookup is None:
+            return
+        # une table toute neuve : une feature kern, servie à chaque écriture
+        table = ot.GPOS()
+        table.Version = 0x00010000
+        table.ScriptList = ot.ScriptList()
+        table.ScriptList.ScriptRecord = []
+        for etiquette in ecritures_de(police):
+            langue = ot.DefaultLangSys()
+            langue.ReqFeatureIndex = 0xFFFF
+            langue.FeatureIndex = [0]
+            langue.FeatureCount = 1
+            langue.LookupOrder = None
+            ecriture = ot.ScriptRecord()
+            ecriture.ScriptTag = etiquette
+            ecriture.Script = ot.Script()
+            ecriture.Script.DefaultLangSys = langue
+            ecriture.Script.LangSysRecord = []
+            ecriture.Script.LangSysCount = 0
+            table.ScriptList.ScriptRecord.append(ecriture)
+        table.ScriptList.ScriptCount = len(table.ScriptList.ScriptRecord)
+        feature = ot.FeatureRecord()
+        feature.FeatureTag = "kern"
+        feature.Feature = ot.Feature()
+        feature.Feature.FeatureParams = None
+        feature.Feature.LookupListIndex = [0]
+        feature.Feature.LookupCount = 1
+        table.FeatureList = ot.FeatureList()
+        table.FeatureList.FeatureRecord = [feature]
+        table.FeatureList.FeatureCount = 1
+        table.LookupList = ot.LookupList()
+        table.LookupList.Lookup = [lookup]
+        table.LookupList.LookupCount = 1
+        police["GPOS"] = newTable("GPOS")
+        police["GPOS"].table = table
+        return
+
+    table = police["GPOS"].table
+    features_kern = [r for r in table.FeatureList.FeatureRecord if r.FeatureTag == "kern"]
+    if not features_kern:
+        if lookup is None:
+            return
+        raise PasPourMoi("la police positionne ses accents mais n'a pas de feature kern où ranger le crénage")
+
+    nouveaux = []
+    if lookup is not None:
+        table.LookupList.Lookup.append(lookup)
+        table.LookupList.LookupCount = len(table.LookupList.Lookup)
+        nouveaux = [table.LookupList.LookupCount - 1]
+    for record in features_kern:
+        record.Feature.LookupListIndex = list(nouveaux)
+        record.Feature.LookupCount = len(nouveaux)
+    police["GPOS"].prune_lookups()  # les anciennes tables de crénage, que plus rien ne cite, s'en vont
+
+
+# ---------------------------------------------------------------------------
+# 6. Une police, du début à la fin
+# ---------------------------------------------------------------------------
+def garde_fous_du_depot():
+    """Les deux garde-fous rangés à côté, dans outils/ : [(nom, fonction)].
+    Une liste vide si le dossier kern-lab a été copié sans eux."""
+    sys.path.insert(0, os.path.dirname(ICI))
+    try:
+        import something_in_the_way as apostrophes
+        import stay_away as collisions
+    except ImportError:
+        return []
+    return [("apostrophes", apostrophes.corrige), ("collisions", collisions.corrige)]
+
+
+def crene(chemin, modele, minutie=50.0, vigueur=50.0, comme_avant=False, garde_fous=True, essai=False):
+    """Crène une police sur place. Rend un compte rendu (dictionnaire)."""
+    try:
+        police = TTFont(chemin)
+    except TTLibError as erreur:
+        raise PasPourMoi(f"fichier illisible ({erreur})") from None
+    if police.flavor:
+        raise PasPourMoi("fichier WOFF : l'outil travaille sur l'OTF ou le TTF")
+    if "fvar" in police:
+        raise PasPourMoi("police variable : l'œil ne juge qu'un dessin à la fois")
+    if "kern" in police:
+        raise PasPourMoi("la police porte une ancienne table kern, que l'outil ne sait pas réécrire")
+    unite = police["head"].unitsPerEm / 1000
+    ordre = police.getGlyphOrder()
+    numero = {nom: i for i, nom in enumerate(ordre)}
+
+    glyphes = inventaire(police)
+    vue = oeil.regarde(police, glyphes=[(nom, texte[0]) for nom, texte in glyphes.items()])
+    chasses = vue["adv"][vue["cat"] != oeil.AUTRE]  # celles des lettres et des chiffres
+    if len(chasses) and (chasses == np.median(chasses)).mean() > 0.9:
+        raise PasPourMoi("police à chasse fixe : ses signes doivent rester en colonnes, on ne la crène pas")
+    textes = [glyphes[nom] for nom in vue["noms"]]
+    juges = np.array([numero[nom] for nom in vue["noms"]])
+    de_l_encre = encre.Encre(vue, police.getGlyphSet())
+    if minuscules_qui_se_touchent(vue, textes, de_l_encre, unite) > LETTRES_LIEES:
+        raise PasPourMoi(
+            "ses minuscules se touchent d'un bout à l'autre sans aucun crénage (écriture liée, gothique serrée) : "
+            "l'œil n'a jamais appris ce genre de dessin"
+        )
+
+    ancien = ancien_crenage(police)
+    avant = ancien[np.ix_(juges, juges)]
+
+    # Les habitudes à imiter.
+    part, ampleur = modele.habitudes(minutie, vigueur)
+    source = f"minutie {minutie:g}, vigueur {vigueur:g}"
+    if comme_avant:
+        relevees = habitudes_de(avant, vue["cat"], vue["xh"])
+        if relevees is None:
+            source += " (la police n'a pas assez de crénage pour en relever les habitudes)"
+        else:
+            part, ampleur = relevees
+            source = "celles du crénage d'avant"
+
+    apres = met_au_propre(juge(vue, modele, part, ampleur), vue, textes, unite)
+
+    # Le nouveau crénage : celui de l'œil pour les glyphes qu'il juge ; l'ancien,
+    # tel quel, pour toute paire où entre un glyphe qu'il ne juge pas.
+    nouveau = ancien.copy()
+    nouveau[np.ix_(juges, juges)] = apres
+    casses = np.full(len(ordre), -1)
+    casses[juges] = vue["cat"]
+
+    anciens_lookups = {index for liste, _ in listes_du_crenage(police) for index in liste}
+    ignore_les_accents = "GPOS" in police and (
+        any(police["GPOS"].table.LookupList.Lookup[i].LookupFlag & IGNORE_LES_ACCENTS for i in anciens_lookups)
+        or any(r.FeatureTag == "mark" for r in police["GPOS"].table.FeatureList.FeatureRecord)
+    )
+
+    def range_dans_la_police(une_police, matrice):
+        """Écrit la matrice de crénage (glyphe × glyphe) dans une seule table de
+        la police, puis relit ce qui vient d'être écrit : ce doit être la matrice."""
+        concernes = np.where(matrice.any(axis=1) | matrice.any(axis=0))[0]
+        lookup = table_de_paires(
+            [ordre[g] for g in concernes],
+            matrice[np.ix_(concernes, concernes)],
+            casses[concernes],
+            une_police.getReverseGlyphMap(),
+            IGNORE_LES_ACCENTS if ignore_les_accents else 0,
+        )
+        remplace_le_crenage(une_police, lookup)
+        if not np.array_equal(ancien_crenage(une_police), matrice):
+            raise PasPourMoi("le crénage écrit ne se relit pas à l'identique")
+        return lookup
+
+    avec_code = set(police.getBestCmap().values())
+    compte_rendu = dict(
+        police=os.path.basename(chemin),
+        glyphes_juges=len(juges),
+        dont_sans_code=sum(1 for nom in vue["noms"] if nom not in avec_code),
+        habitudes=f"{source} : {100 * part:.0f} % des paires, ampleur {ampleur:.3f}",
+        paires_avant=int((avant != 0).sum()),
+        gardees_telles_quelles=int((nouveau != 0).sum() - (apres != 0).sum()),
+        temoins={},
+        garde_fous=[],
+        accents_qui_depassent=[],
+    )
+    angle, angle_declare = (math.degrees(math.atan(p)) for p in (vue["pente"], vue["pente_declaree"]))
+    if abs(angle - angle_declare) > 1:
+        compte_rendu["pente"] = f"{angle:.1f}° mesurés sur le dessin (le fichier déclare {angle_declare:.1f}°)"
+
+    def note(final):
+        """Le bilan du crénage `final` : combien de paires, et quelques paires
+        connues, avant et après, en millièmes de cadratin."""
+        entre_juges = final[np.ix_(juges, juges)]
+        compte_rendu["paires_apres"] = int((entre_juges != 0).sum())
+        compte_rendu["part_apres"] = float((entre_juges != 0).mean())
+        cmap = police.getBestCmap()
+        for paire in PAIRES_TEMOINS:
+            if all(ord(c) in cmap for c in paire):
+                i, j = numero[cmap[ord(paire[0])]], numero[cmap[ord(paire[1])]]
+                compte_rendu["temoins"][paire] = (int(round(ancien[i, j] / unite)), int(round(final[i, j] / unite)))
+
+    def ecarte(matrice):
+        """Écarte, dans la matrice de crénage de la police, les paires de
+        signes jugés qui se cognent, et le note au compte rendu."""
+        entre_juges, ecartees, raison = ecarte_ce_qui_se_cogne(
+            matrice[np.ix_(juges, juges)], vue, textes, de_l_encre, modele, part, ampleur, unite
+        )
+        matrice = matrice.copy()
+        matrice[np.ix_(juges, juges)] = entre_juges
+        if raison:
+            compte_rendu["ecartees"] = f"aucune ({raison})"
+            return matrice
+        accents = sum(1 for _, _, un_accent in ecartees if un_accent)
+        compte_rendu["ecartees"] = f"{len(ecartees)}, dont {accents} à cause d'un accent" if ecartees else "aucune"
+        # Un accent plus large que sa lettre touche presque tous ses voisins,
+        # même sans crénage. L'outil les écarte un par un, mais c'est l'approche
+        # de la lettre qu'il faudrait élargir : on le signale.
+        alerte = encre.alerte(vue, unite)
+        nues = lettres_nues(vue, textes)
+        for cote, titre in ((0, "qui le suivent"), (1, "qui le précèdent")):
+            compte = {}
+            for paire in ecartees:
+                g = paire[cote]
+                if paire[2] and nues[g] != g and de_l_encre.blanc(paire[0], paire[1]) < alerte:
+                    compte[g] = compte.get(g, 0) + 1
+            for g, n in sorted(compte.items(), key=lambda c: -c[1]):
+                if n >= ACCENT_QUI_DEPASSE:
+                    compte_rendu["accents_qui_depassent"].append(f"« {textes[g]} » touche {n} des signes {titre}")
+        return matrice
+
+    if essai:
+        note(ecarte(nouveau))
+        compte_rendu["garde_fous"].append("pas passés : en essai, rien n'est écrit")
+        return compte_rendu
+
+    definitif = nouveau
+    gardes = garde_fous_du_depot() if garde_fous else []
+    if garde_fous and not gardes:
+        compte_rendu["garde_fous"].append("introuvables : outils/something_in_the_way.py et outils/stay_away.py ne sont pas à côté")
+    if gardes and nouveau.any():
+        # Les deux garde-fous du dépôt travaillent sur le fichier : on écrit
+        # d'abord ce que l'œil a jugé. Ils mesurent l'encre en deux dimensions
+        # et desserrent ce que le crénage a trop rapproché (apostrophes,
+        # accents qui cognent).
+        range_dans_la_police(police, nouveau)
+        police.save(chemin)
+        for nom, garde in gardes:
+            try:
+                resultat = garde(chemin)
+                retouches = resultat[0] if nom == "apostrophes" else resultat[2]
+                compte_rendu["garde_fous"].append(f"{nom} : {retouches} paires desserrées")
+            except Exception as erreur:  # un garde-fou qui ne sait pas lire la police ne bloque pas le reste
+                compte_rendu["garde_fous"].append(f"{nom} : pas passé ({erreur!r})"[:120])
+        # Ils ajoutent leurs retouches dans des tables à part : on relit le tout.
+        police = TTFont(chemin)
+        definitif = ancien_crenage(police)
+        # Ils desserrent à l'unité près. Ce qu'ils ont retouché entre deux
+        # signes jugés est remis au propre comme le reste, sans jamais
+        # resserrer : rien sous la zone morte, et un arrondi vers le large.
+        entre_juges = np.zeros(definitif.shape, dtype=bool)
+        entre_juges[np.ix_(juges, juges)] = True
+        # Les garde-fous regardent toute la police. L'outil ne répond que des
+        # signes qu'il juge : une retouche qui touche un autre signe est défaite.
+        ailleurs = (definitif != nouveau) & ~entre_juges
+        if ailleurs.any():
+            definitif[ailleurs] = nouveau[ailleurs]
+            compte_rendu["garde_fous"].append(
+                f"retouches défaites : {int(ailleurs.sum())} (elles touchaient des signes que l'outil ne juge pas)"
+            )
+        retouche = (definitif != nouveau) & entre_juges
+        valeurs = definitif[retouche].astype(float)
+        pas = PAS * unite
+        valeurs = np.where((valeurs < 0) & (valeurs > -ZONE_MORTE * unite), 0, np.ceil(valeurs / pas) * pas)
+        definitif[retouche] = np.round(valeurs).astype(int)
+
+    # Dernière retouche, puis tout le crénage dans une seule table.
+    definitif = ecarte(definitif)
+    range_dans_la_police(police, definitif)
+    police.save(chemin)
+    note(definitif)
+    compte_rendu["octets"] = os.path.getsize(chemin)
+    return compte_rendu
+
+
+def une_police(tache):
+    chemin, reglages = tache
+    with open(chemin, "rb") as fichier:
+        avant = fichier.read()
+    try:
+        return crene(chemin, Modele(), **reglages)
+    except BaseException as raison:
+        # quoi qu'il soit arrivé en route, le fichier retrouve son état de départ
+        with open(chemin, "rb") as fichier:
+            touche = fichier.read() != avant
+        if touche:
+            with open(chemin, "wb") as fichier:
+                fichier.write(avant)
+        if isinstance(raison, (PasPourMoi, ValueError)):
+            return dict(police=os.path.basename(chemin), refus=str(raison))
+        raise
+
+
+def affiche(compte_rendu):
+    if "refus" in compte_rendu:
+        print(f"{compte_rendu['police']} : laissée telle quelle ({compte_rendu['refus']})", flush=True)
+        return
+    r = compte_rendu
+    print(f"{r['police']}")
+    print(f"  glyphes jugés : {r['glyphes_juges']} (dont {r['dont_sans_code']} sans code)")
+    if "pente" in r:
+        print(f"  pente : {r['pente']}")
+    print(f"  habitudes imitées : {r['habitudes']}")
+    print(
+        f"  paires crénées : {r['paires_avant']} avant, {r['paires_apres']} après "
+        f"({100 * r['part_apres']:.1f} % des paires jugées)"
+        + (f", plus {r['gardees_telles_quelles']} gardées telles quelles" if r["gardees_telles_quelles"] else "")
+    )
+    if r["temoins"]:
+        print("  avant → après : " + "  ".join(f"{p} {a} → {b}" for p, (a, b) in r["temoins"].items()))
+    for ligne in r["garde_fous"]:
+        print("  garde-fous, " + ligne)
+    if "ecartees" in r:
+        print(f"  paires écartées parce qu'elles se cognaient : {r['ecartees']}")
+    for ligne in r["accents_qui_depassent"]:
+        print(f"  accent qui dépasse : {ligne}, même sans crénage. L'outil les écarte un par un ; élargir son approche le ferait d'un coup.")
+    if "octets" in r:
+        print(f"  fichier : {r['octets'] / 1000:.0f} ko", flush=True)
+
+
+def principal():
+    lecteur = argparse.ArgumentParser(description="Kern Lab : le crénage d'après le dessin des signes.")
+    lecteur.add_argument("polices", nargs="+", help="fichiers OTF ou TTF")
+    lecteur.add_argument("--minutie", type=float, default=50.0, help="part des paires crénées, en centile des maîtres (50)")
+    lecteur.add_argument("--vigueur", type=float, default=50.0, help="ampleur des valeurs, en centile des maîtres (50)")
+    lecteur.add_argument("--comme-avant", action="store_true", help="reprend les habitudes du crénage existant")
+    lecteur.add_argument("--vers", metavar="DOSSIER", help="écrit des copies dans ce dossier")
+    lecteur.add_argument("--essai", action="store_true", help="n'écrit rien")
+    lecteur.add_argument("--sans-garde-fous", action="store_true")
+    choix = lecteur.parse_args()
+
+    chemins = choix.polices
+    for chemin in chemins:
+        if not os.path.isfile(chemin):
+            lecteur.error(f"{chemin} : ce fichier n'existe pas")
+    fichiers = [os.path.realpath(chemin) if not choix.vers else os.path.basename(chemin) for chemin in chemins]
+    if len(set(fichiers)) != len(fichiers):
+        lecteur.error("la même police est donnée deux fois" + (" (même nom de fichier : avec --vers, l'une écraserait l'autre)" if choix.vers else ""))
+    if choix.vers and not choix.essai:
+        os.makedirs(choix.vers, exist_ok=True)
+        copies = []
+        for chemin in chemins:
+            copies.append(os.path.join(choix.vers, os.path.basename(chemin)))
+            shutil.copyfile(chemin, copies[-1])
+        chemins = copies
+
+    reglages = dict(
+        minutie=choix.minutie,
+        vigueur=choix.vigueur,
+        comme_avant=choix.comme_avant,
+        garde_fous=not choix.sans_garde_fous,
+        essai=choix.essai,
+    )
+    taches = [(chemin, reglages) for chemin in chemins]
+    with ProcessPoolExecutor(min(len(taches), os.cpu_count() or 1)) as fils:
+        for compte_rendu in fils.map(une_police, taches):
+            affiche(compte_rendu)
+
+
+if __name__ == "__main__":
+    principal()

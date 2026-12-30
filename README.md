@@ -65,6 +65,10 @@ Site : **https://jonlekern.github.io/Fonts/**
 | **KARKAS CLASSIC** | La version manuscrite de KARKAS : les lettres redessinées d'après les titres des manuscrits russes, fûts épais à bouts en coin, traits fins, boucles pointues, nœuds sur les longs fûts ; 651 ligatures ; alphabet russe | 3 (Skoropis → Ustav, les trois écritures des scribes russes) | Usage personnel gratuit, commercial sur autorisation | [Page](https://jonlekern.github.io/Fonts/karkas-classic/) · [Zip](karkas-classic/KARKASClassic.zip) · [Dossier](karkas-classic/) |
 | **KARKAS DISPLAY** | La version expérimentale de KARKAS : des liaisons qui tournent (une sur deux passe en étages), une bande de béton où les lettres sont creusées en blanc (italique), un mot-bloc en colonnes de trois étages (gras) | 3 (M150 → M500), chacune en Tournant, Bande, Bloc et Bloc Bande | Usage personnel gratuit, commercial sur autorisation | [Page](https://jonlekern.github.io/Fonts/karkas-display/) · [Zip](karkas-display/KARKASDisplay.zip) · [Dossier](karkas-display/) |
 
+## Kern Lab
+
+Un outil du studio, gratuit : il crène une police d'après le dessin de ses signes, avec un modèle entraîné sur le crénage de 183 familles libres. Tout est dans **[outils/kern-lab/](outils/kern-lab/)** : le programme, le modèle, comment il a appris et ce qu'il vaut, mesuré.
+
 ## Organisation
 
 ```
@@ -90,6 +94,7 @@ drastic-sans/, ballastline/, anisotrope/, isoslab/, isocircle/, laminar/, shearl
   images/               Images de la page
   source/               Scripts de fabrication
 outils/                 Les outils communs : contrôles, crénage, accueil, pages (la liste est dans outils/README.md)
+  kern-lab/             Kern Lab : le crénage calculé d'après le dessin (programme, modèle, mesures)
 MOTS.md                 Les mots d'exemple déjà pris, police par police
 MARCHE-A-SUIVRE.md      Comment on fait une police, de l'idée à la mise en ligne
 ```

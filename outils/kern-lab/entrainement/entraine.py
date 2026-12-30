@@ -1,0 +1,446 @@
+"""
+L'entraînement de l'œil.
+
+    python3 entraine.py exemples DOSSIER   le jeu d'exemples, à partir de DOSSIER/maitres.pkl
+    python3 entraine.py epreuve  DOSSIER   l'épreuve : chaque famille est jugée par un œil qui ne l'a jamais vue
+    python3 entraine.py final    DOSSIER   l'œil définitif, entraîné sur toutes les familles → ../modele.npz
+
+Trois choix comptent plus que le reste.
+
+1. Chaque police pèse autant qu'une autre, quel que soit le nombre de paires
+   que son dessinateur a crénées.
+
+2. Un zéro n'est pas toujours un jugement. Quatre polices sur dix n'ont aucun
+   crénage entre une minuscule et une capitale : personne n'a regardé « aT ».
+   On range donc les paires en 16 blocs (minuscule, capitale, chiffre ou
+   ponctuation, pour chacun des deux signes) et, police par police, on ne
+   retient que les blocs que le dessinateur a travaillés.
+
+3. Les maîtres n'ont pas les mêmes habitudes : l'un crène 7 % des paires,
+   l'autre 37 %. L'œil reçoit ces habitudes comme deux réglages (voir
+   ../modele.py). À l'usage, c'est nous qui les choisissons.
+"""
+import json
+import os
+import pickle
+import sys
+import time
+
+import numpy as np
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ICI, ".."))
+import modele as le_modele  # noqa: E402
+import oeil  # noqa: E402
+
+ILLISIBLE = 32767  # voir maitres.py
+PART_DES_ZEROS = 0.25  # on garde toutes les paires crénées, et un quart des paires à zéro (qui pèsent 4)
+NB_PLIS = 5
+CRENAGE_MIN, CRENAGE_MAX = -0.8, 0.5  # en hauteurs d'x
+ZONE_MORTE = 12  # millièmes de cadratin : en dessous, l'outil ne crène pas
+PAS = 5  # l'outil arrondit à 5 millièmes
+
+# LightGBM. Tout a été mesuré sur des familles mises de côté : des arbres deux
+# ou quatre fois plus gros ne font pas mieux, et au-delà de 400 arbres l'erreur
+# ne bouge plus. La perte de Huber, pour que les quelques crénages extravagants
+# ne pèsent pas trop.
+ARBRES_PAR_FORET = 500
+REGLAGES = dict(
+    learning_rate=0.1,
+    num_leaves=63,
+    max_depth=8,
+    max_bin=63,
+    min_data_in_leaf=150,
+    feature_fraction=0.6,
+    bagging_fraction=0.5,
+    bagging_freq=1,
+    lambda_l2=5.0,
+    num_threads=os.cpu_count(),
+    verbose=-1,
+    seed=1,
+)
+OBJECTIFS = dict(
+    direct=dict(objective="huber", alpha=0.06),
+    faut_il=dict(objective="binary"),
+    combien=dict(objective="huber", alpha=0.06),
+)
+
+
+# ---------------------------------------------------------------------------
+# Le jeu d'exemples
+# ---------------------------------------------------------------------------
+MOTS_DE_VARIANTE = {
+    "condensed", "semi", "extra", "expanded", "narrow", "display", "text", "sans", "serif",
+    "slab", "flex", "pro", "plus", "book", "sc", "exa", "giga", "mega", "black",
+}
+
+
+def groupe(famille):
+    """Les familles sœurs (Roboto, Roboto Slab, Roboto Condensed…) restent
+    ensemble : aucune ne sert à juger l'autre."""
+    if famille.startswith("im-fell"):
+        return "im-fell"
+    mots = [m for m in famille.split("-") if not m.isdigit()]
+    while len(mots) > 1 and mots[-1] in MOTS_DE_VARIANTE:
+        mots.pop()
+    return "cormorant" if mots[0] == "cormorant" else "-".join(mots)
+
+
+def part_des_lettres_crenees(police):
+    casses = police["V"]["cat"]
+    lettres = casses < 2
+    crenage = police["K"][np.ix_(lettres, lettres)]
+    lisible = crenage != ILLISIBLE
+    return (crenage[lisible] != 0).mean() if lisible.any() else 0.0
+
+
+def exemples(travail):
+    with open(os.path.join(travail, "maitres.pkl"), "rb") as entree:
+        polices = pickle.load(entree)
+
+    # On écarte les familles sans vrai crénage (moins de 1,5 % des paires de
+    # lettres), et les styles qui n'ont presque rien.
+    bonnes_familles = {p["fam"] for p in polices if part_des_lettres_crenees(p) >= 0.015}
+    polices = [
+        p
+        for p in polices
+        if p["fam"] in bonnes_familles and ((p["K"] != ILLISIBLE) & (p["K"] != 0)).sum() >= 20
+    ]
+
+    hasard = np.random.default_rng(7)
+    groupes = sorted({groupe(p["fam"]) for p in polices})
+    pli_du_groupe = {g: int(k % NB_PLIS) for k, g in zip(hasard.permutation(len(groupes)), groupes)}
+
+    frequences = None
+    chemin_frequences = os.path.join(travail, "frequences.json")
+    if os.path.exists(chemin_frequences):
+        import frequences as module_frequences
+
+        with open(chemin_frequences, encoding="utf-8") as entree:
+            frequences = (module_frequences, json.load(entree))
+
+    place = sum(
+        int(((p["K"] != ILLISIBLE) & (p["K"] != 0)).sum() + PART_DES_ZEROS * 1.05 * (p["K"] == 0).sum())
+        for p in polices
+    ) + 10000
+    X = np.lib.format.open_memmap(
+        os.path.join(travail, "X.npy"), mode="w+", dtype=np.float32, shape=(place, oeil.NB_TRAITS)
+    )
+    y = np.zeros(place, np.float32)  # le crénage du dessinateur, en hauteurs d'x
+    poids = np.zeros(place, np.float32)
+    police_de = np.zeros(place, np.int32)
+    echelle = np.zeros(place, np.float32)  # pour passer des hauteurs d'x aux millièmes de cadratin
+    premier = np.zeros(place, np.int16)
+    second = np.zeros(place, np.int16)
+    bloc_de = np.zeros(place, np.int8)
+    frequence = np.ones(place, np.float32)
+    n = 0
+    fiches = []
+
+    for numero, p in enumerate(polices):
+        vue, crenage = p["V"], p["K"]
+        nombre = len(vue["chars"])
+        lisible = crenage != ILLISIBLE
+        crenee = lisible & (crenage != 0)
+        bloc = vue["cat"][:, None] * 4 + vue["cat"][None, :]
+        table = frequences[0].table(vue["chars"], frequences[1]) if frequences else None
+
+        debut = n
+        for i in range(nombre):
+            gardee = lisible[i] & ((crenage[i] != 0) | (hasard.random(nombre) < PART_DES_ZEROS))
+            m = int(gardee.sum())
+            if not m:
+                continue
+            X[n: n + m] = oeil.traits(vue, i)[gardee]
+            y[n: n + m] = crenage[i][gardee] / vue["xh"]
+            poids[n: n + m] = np.where(crenage[i][gardee] != 0, 1, 1 / PART_DES_ZEROS)
+            premier[n: n + m] = i
+            second[n: n + m] = np.where(gardee)[0]
+            bloc_de[n: n + m] = bloc[i][gardee]
+            if table is not None:
+                frequence[n: n + m] = table[i][gardee]
+            n += m
+        police_de[debut:n] = numero
+        echelle[debut:n] = vue["xh"] / p["upm"] * 1000
+        # chaque police pèse autant qu'une autre (un cyrillique, deux fois plus petit, pèse moitié moins)
+        poids[debut:n] *= (0.5 if p["ecr"] == "cyrillic" else 1.0) / poids[debut:n].sum()
+
+        # Les blocs que le dessinateur a travaillés, et ses habitudes.
+        crenees_par_bloc = np.array([int(crenee[bloc == b].sum()) for b in range(16)])
+        paires_par_bloc = np.array([int(lisible[bloc == b].sum()) for b in range(16)])
+        vu = (crenees_par_bloc >= 3) & (crenees_par_bloc >= 0.005 * paires_par_bloc)
+        fiches.append(
+            dict(
+                fam=p["fam"],
+                groupe=groupe(p["fam"]),
+                pli=pli_du_groupe[groupe(p["fam"])],
+                ecr=p["ecr"],
+                poids=p["poids"],
+                style=p["style"],
+                upm=int(p["upm"]),
+                xh=vue["xh"],
+                chars="".join(vue["chars"]),
+                vu=[bool(v) for v in vu],
+                part=float(crenees_par_bloc[vu].sum() / max(1, paires_par_bloc[vu].sum())),
+                ampleur=float(np.abs(crenage[crenee]).mean() / vue["xh"]),
+            )
+        )
+        if numero % 100 == 0:
+            print(numero, "/", len(polices), flush=True)
+
+    X.flush()
+    np.savez(
+        os.path.join(travail, "exemples.npz"),
+        n=n,
+        y=np.clip(y[:n], CRENAGE_MIN, CRENAGE_MAX),
+        poids=poids[:n],
+        police=police_de[:n],
+        echelle=echelle[:n],
+        premier=premier[:n],
+        second=second[:n],
+        bloc=bloc_de[:n],
+        frequence=frequence[:n],
+    )
+    with open(os.path.join(travail, "polices.json"), "w", encoding="utf-8") as sortie:
+        json.dump(fiches, sortie, ensure_ascii=False)
+    print(
+        f"exemples : {n} | polices : {len(polices)} | familles : {len(bonnes_familles)} | "
+        f"groupes de familles : {len(groupes)} | texte courant : {'oui' if frequences else 'non'}"
+    )
+
+
+class Jeu:
+    """Le jeu d'exemples relu depuis le dossier de travail."""
+
+    def __init__(self, travail):
+        with np.load(os.path.join(travail, "exemples.npz")) as f:
+            self.n = int(f["n"])
+            self.y = f["y"]
+            self.poids = f["poids"]
+            self.police = f["police"]
+            self.echelle = f["echelle"]
+            self.premier = f["premier"]
+            self.second = f["second"]
+            self.bloc = f["bloc"].astype(int)
+            self.frequence = f["frequence"]
+        self.X = np.load(os.path.join(travail, "X.npy"), mmap_mode="r")[: self.n]
+        with open(os.path.join(travail, "polices.json"), encoding="utf-8") as entree:
+            self.fiches = json.load(entree)
+        self.pli = np.array([f["pli"] for f in self.fiches])[self.police]
+        self.part = np.array([f["part"] for f in self.fiches])
+        self.ampleur = np.array([f["ampleur"] for f in self.fiches])
+        # le dessinateur a-t-il travaillé le bloc de cette paire ?
+        self.vu = np.array([f["vu"] for f in self.fiches])[self.police, self.bloc]
+
+    def avec_habitudes(self, lignes, part=None, ampleur=None):
+        """Les traits des lignes demandées, suivis des deux réglages : ceux du
+        dessinateur de chaque police, ou bien ceux qu'on impose."""
+        if part is None:
+            part = self.part[self.police[lignes]]
+            ampleur = self.ampleur[self.police[lignes]]
+        else:
+            part = np.full(len(lignes), part)
+            ampleur = np.full(len(lignes), ampleur)
+        return np.hstack([self.X[lignes], np.column_stack([part, ampleur]).astype(np.float32)])
+
+
+# ---------------------------------------------------------------------------
+# Les trois forêts
+# ---------------------------------------------------------------------------
+def entraine(X, y, poids):
+    """Entraîne les trois forêts sur les lignes de X."""
+    import lightgbm as lgb
+
+    crenee = y != 0
+    cibles = dict(
+        direct=(slice(None), y),
+        faut_il=(slice(None), crenee.astype(int)),
+        combien=(crenee, y[crenee]),  # seulement les paires que le dessinateur a crénées
+    )
+    forets = {}
+    for nom in le_modele.FORETS:
+        lignes, cible = cibles[nom]
+        donnees = lgb.Dataset(X[lignes], cible, weight=poids[lignes], params=dict(max_bin=REGLAGES["max_bin"]))
+        forets[nom] = lgb.train({**REGLAGES, **OBJECTIFS[nom]}, donnees, num_boost_round=ARBRES_PAR_FORET)
+    return forets
+
+
+def juge(forets, X):
+    """Le crénage que les trois forêts donnent à chaque ligne, en hauteurs d'x."""
+    direct = forets["direct"].predict(X)
+    faut_il = forets["faut_il"].predict(X)
+    combien = forets["combien"].predict(X)
+    return 0.5 * direct + 0.5 * faut_il * combien
+
+
+# ---------------------------------------------------------------------------
+# Le bilan
+# ---------------------------------------------------------------------------
+def comme_l_outil(valeurs):
+    """Ce que l'outil écrirait : rien sous la zone morte, le reste arrondi à 5.
+    `valeurs` en millièmes de cadratin."""
+    return np.where(np.abs(valeurs) < ZONE_MORTE, 0, np.round(valeurs / PAS) * PAS)
+
+
+def correlation(a, b, poids):
+    moyenne_a = np.average(a, weights=poids)
+    moyenne_b = np.average(b, weights=poids)
+    variance_a = np.average((a - moyenne_a) ** 2, weights=poids)
+    variance_b = np.average((b - moyenne_b) ** 2, weights=poids)
+    if variance_a <= 0 or variance_b <= 0:
+        return float("nan")
+    return float(np.average((a - moyenne_a) * (b - moyenne_b), weights=poids) / np.sqrt(variance_a * variance_b))
+
+
+def bilan(jeu, lignes, propose):
+    """Compare une proposition au crénage des dessinateurs.
+
+    `propose` : des valeurs en millièmes de cadratin, telles que l'outil les
+    écrirait, pour les lignes demandées. Rend un dictionnaire de mesures ;
+    les erreurs sont des écarts moyens, en millièmes de cadratin.
+    """
+    pose = jeu.y[lignes] * jeu.echelle[lignes]
+    poids = jeu.poids[lignes]
+    vu = jeu.vu[lignes]
+    police = jeu.police[lignes]
+    erreur = np.abs(propose - pose)
+    crenee = pose != 0
+    poids_vu = poids * vu
+    moyenne = lambda valeurs, p: float(np.average(valeurs, weights=p))  # noqa: E731
+
+    par_police = []
+    for numero in np.unique(police):
+        de_la_police = (police == numero) & vu
+        if de_la_police.sum() > 50:
+            par_police.append(correlation(propose[de_la_police], pose[de_la_police], poids[de_la_police]))
+
+    texte = poids_vu * jeu.frequence[lignes]
+    return dict(
+        polices=int(len(np.unique(police))),
+        correlation=correlation(propose, pose, poids_vu),
+        correlation_par_police=float(np.nanmedian(par_police)),
+        erreur=moyenne(erreur, poids_vu),
+        erreur_toutes_paires=moyenne(erreur, poids),
+        erreur_paires_crenees=moyenne(erreur[crenee], poids[crenee]),
+        erreur_texte_courant=moyenne(erreur, texte),
+        crenees_a_tort=moyenne((propose != 0)[~crenee & vu], poids[~crenee & vu]),
+        oubliees=moyenne((propose == 0)[np.abs(pose) >= 20], poids[np.abs(pose) >= 20]),
+    )
+
+
+def affiche(nom, mesures):
+    print(
+        f"{nom:34s} corrélation {mesures['correlation']:.3f}, par police {mesures['correlation_par_police']:.3f}"
+        f" | erreur {mesures['erreur']:5.2f} | toutes paires {mesures['erreur_toutes_paires']:5.2f}"
+        f" | paires crénées {mesures['erreur_paires_crenees']:5.2f} | texte courant {mesures['erreur_texte_courant']:5.2f}"
+        f" | crénées à tort {100 * mesures['crenees_a_tort']:4.1f} % | oubliées {100 * mesures['oubliees']:4.1f} %",
+        flush=True,
+    )
+
+
+# ---------------------------------------------------------------------------
+# L'épreuve
+# ---------------------------------------------------------------------------
+def epreuve(travail):
+    """Cinq passes. À chaque passe, un cinquième des groupes de familles est
+    mis de côté ; l'œil apprend sur le reste et juge ce qu'il n'a jamais vu."""
+    jeu = Jeu(travail)
+    aveugle = np.zeros(jeu.n, np.float32)  # sans rien savoir du dessinateur : habitudes du maître médian
+    informe = np.zeros(jeu.n, np.float32)  # en connaissant ses deux habitudes
+
+    for pli in range(NB_PLIS):
+        depart = time.time()
+        apprend = np.where((jeu.pli != pli) & jeu.vu)[0]
+        juge_sur = np.where(jeu.pli == pli)[0]
+        polices_apprises = np.unique(jeu.police[apprend])
+
+        forets = entraine(jeu.avec_habitudes(apprend), jeu.y[apprend], jeu.poids[apprend])
+        if pli == 0:
+            # L'œil de la première passe est gardé : banc.py s'en sert pour
+            # essayer l'outil entier sur des polices que cet œil n'a jamais vues.
+            ecrit_le_modele(forets, jeu, polices_apprises, len(apprend), os.path.join(travail, "modele_passe1.npz"))
+        informe[juge_sur] = juge(forets, jeu.avec_habitudes(juge_sur))
+        aveugle[juge_sur] = juge(
+            forets,
+            jeu.avec_habitudes(
+                juge_sur,
+                part=float(np.median(jeu.part[polices_apprises])),
+                ampleur=float(np.median(jeu.ampleur[polices_apprises])),
+            ),
+        )
+        affiche(
+            f"passe {pli + 1}, à l'aveugle",
+            bilan(jeu, juge_sur, comme_l_outil(aveugle[juge_sur] * jeu.echelle[juge_sur])),
+        )
+        print(f"   {round(time.time() - depart)} s", flush=True)
+        np.savez(os.path.join(travail, "epreuve.npz"), aveugle=aveugle, informe=informe, passes_faites=pli + 1)
+
+    toutes = np.arange(jeu.n)
+    resultats = dict(
+        aucun_crenage=bilan(jeu, toutes, np.zeros(jeu.n)),
+        oeil_a_l_aveugle=bilan(jeu, toutes, comme_l_outil(aveugle * jeu.echelle)),
+        oeil_habitudes_connues=bilan(jeu, toutes, comme_l_outil(informe * jeu.echelle)),
+    )
+    print()
+    for nom, mesures in resultats.items():
+        affiche(nom, mesures)
+    with open(os.path.join(travail, "epreuve.json"), "w", encoding="utf-8") as sortie:
+        json.dump(resultats, sortie, ensure_ascii=False, indent=1)
+
+
+# ---------------------------------------------------------------------------
+# L'œil définitif
+# ---------------------------------------------------------------------------
+def ecrit_le_modele(forets, jeu, polices, nombre_d_exemples, sortie):
+    """Range les trois forêts dans un fichier que modele.py relit avec numpy seul.
+    `polices` : celles sur lesquelles les forêts ont appris (leurs habitudes
+    donnent l'échelle des deux réglages, minutie et vigueur)."""
+    contenu = {}
+    for nom, foret in forets.items():
+        trait, nombre, gauche, droite, profondeur = le_modele.depuis_lightgbm(foret.model_to_string())
+        contenu[nom + "_trait"] = trait
+        contenu[nom + "_nombre"] = nombre
+        contenu[nom + "_gauche"] = gauche
+        contenu[nom + "_droite"] = droite
+        contenu[nom + "_profondeur"] = profondeur
+
+    centiles = np.arange(0, 101, 5)
+    contenu["centiles_part"] = np.percentile(jeu.part[polices], centiles).astype(np.float32)
+    contenu["centiles_ampleur"] = np.percentile(jeu.ampleur[polices], centiles).astype(np.float32)
+    contenu["infos"] = json.dumps(
+        dict(
+            polices=int(len(polices)),
+            familles=len({jeu.fiches[p]["fam"] for p in polices}),
+            exemples=int(nombre_d_exemples),
+            arbres_par_foret=ARBRES_PAR_FORET,
+            traits=oeil.NB_TRAITS + 2,
+        )
+    )
+    np.savez_compressed(sortie, **contenu)
+
+
+def final(travail):
+    jeu = Jeu(travail)
+    lignes = np.where(jeu.vu)[0]
+    X = jeu.avec_habitudes(lignes)
+    forets = entraine(X, jeu.y[lignes], jeu.poids[lignes])
+
+    sortie = os.path.join(ICI, "..", "modele.npz")
+    ecrit_le_modele(forets, jeu, np.arange(len(jeu.fiches)), len(lignes), sortie)
+
+    # Vérification : le modèle relu avec numpy seul dit-il la même chose que LightGBM ?
+    relu = le_modele.Modele(sortie)
+    echantillon = np.sort(np.random.default_rng(0).choice(len(lignes), 20000, replace=False))
+    attendu = juge(forets, X[echantillon])
+    obtenu = np.zeros(len(echantillon))
+    for part, ampleur in {(float(a), float(b)) for a, b in X[echantillon][:, -2:]}:
+        memes = (X[echantillon][:, -2] == np.float32(part)) & (X[echantillon][:, -1] == np.float32(ampleur))
+        obtenu[memes] = relu.juge(X[echantillon][memes][:, :-2], part, ampleur)
+    ecart = float(np.abs(attendu - obtenu).max())
+    print(f"modele.npz : {os.path.getsize(sortie) / 1e6:.1f} Mo | plus grand écart avec LightGBM : {ecart:.2e} hauteur d'x")
+    assert ecart < 1e-5
+
+
+if __name__ == "__main__":
+    commande, dossier = sys.argv[1], sys.argv[2]
+    {"exemples": exemples, "epreuve": epreuve, "final": final}[commande](dossier)

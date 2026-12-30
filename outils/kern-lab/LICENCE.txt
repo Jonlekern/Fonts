@@ -1,0 +1,73 @@
+LICENCE — KERN LAB
+© 2026 LaFleurStudio.
+Cette licence couvre Kern Lab : le programme, son modèle entraîné (modele.npz),
+ses scripts d'entraînement et sa documentation, c'est-à-dire tout le dossier
+outils/kern-lab, ainsi que les deux garde-fous qu'il appelle
+(outils/something_in_the_way.py et outils/stay_away.py).
+
+1. Kern Lab est gratuit
+Vous pouvez utiliser Kern Lab, le copier, le modifier et le redistribuer, pour tout
+usage, personnel ou commercial, sans rien payer et sans demander d'autorisation.
+
+2. Une seule condition : le crédit
+Si vous utilisez Kern Lab dans un projet, créditez-le dans ce projet, par exemple
+dans les crédits de la police, sa documentation ou sa page :
+
+    Crénage : Kern Lab, Jonathan Kern, LaFleurStudio
+    https://github.com/Jonlekern/Fonts
+
+Si vous redistribuez Kern Lab, modifié ou non, gardez cette licence avec lui et dites
+ce que vous avez changé.
+
+3. Ce que cette licence ne couvre pas
+Les polices de LaFleurStudio rangées dans le même dépôt gardent chacune leur propre
+licence. Une police crénée avec Kern Lab reste la vôtre : seul le crédit est demandé.
+Les polices qui ont servi à l'entraînement ne sont pas distribuées avec Kern Lab ;
+elles appartiennent à leurs auteurs et gardent leur licence.
+
+4. Aucune garantie
+Kern Lab est fourni tel quel, sans garantie d'aucune sorte. LaFleurStudio ne peut être
+tenu responsable des dommages liés à son utilisation. Regardez le résultat avant de
+livrer une police.
+
+5. Contact
+info@lafleurstudio.ch
+
+Signé : Jonathan Kern
+
+-----------------------------------------------------------------------------------
+
+LICENSE — KERN LAB
+© 2026 LaFleurStudio.
+This license covers Kern Lab: the program, its trained model (modele.npz), its
+training scripts and its documentation, that is the whole outils/kern-lab folder,
+and the two guards it calls (outils/something_in_the_way.py and outils/stay_away.py).
+
+1. Kern Lab is free
+You may use, copy, modify and redistribute Kern Lab, for any purpose, personal or
+commercial, free of charge and without asking permission.
+
+2. One condition: credit
+If you use Kern Lab in a project, credit it in that project, for example in the
+font's credits, its documentation or its page:
+
+    Kerning: Kern Lab, Jonathan Kern, LaFleurStudio
+    https://github.com/Jonlekern/Fonts
+
+If you redistribute Kern Lab, modified or not, keep this license with it and state
+what you changed.
+
+3. What this license does not cover
+The LaFleurStudio fonts stored in the same repository each keep their own license.
+A font kerned with Kern Lab remains yours: only the credit is required.
+The fonts used for training are not distributed with Kern Lab; they belong to their
+authors and keep their own licenses.
+
+4. No warranty
+Kern Lab is provided as is, without warranty of any kind. LaFleurStudio is not liable
+for any damage arising from its use. Check the result before you ship a font.
+
+5. Contact
+info@lafleurstudio.ch
+
+Signed: Jonathan Kern

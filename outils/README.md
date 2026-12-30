@@ -1,6 +1,6 @@
 # Les outils
 
-Les outils communs à toutes les polices. Chacun porte le nom d'un morceau ou d'un disque de Nirvana, choisi pour ce qu'il fait.
+Les outils communs à toutes les polices. Chacun porte le nom d'un morceau ou d'un disque de Nirvana, choisi pour ce qu'il fait. Un seul fait exception : Kern Lab.
 Le moteur propre à une police est dans son dossier `source/`.
 
 | Outil | En une phrase |
@@ -10,6 +10,7 @@ Le moteur propre à une police est dans son dossier `source/`.
 | [`come_as_you_are.py`](#come_as_you_are) | Fait un gros plan sur chaque défaut trouvé |
 | [`bleach.py`](#bleach) | Toute la police d'un coup d'œil |
 | [`nevermind.js`](#nevermind) | Transforme une planche en image |
+| [`kern-lab/`](#kern-lab) | Crène une police d'après le dessin de ses lettres |
 | [`something_in_the_way.py`](#something_in_the_way) | Décolle l'apostrophe et les guillemets des lettres |
 | [`stay_away.py`](#stay_away) | Écarte les lettres qui se collent |
 | [`endless_nameless.py`](#endless_nameless) | Ajoute les espaces qu'on ne voit pas |
@@ -114,7 +115,26 @@ node outils/nevermind.js planche.html image.png 2000 2   2000 px de large, avec 
 
 ## Corriger les fichiers
 
-Ces quatre outils modifient les fichiers de la police. On regarde le résultat avant de le publier.
+Ces cinq outils modifient les fichiers de la police. On regarde le résultat avant de le publier.
+
+### kern-lab
+
+**À quoi il sert.** À créner une police : poser le bon blanc entre deux lettres, comme dans « AV » ou « To », sans régler les paires une par une.
+
+**Comment il marche.** Il regarde le dessin de chaque signe et demande à un modèle ce qu'un bon dessinateur aurait posé entre les deux. Le modèle a appris sur le crénage de 183 familles libres. Ensuite l'outil passe lui-même `something_in_the_way` et `stay_away`, écarte les signes dont l'encre se touche, écrit le crénage dans le fichier et se relit.
+
+```
+python3 outils/kern-lab/kern_lab.py --essai police/fonts/otf/*.otf          montre ce qui changerait, sans rien écrire
+python3 outils/kern-lab/kern_lab.py --vers essai/ police/fonts/otf/*.otf    écrit des copies crénées dans essai/
+python3 outils/kern-lab/kern_lab.py police/fonts/otf/*.otf                  remplace le crénage sur place
+python3 outils/kern-lab/controle.py avant.otf apres.otf                     contrôle une police crénée
+```
+
+**Ce qu'il donne.** Pour chaque fichier : le nombre de paires crénées avant et après, quelques paires connues, ce que les deux garde-fous ont desserré, et les accents qui cognent leurs voisins.
+
+**À savoir.** Il remplace tout le crénage de la police : on commence par `--essai` ou `--vers`, et on regarde. Il refuse les polices variables, les chasses fixes, les écritures liées et les gothiques serrées. Il ne refait ni les WOFF2 ni la version : c'est le travail de `breed`. Comment il a appris, ce qu'il vaut et ce qui a raté : tout est dans [`kern-lab/README.md`](kern-lab/README.md). Il est gratuit pour tout le monde, à condition de le créditer.
+
+**Le nom.** Le seul qui ne vient pas de Nirvana. « Kern », c'est le crénage en anglais, et c'est le nom de celui qui dessine les polices du studio. « Lab », parce que tout y est mesuré.
 
 ### something_in_the_way
 
@@ -126,9 +146,9 @@ Ces quatre outils modifient les fichiers de la police. On regarde le résultat a
 python3 outils/something_in_the_way.py police/fonts/otf/*.otf
 ```
 
-**Ce qu'il donne.** Les OTF corrigés, leurs WOFF2 refaits, et la version qui passe de 1.000 à 1.001.
+**Ce qu'il donne.** Pour chaque fichier : le blanc entre deux n, le nombre de paires corrigées et la pire. Les OTF et les TTF sont corrigés sur place.
 
-**À savoir.** Il est fait pour les polices dont on n'a plus le moteur. Si le moteur existe, on corrige dans `source/`. `stay_away` se sert aussi de ce fichier : ne pas le supprimer.
+**À savoir.** Il est fait pour les polices dont on n'a plus le moteur. Si le moteur existe, on corrige dans `source/`. Il ne refait ni les WOFF2 ni la version : c'est le travail de `breed`. `stay_away` et `kern-lab` se servent aussi de ce fichier : ne pas le supprimer.
 
 **Le nom.** *Something in the Way*. Il y a quelque chose au milieu.
 
@@ -248,6 +268,7 @@ python3 outils/unplugged.py --largeurs    seulement la largeur des noms
 8. `lithium` sur la page et sur l'accueil, puis `radio_friendly_unit_shifter` sur la page
 
 `bleach` et `nevermind` servent quand on veut, pour vérifier ou pour montrer.
+`kern-lab` sert quand on veut refaire le crénage d'une police : à la place de l'étape 3, puisqu'il passe `stay_away` lui-même.
 La méthode complète est dans [`MARCHE-A-SUIVRE.md`](../MARCHE-A-SUIVRE.md).
 
 ## Installer

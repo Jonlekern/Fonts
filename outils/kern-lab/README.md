@@ -1,0 +1,344 @@
+# Kern Lab
+
+Un programme qui crène une police tout seul. Il regarde le dessin de chaque signe, demande à un modèle ce qu'un bon dessinateur aurait posé entre deux signes, et écrit ce crénage dans le fichier.
+
+Le modèle a appris en regardant le crénage de **183 familles libres**, crénées par leurs dessinateurs : 708 polices, 2,9 millions de paires. Sur des familles qu'il n'a jamais vues, il fait mieux que tout ce qu'on a pu faire tourner à côté de lui, sans égaler un dessinateur. Les chiffres sont plus bas, avec ce qui a raté.
+
+**Gratuit.** Pour tout usage, même commercial. Une seule condition : le créditer (voir [Licence](#licence)).
+
+**Le nom.** « Kern », c'est le crénage en anglais, et c'est le nom de celui qui dessine les polices du studio. « Lab », parce que tout ce qui est affirmé ici a été mesuré, et que les mesures se refont.
+
+![Quatre polices que l'œil n'avait jamais vues : sans crénage, crénées par leur dessinateur, crénées par Kern Lab](images/jamais-vues.png)
+
+*Quatre polices que le modèle n'a pas vues pendant son entraînement. Chaque fois : sans crénage, le crénage de son dessinateur, celui de Kern Lab sans aucun réglage.*
+
+## S'en servir
+
+C'est un programme Python, à lancer dans un terminal. Il n'a besoin d'aucun logiciel de dessin de caractères, ni d'internet une fois installé.
+
+```
+git clone --depth 1 --filter=blob:none --sparse https://github.com/Jonlekern/Fonts.git
+cd Fonts
+git sparse-checkout set outils
+pip install -r outils/kern-lab/requirements.txt
+```
+
+Ces quatre lignes ne prennent que le dossier des outils, pas les polices du studio. Ensuite :
+
+```
+python3 outils/kern-lab/kern_lab.py --vers essai/ ma-police.otf
+```
+
+`--vers essai/` écrit une copie crénée dans `essai/` et ne touche pas à l'original. Sans cette option, la police est modifiée sur place. L'outil dit ce qu'il a fait ; ici sur Last Call Argon, une police du studio :
+
+```
+LastCall-Argon.otf
+  glyphes jugés : 273 (dont 0 sans code)
+  habitudes imitées : minutie 50, vigueur 50 : 19 % des paires, ampleur 0.052
+  paires crénées : 46863 avant, 10351 après (13.9 % des paires jugées)
+  avant → après : AV -95 → -70  To -95 → -80  Ty -95 → -55  LT -110 → -60  r. -105 → -30  f) 15 → 0  ’a -50 → -20  L’ -15 → -45  F, -105 → -55  Va -65 → -60  Te -95 → -80  P. -105 → -60  y, -100 → -30  Yo -95 → -75  «A -40 → 0
+  garde-fous, apostrophes : 30 paires desserrées
+  garde-fous, collisions : 35 paires desserrées
+  paires écartées parce qu'elles se cognaient : 135, dont 135 à cause d'un accent
+  fichier : 126 ko
+```
+
+Les valeurs sont en millièmes de cadratin : en corps 100, un millième vaut un dixième de point.
+
+Compter moins d'une minute pour une police de 270 signes, et quelques minutes pour une police de mille signes : le travail grandit comme le carré du nombre de signes.
+
+| Réglage | Ce qu'il fait |
+| --- | --- |
+| `--minutie 50` | La part des paires crénées. 50 : réglé comme le maître médian, qui crène 19 % des paires. 75 : comme un maître minutieux. 25 : comme un maître sobre. |
+| `--vigueur 50` | L'ampleur des valeurs, sur la même échelle. |
+| `--comme-avant` | Reprend les habitudes du crénage que la police porte déjà : sa part de paires crénées, son ampleur. |
+| `--vers DOSSIER` | Écrit des copies dans `DOSSIER`. |
+| `--essai` | N'écrit rien, montre ce qui changerait. |
+| `--sans-garde-fous` | Saute les deux garde-fous du studio (étape 4, plus bas). |
+
+Il faut Python 3 (testé avec la version 3.13) et quatre modules : `fonttools`, `numpy`, `shapely`, `uharfbuzz`. Le modèle se lit avec numpy seul : pas besoin de la bibliothèque qui l'a entraîné.
+
+Pour contrôler le résultat :
+
+```
+python3 outils/kern-lab/controle.py ma-police.otf essai/ma-police.otf
+```
+
+Dans ce dépôt, comme pour toute retouche, on passe ensuite `outils/breed.py` (WOFF2, version, zips).
+
+## Ce qu'il fait, dans l'ordre
+
+1. **Il regarde** (`oeil.py`). Chaque signe est coupé en 38 bandes horizontales, calées sur la police : 8 sous la ligne de base, 16 dans la hauteur d'x, 8 jusqu'à la hauteur des capitales, 6 au-dessus. Dans chaque bande, il note où s'arrête l'encre, à gauche et à droite. Une italique est redressée d'abord. Tout est compté en hauteurs d'x, et les blancs à partir du blanc entre deux fûts de « n » : un Thin et un Black se lisent pareil.
+2. **Il juge** (`modele.py`). Pour chaque paire, 164 nombres décrivent ce que l'œil voit : le blanc bande par bande, les deux flancs, la casse, le contraste et la graisse de la police. Trois forêts d'arbres de décision répondent à trois questions : « de combien un maître crénerait-il ? », « la crénerait-il ? », « s'il la crène, de combien ? ». Le crénage est la moyenne de la première réponse et du produit des deux autres.
+3. **Il met au propre.** Deux signes au même flanc reçoivent le même crénage (o, c, e). Une lettre accentuée suit sa lettre nue quand l'accent ne change rien au flanc (é suit e ; ï garde son propre jugement, son tréma déborde). Les chiffres tabulaires restent en colonnes. Rien sous 12 millièmes, le reste arrondi à 5.
+4. **Il passe les deux garde-fous du studio.** `outils/something_in_the_way.py` et `outils/stay_away.py` existaient avant lui : ce sont les règles de LaFleurStudio. Ils mesurent l'encre en deux dimensions et desserrent ce que le crénage a trop rapproché, autour des apostrophes (« l’atelier ») et partout où deux encres se frôlent (« peut-être »). Autour de l'apostrophe, ils sont plus prudents que les maîtres, exprès ; `--sans-garde-fous` les saute.
+5. **Il écarte ce qui se cogne** (`encre.py`). Quand l'encre de deux signes se touche, deux raisons d'écarter. Une quatrième forêt dit qu'un maître le ferait : « f) », « (j », « fT » ; elle laisse « fh » et « fl », où le crochet du f se fond exprès dans la lettre suivante. Ou bien c'est un accent qui cogne la lettre voisine (« ľk », « Tï ») : là, on écarte toujours. L'outil rend alors le blanc que les maîtres laissent en pareil cas : 15 % du blanc entre deux fûts, 25 millièmes au plus. Dans une police serrée exprès, où plus de 15 % des paires de minuscules se touchent sans aucun crénage, il n'écarte rien.
+6. **Il écrit et se relit.** Tout le crénage va dans une seule table, rangée par classes, à la place de l'ancienne. Le placement des accents (`mark`, `mkmk`) et les autres fonctions ne bougent pas. L'outil relit ensuite ce qu'il vient d'écrire : si ce n'est pas exactement ce qu'il voulait écrire, il remet le fichier comme il était et le dit.
+
+## Ce qu'il laisse tranquille
+
+- Les **polices variables** : l'œil ne juge qu'un dessin à la fois.
+- Les **polices à chasse fixe** : leurs signes doivent rester en colonnes. L'outil mesure les chasses lui-même, il ne se fie pas à ce que le fichier déclare.
+- Les **écritures liées et les gothiques serrées** : quand plus de 30 % des paires de minuscules se touchent sans aucun crénage, l'œil est devant un dessin qu'il n'a jamais appris. Chez les maîtres, la police la plus serrée en est à 20 % ; une gothique du studio, Krummstab, à 42 %.
+- Les polices qui portent une ancienne table `kern`, et celles dont le crénage n'est pas fait de simples paires.
+- Les fichiers WOFF et WOFF2 : l'outil travaille sur l'OTF ou le TTF.
+- Les **signes qu'il n'a jamais appris à regarder** : symboles, flèches, chiffres en exposant ou en indice. Toute paire où entre un de ces signes garde son crénage d'avant, à l'unité près, même quand un garde-fou voudrait la retoucher.
+- Les **chasses**. Un accent plus large que sa lettre touche presque tous ses voisins : l'outil les écarte un par un et le signale, mais il n'élargit pas la lettre.
+
+Une police refusée n'est pas modifiée, et l'outil dit pourquoi.
+
+## Comment l'œil a appris
+
+### Les maîtres
+
+On a téléchargé 207 familles libres, telles que les distribue le projet [Fontsource](https://fontsource.org) : Inter, Roboto, Source Serif, EB Garamond, Playfair, Montserrat, Lora, Alegreya, IBM Plex… La liste est dans `entrainement/familles.txt`. Par famille, on lit quatre styles latins au plus (le normal, un gras, le plus maigre, un italique) et deux cyrilliques.
+
+Le crénage est lu comme un logiciel le lirait : on compose chaque paire avec HarfBuzz et on note de combien la première lettre a bougé.
+
+| | |
+| --- | --- |
+| Familles téléchargées | 207 |
+| Familles gardées | **183** (24 n'ont pas de vrai crénage : moins de 1,5 % de leurs paires de lettres) |
+| Polices | **708** : 580 latines, 128 cyrilliques, dont 119 italiques |
+| Paires mesurées | 8,0 millions |
+| Paires crénées par leur dessinateur | 1,4 million (19 %) |
+| Exemples d'entraînement | **2,88 millions** : toutes les paires crénées, et une paire non crénée sur quatre |
+
+Les polices des maîtres ne sont pas dans ce dépôt, et aucune de leurs valeurs non plus : `modele.npz` (0,9 Mo) ne contient que des arbres de décision.
+
+### Trois choix qui comptent plus que le reste
+
+1. **Chaque police pèse autant qu'une autre**, quel que soit le nombre de paires que son dessinateur a crénées.
+2. **Un zéro n'est pas toujours un jugement.** Quatre polices sur dix n'ont aucun crénage entre une minuscule et une capitale : personne n'a regardé « aT ». On range donc les paires en 16 blocs (minuscule, capitale, chiffre ou ponctuation, pour chacun des deux signes) et, police par police, on ne retient que les blocs que le dessinateur a travaillés.
+3. **Les maîtres n'ont pas les mêmes habitudes.** L'un crène 7 % des paires, l'autre 37 %. L'œil reçoit ces deux habitudes (la part des paires crénées, l'ampleur moyenne) comme deux réglages. À l'usage, c'est nous qui les choisissons : ce sont `--minutie` et `--vigueur`.
+
+### Les essais
+
+Le jeu d'exemples prêt, on a comparé les modèles avant le grand entraînement, sur 124 polices mises de côté que personne n'avait vues. L'accord est une corrélation : 1 voudrait dire que l'œil pose partout ce que pose le maître, 0 qu'il pose au hasard. L'erreur est l'écart moyen avec le crénage du dessinateur, en millièmes de cadratin ; sans aucun crénage, elle était de 7,16 sur ces polices.
+
+| Essai | Accord avec les maîtres | Erreur |
+| --- | --- | --- |
+| 1. Une forêt. Tous les zéros comptent comme des jugements | 0,620 | 6,00 |
+| 2. La même, sur les seuls blocs travaillés | 0,641 | 6,00 |
+| 3. La même, à qui l'on donne les deux habitudes du dessinateur | 0,748 | 5,06 |
+| 4. Deux questions au lieu d'une : « faut-il ? », puis « combien ? » | 0,754 | 4,91 |
+| **5. Les deux regards ensemble (3 et 4) : retenu** | **0,758** | **4,90** |
+| À côté : l'essai 3 avec le nom des lettres en plus | 0,754 | 4,98 |
+| À côté : un réseau de neurones à la place de la forêt | 0,724 | 5,20 |
+| À côté : l'essai 5 avec le réseau en plus | 0,759 | 4,87 |
+
+Dans les essais 3 à 5, l'œil connaît les habitudes du dessinateur. Réglé à l'aveugle sur le maître médian, l'essai 3 donne 0,638 et 5,80.
+
+Ce qu'on en a tiré :
+
+- Les habitudes du dessinateur comptent plus que tout le reste : c'est le plus gros saut du tableau. D'où les deux réglages.
+- Donner à l'œil **le nom des lettres** ne rapporte presque rien. Il reste donc aveugle aux noms : il juge un alphabet qu'il n'a jamais vu comme les autres, et une lettre mal nommée ne le trompe pas.
+- Des arbres deux ou quatre fois plus gros ne font pas mieux. Le réseau de neurones fait moins bien seul et n'ajoute presque rien aux forêts : on ne l'a pas gardé.
+
+Ces essais ont été faits avant les trois corrections qui suivent. Les mesures définitives sont dans [Ce que ça vaut](#ce-que-ça-vaut).
+
+### Trois erreurs de lecture trouvées en route
+
+Un œil qui lit mal apprend mal. En contrôlant ce qu'il voyait, on a trouvé trois erreurs, corrigées avant l'entraînement définitif.
+
+- **La pente.** L'œil croyait l'angle d'italique que le fichier déclare. Or 15 polices de maîtres sur 705 déclarent un angle faux : l'italique de Roboto déclare 0° et penche de 9,9°, celle de Quattrocento Sans déclare 0° et penche de 12°. Chez nous, Guépard Course déclare 0° et penche de 23°. L'œil mesure maintenant la pente sur le dessin, le long des fûts des capitales droites. Il ne croit sa mesure que si les fûts sont d'accord entre eux : chez les maîtres, d'un fût à l'autre, la pente ne varie pas de plus de 0,5° ; dans une gothique, où le bord d'une capitale n'est pas un fût, elle varie de 20°, et l'œil garde l'angle déclaré.
+- **Les contours sans point d'ancrage.** Certains contours TrueType n'ont que des points de contrôle. L'œil ne savait pas les lire : cinq familles restaient illisibles.
+- **Les contours qui se croisent.** Quand un dessin est fait de pièces qui se chevauchent, l'ancienne lecture se trompait sur 0,2 à 0,5 % des signes, parfois de 160 unités (les i et les l de Sora). L'œil lit maintenant les contours tels quels. Contrôlé contre le rendu de FreeType : sur les trois polices où l'ancienne lecture se trompait, la plus grosse erreur passe de 164, 376 et 212 unités à 26, 17 et 20.
+
+### Ce que les maîtres écartent
+
+Les maîtres ne font pas que rapprocher. 6 % de leurs paires crénées sont écartées d'au moins 12 millièmes : « f) », « f? », « (j », « fï », « Tï ». L'œil, lui, n'écartait presque jamais : ses trois forêts donnent une moyenne de ce que font les maîtres, et sur ces paires les maîtres ne sont pas d'accord entre eux.
+
+On a donc relevé, dans les 708 polices, toutes les paires dont l'encre se touche quand on ne crène pas : 40 235 paires, dans 647 polices. Leur dessinateur en écarte 21 % et en rapproche encore 5 %. Ce n'est pas de la négligence partout : « f » suivi de « h », « l », « b » ou « k » se touche dans une police sur cinq, et son dessinateur ne l'écarte qu'une fois sur sept, parce que le crochet du f est dessiné pour se fondre dans la lettre suivante. À l'inverse, « f) » et « (j » sont écartés deux fois sur trois ou plus.
+
+**Une première règle, ratée.** « Si l'encre se touche et que l'œil penche pour écarter, on écarte. » Sur une famille jamais vue, DM Serif Display, elle coupait « aufhören » en « auf hören ». Sur 130 polices, elle écartait « fh », « fl », « fk » ou « fb » dans une trentaine, là où 2 dessinateurs seulement l'avaient fait. On l'a retirée.
+
+**Ce qu'on a gardé.** Une quatrième forêt, qui n'a appris que sur ces paires qui se touchent, et à qui l'on pose une seule question : un maître écarterait-il ? (`entrainement/cogne.py`). Sur des familles qu'elle n'a jamais vues, à l'aveugle :
+
+| Paire | Polices où elle se touche | Dessinateurs qui l'écartent | La forêt l'écarte |
+| --- | --- | --- | --- |
+| fh | 158 | 24 | 3 |
+| fl | 159 | 25 | 5 |
+| fk | 160 | 25 | 4 |
+| fb | 168 | 27 | 3 |
+| KA | 177 | 12 | 0 |
+| f) | 188 | 140 | 169 |
+| (j | 211 | 142 | 176 |
+| fT | 143 | 74 | 100 |
+| f’ | 129 | 102 | 123 |
+| f? | 122 | 73 | 105 |
+
+Sur l'ensemble : 55 % des paires qu'elle propose d'écarter l'ont été par le dessinateur, et elle retrouve 31 % de celles qu'il a écartées (68 % et 42 % quand on lui donne ses habitudes). Elle se trompe encore, mais du bon côté : elle laisse les fusions voulues.
+
+![Newsreader et DM Serif Display : « fh » reste fondu, « f) », « (j » et « fT » sont écartés](images/se-cognent.png)
+
+*Deux familles jamais vues. « Kaufhaus » et « aufhören » restent fondus ; « f) », « (j » et « fT » sont écartés, comme chez leur dessinateur.*
+
+Quand un maître écarte, il rend à peu près le blanc que l'outil rend. « fT » dans les quatre styles de Newsreader : l'outil calcule qu'il faut +110, +115, +85 et +105 ; le dessinateur a posé +108, +118, +80 et +104.
+
+**Les accents qui cognent.** Pour eux, la forêt ne suffit pas. Les maîtres n'ont été lus qu'avec les accents du français, de l'allemand et de l'espagnol : elle ne sait rien de ľ, ď, ť ou ī. Et sur les accents qu'elle connaît, elle a surtout vu des paires qui n'existent dans aucun mot (« ïY », « ïV »), que les maîtres laissent se toucher. Or dans une police dont un accent dépasse, ce sont de vrais mots qui se cognent : « veľký », « loďka », « île », « Rīga ». D'où une seconde règle, toute géométrique : si les deux lettres ne se toucheraient pas sans leurs accents, c'est l'accent qui cogne, et on écarte toujours.
+
+Ici l'outil s'écarte des maîtres exprès, et ça se voit dans les mesures (plus bas) : sur leurs polices, ils n'avaient écarté eux-mêmes qu'un quart des paires que cette règle écarte.
+
+## Ce que ça vaut
+
+### L'épreuve
+
+Les familles sont réparties en cinq lots. Les familles sœurs (Roboto, Roboto Slab, Roboto Condensed) restent dans le même lot. Cinq fois de suite, un œil apprend sur quatre lots et juge le cinquième : **chaque famille est jugée par un œil qui ne l'a jamais vue.**
+
+« À l'aveugle » : l'œil ne sait rien du dessinateur, il est réglé comme le maître médian. C'est le réglage par défaut de l'outil. « Habitudes connues » : on lui dit quelle part des paires ce dessinateur crène, et de combien ; c'est `--comme-avant`.
+
+D'un lot à l'autre, à l'aveugle, l'accord va de 0,61 à 0,69 et l'erreur de 4,4 à 5,4.
+
+### Le banc
+
+Tout le monde est jugé sur les mêmes paires, contre le crénage du dessinateur, après la même mise au propre (rien sous 12 millièmes, arrondi à 5). Les erreurs sont des écarts moyens, en millièmes de cadratin.
+
+| | Accord | Accord par police | Erreur | Erreur sur les paires crénées | Erreur dans le texte courant | Crénées à tort | Oubliées |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Aucun crénage | | | 6,06 | 25,58 | 3,17 | 0 % | 100 % |
+| FontForge, calibré | 0,453 | 0,502 | 41,91 | 53,26 | 32,31 | 75,9 % | 6,7 % |
+| FontForge, calibré, rapprochements seuls | 0,475 | 0,532 | 27,56 | 45,80 | 15,04 | 33,3 % | 20,0 % |
+| FontForge, au mieux | 0,402 | 0,294 | 5,69 | 23,15 | 3,08 | 0,5 % | 83,9 % |
+| Consensus des lettres | 0,630 | 0,695 | 5,12 | 17,52 | 2,85 | 5,2 % | 43,3 % |
+| **Kern Lab, à l'aveugle** | **0,654** | **0,706** | **4,90** | **17,26** | **2,71** | 4,4 % | 44,0 % |
+| Kern Lab, habitudes connues | 0,720 | 0,721 | 4,48 | 15,65 | 2,56 | 4,4 % | 34,9 % |
+
+- **Accord par police** : la corrélation calculée dans chaque police, puis la médiane. **Texte courant** : chaque paire pèse selon sa fréquence dans huit langues (français, anglais, allemand, espagnol, italien, portugais, néerlandais, russe).
+- **Crénées à tort** : la part des paires laissées à zéro par le dessinateur que l'on crène quand même. **Oubliées** : la part des paires qu'il a crénées d'au moins 20 millièmes et qu'on laisse à zéro.
+- **FontForge, calibré** : son crénage automatique, la séparation réglée pour que « nn » et « HH » restent à zéro. C'est ce que ferait un utilisateur soigneux. **Au mieux** : la séparation qui colle le plus au dessinateur, police par police ; un réglage qu'on ne peut pas trouver en vrai, c'est son plafond.
+- **Consensus des lettres** : la moyenne de ce que les autres familles ont posé sur la même paire de lettres, recopiée sans regarder le dessin.
+
+Ce qu'on y lit :
+
+- Le crénage automatique de FontForge éloigne des dessinateurs au lieu d'en rapprocher : il crène presque tout.
+- Le consensus des lettres fait déjà les quatre cinquièmes du chemin. Les maîtres crènent d'abord des lettres (AV, To, Ty) ; il n'y a pas de miracle à attendre du dessin seul. L'œil fait mieux sans connaître le nom d'aucune lettre, et lui sait juger une variante, un signe sans nom, un alphabet qu'il n'a jamais vu.
+- L'œil est prudent. À l'aveugle, il laisse à zéro 44 % des paires qu'un maître a crénées d'au moins 20 millièmes, et n'en crène à tort que 4 %. `--minutie` déplace ce curseur.
+- Connaître les habitudes du dessinateur fait encore gagner : l'erreur passe de 4,90 à 4,48.
+
+### L'outil entier
+
+L'œil seul ne fait pas tout : l'outil met au propre, écarte ce qui se cogne, passe les garde-fous. On a mesuré chaque étape sur les 130 polices du premier lot, avec un œil qui ne les a jamais vues. Ici toutes les paires des blocs travaillés comptent, pas un échantillon, et la dernière ligne est le vrai programme, lancé sur une copie de chaque fichier.
+
+| Étape, à l'aveugle (130 polices) | Erreur | Erreur sur les paires crénées | Accord par police |
+| --- | --- | --- | --- |
+| Aucun crénage | 5,86 | 29,53 |  |
+| 1. Le jugement seul | 4,66 | 18,10 | 0,700 |
+| 2. + la mise au propre | 4,64 | 17,84 | 0,703 |
+| 3. + ce que la forêt dit d'écarter | 4,63 | 17,76 | 0,695 |
+| 4. + les accents qui cognent | 4,66 | 17,78 | 0,693 |
+
+| Sur les 126 polices que le programme a crénées | Erreur | Erreur sur les paires crénées | Accord par police |
+| --- | --- | --- | --- |
+| Aucun crénage | 5,70 | 29,69 |  |
+| L'étape 4 | 4,56 | 17,79 | 0,692 |
+| Le vrai programme, sans les garde-fous | 4,56 | 17,79 | 0,690 |
+| **Le vrai programme, garde-fous compris** | **4,57** | **18,02** | **0,678** |
+
+Ce qu'on y lit :
+
+- **Ce qui est écrit dans le fichier est bien ce qui a été mesuré.** Le vrai programme, sans les garde-fous, retombe sur l'étape 4 à un cheveu près. Il a créné 126 polices sur 130 et refusé les 4 autres (leur crénage n'est pas fait de simples paires) ; aucune ne l'a fait planter, et il a relu chaque fichier à l'identique.
+- **La mise au propre rapproche un peu des maîtres.**
+- **La forêt de ce qui se cogne fait encore baisser l'erreur.** Elle écarte 1 060 paires dans 86 polices ; leur dessinateur les avait écartées lui aussi 65 fois sur 100 (74 quand elle connaît ses habitudes), de 67 millièmes en médiane, contre 60 pour l'outil. L'accord par police baisse quand même : une paire écartée à tort pèse lourd dans une corrélation.
+- **La règle des accents et les garde-fous ne rapprochent pas des maîtres, et ce n'est pas leur but.** La règle des accents écarte 1 565 paires dans 100 polices ; leur dessinateur n'en avait écarté que 24 %, et presque toutes n'existent dans aucun mot (« ïY », « ïV »). Les garde-fous desserrent 112 paires par police autour des apostrophes (la médiane), là où les maîtres rapprochent davantage (« L’ », « ’s »). La première coûte 0,002 d'accord par police, les seconds 0,012.
+
+Autrement dit : pour coller le plus possible aux maîtres, il faudrait s'arrêter à l'étape 2. On va plus loin parce qu'une encre qui touche l'encre voisine est une faute, même quand la moyenne des maîtres la laisse passer.
+
+### Les contrôles
+
+`controle.py` compare une police crénée à son fichier d'avant :
+
+- le crénage relu par HarfBuzz, paire par paire (jusqu'à 40 000 paires par police), est celui que l'outil a voulu écrire ;
+- toute paire où entre un signe que l'outil ne juge pas a gardé sa valeur d'avant ;
+- les accents flottants se posent au même endroit qu'avant ;
+- le fichier passe le contrôle OpenType des navigateurs (`ots`).
+
+Cinq polices du studio (latin, italique, cyrillique) passent les quatre contrôles sans un écart, et un second passage de l'outil n'y change plus une paire.
+
+On a aussi lancé l'outil sur onze polices du studio choisies parce qu'elles sortent de la norme. Huit passent les quatre contrôles : une manuscrite, une police de 1 168 glyphes faite de ligatures, une italique à 23° que son fichier déclare droite, une police de 744 glyphes. Trois sont refusées, comme il se doit : une chasse fixe, une variable, une gothique.
+
+Ce passage a trouvé deux fautes, corrigées depuis. Sur la gothique, l'œil mesurait une pente de 27° qui n'existait pas, et l'outil retirait le crénage qui tenait ses lettres écartées : elle est maintenant refusée. Sur la police de ligatures, un garde-fou retouchait 41 paires où entre un signe que l'outil ne juge pas : ces retouches sont défaites, et le compte rendu le dit.
+
+### Ce qu'on ne peut pas dire
+
+- **« Le meilleur du marché »** ne se prouve pas ici. Kern On et iKern, les deux références, ne se lancent pas sur cette machine : on n'a pas pu les mesurer. Ce qui est mesuré, c'est l'accord avec les dessinateurs de 183 familles, sur des familles jamais vues, face à ce qu'on a pu faire tourner à côté.
+- L'accord avec un maître n'est pas la vérité. Deux maîtres ne crènent pas pareil, et un maître laisse parfois une collision qu'il n'a pas regardée.
+- À l'aveugle, l'outil a l'ampleur du maître médian. Une police de titrage se crène plus fort : `--vigueur 75`, ou `--comme-avant` si elle porte déjà un bon crénage.
+- L'œil a appris le **latin et le cyrillique**. Il juge un autre alphabet d'après ses formes, sans l'avoir jamais vu : à regarder de près.
+- Il a appris sur des polices de texte et de titrage. Une manuscrite, une police à pochoir, un dessin modulaire passent dans l'outil sans rien casser (voir les contrôles), mais son jugement n'y a pas été mesuré.
+- Il ne remplace pas la loupe. On regarde le résultat avant de livrer.
+
+## Refaire l'entraînement
+
+Tout est dans `entrainement/`. Il faut en plus `lightgbm`, `wordfreq`, `brotli`, `npm` et, pour le banc, FontForge. Compter 3 Go de disque et quelques heures sur quatre cœurs.
+
+```
+bash    entrainement/telecharge.sh TRAVAIL          # les 207 familles, depuis Fontsource
+python3 entrainement/maitres.py TRAVAIL             # ce que l'œil voit, et le crénage de chaque dessinateur
+python3 entrainement/frequences.py TRAVAIL          # les paires du texte courant (8 langues)
+python3 entrainement/entraine.py exemples TRAVAIL   # le jeu d'exemples
+python3 entrainement/entraine.py final TRAVAIL      # l'œil définitif → modele.npz
+python3 entrainement/entraine.py epreuve TRAVAIL    # les cinq passes
+python3 entrainement/cogne.py TRAVAIL               # la forêt de ce qui se cogne, ajoutée à modele.npz
+python3 entrainement/banc.py fontforge TRAVAIL      # le crénage automatique de FontForge
+python3 entrainement/banc.py juge TRAVAIL           # le tableau du banc
+python3 entrainement/banc.py outil TRAVAIL          # l'outil entier sur des polices jamais vues
+```
+
+## Les fichiers
+
+```
+kern_lab.py            L'outil
+oeil.py                Ce que l'œil voit d'un signe et d'une paire
+encre.py               Le vrai blanc entre deux signes, en deux dimensions
+modele.py              Le jugement : les forêts, relues avec numpy seul
+modele.npz             Le modèle entraîné
+controle.py            Les quatre contrôles d'une police crénée
+requirements.txt       Les modules à installer
+LICENCE.txt            Gratuit, crédit demandé
+images/                Les images de cette page
+entrainement/
+  familles.txt         Les 207 familles
+  telecharge.sh        Les télécharge
+  maitres.py           Lit chaque police et son crénage
+  frequences.py        Compte les paires du texte courant
+  entraine.py          Le jeu d'exemples, l'épreuve, l'œil définitif
+  cogne.py             La forêt de ce qui se cogne
+  banc.py              Le banc d'essai
+  fontforge_crenage.py Le crénage automatique de FontForge, pour le banc
+```
+
+Les deux garde-fous, `something_in_the_way.py` et `stay_away.py`, sont dans le dossier `outils/`, juste au-dessus. Les autres outils du studio sont présentés dans [`outils/README.md`](../README.md).
+
+## D'où viennent les idées
+
+- **HT Letterspacer** (Huerta Tipográfica) : mesurer le blanc le long de lignes horizontales.
+- **BubbleKern** (Toshi Omagari) : entourer chaque lettre d'une bulle, et créner en faisant se toucher les bulles.
+- **Kern On** (Tim Ahrens) : le dessinateur règle quelques paires, la machine étend au reste. D'où les deux réglages.
+- **iKern** (Igino Marini) : la référence du crénage calculé, qu'on n'a pas pu mesurer ici.
+- Les dessinateurs des 183 familles, dont le travail a servi de leçon.
+
+Le code est écrit pour ce dépôt. Aucun de ces outils n'a été copié.
+
+## Licence
+
+Kern Lab est gratuit, pour tout usage, y compris commercial. Une seule condition : le créditer dans le projet qui s'en sert, par exemple ainsi :
+
+> Crénage : Kern Lab, Jonathan Kern, LaFleurStudio — https://github.com/Jonlekern/Fonts
+
+Le texte complet est dans [LICENCE.txt](LICENCE.txt). Une police crénée avec Kern Lab reste à son auteur. Les polices de LaFleurStudio rangées dans ce dépôt gardent chacune leur propre licence. Les familles qui ont servi à l'entraînement sont sous licences libres ; elles ne sont pas redistribuées ici, `telecharge.sh` les reprend à la source.
+
+## In English
+
+Kern Lab kerns a font on its own. It looks at the drawing of each glyph, asks a model what a good type designer would have put between two glyphs, and writes that kerning into the font file (OTF or TTF, class-based `kern` feature).
+
+The model learned from the kerning of 183 open-source families as set by their designers: 708 fonts, 2.9 million pairs. It never reads glyph names, only shapes. On families it has never seen it comes closer to the designer than anything we could run next to it (FontForge's auto-kerning, a per-letter consensus), without matching a designer. All figures, and what failed, are above, in French.
+
+```
+pip install -r outils/kern-lab/requirements.txt
+python3 outils/kern-lab/kern_lab.py --vers out/ my-font.otf
+```
+
+`--vers out/` writes a kerned copy to `out/`; without it the font is changed in place. `--essai` is a dry run. `--minutie` and `--vigueur` (0 to 100, default 50) set how many pairs get kerned and how strongly. `--sans-garde-fous` skips the two LaFleurStudio house rules.
+
+Free for any use, including commercial. One condition: credit it in your project ("Kerning: Kern Lab, Jonathan Kern, LaFleurStudio"). See [LICENCE.txt](LICENCE.txt).
