@@ -58,3 +58,17 @@
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 120); });
   document.addEventListener('click', e => { if (e.target.closest('.filtre')) setTimeout(fit, 30); });   // cartes qui réapparaissent après un filtre
 })();
+
+/* Le site affiché dans un autre (lafleurstudio.ch/fonts, ou la fenêtre Fonts de son bureau) :
+   - un lien vers GitHub ou ailleurs s'ouvre dans un nouvel onglet, car ces sites refusent de s'afficher dans un cadre ;
+   - on dit à la page autour quelle police est affichée, pour que son adresse suive (lafleurstudio.ch/fonts/#nachtlicht). */
+(() => {
+  if (self === top) return;
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (a && /^https?:$/.test(a.protocol) && a.origin !== location.origin) { a.target = '_blank'; a.rel = 'noopener'; }
+  }, true);
+  const racine = new URL('..', document.currentScript.src).pathname;
+  const dossier = location.pathname.slice(racine.length).split('/')[0].replace(/\.html$/, '');
+  addEventListener('pageshow', () => parent.postMessage({ fonts: dossier === 'index' ? '' : dossier, titre: document.title }, '*'));
+})();
