@@ -150,6 +150,16 @@ class Modele:
             float(np.interp(vigueur if profondeur is None else profondeur, echelle, self.centiles_profondeur)),
         )
 
+    def rangs(self, part, ampleur, profondeur):
+        """Le chemin inverse de habitudes : où ces trois habitudes placent un
+        dessinateur parmi les maîtres, en centiles (minutie, vigueur, profondeur)."""
+        echelle = np.linspace(0, 100, len(self.centiles_part))
+        return (
+            float(np.interp(part, self.centiles_part, echelle)),
+            float(np.interp(ampleur, self.centiles_ampleur, echelle)),
+            float(np.interp(profondeur, self.centiles_profondeur, echelle)),
+        )
+
     def avec_habitudes(self, traits, *habitudes):
         """Les traits, suivis des réglages donnés (un par colonne)."""
         return np.concatenate(

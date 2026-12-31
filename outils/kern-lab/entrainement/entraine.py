@@ -5,6 +5,7 @@ L'entraînement de l'œil.
     python3 entraine.py epreuve  DOSSIER   l'épreuve : chaque famille est jugée par un œil qui ne l'a jamais vue
     python3 entraine.py rapport  DOSSIER   le bilan de l'épreuve, recompté sans rien réentraîner
     python3 entraine.py final    DOSSIER   l'œil définitif, entraîné sur toutes les familles → ../modele.npz
+    python3 entraine.py styles   DOSSIER   les styles livrés avec l'outil, tirés des habitudes des maîtres → ../styles/
 
 Quatre choix comptent plus que le reste.
 
@@ -41,6 +42,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ICI, ".."))
 import modele as le_modele  # noqa: E402
 import oeil  # noqa: E402
+import styles as les_styles  # noqa: E402
 
 ILLISIBLE = 32767  # voir maitres.py
 PART_DES_ZEROS = 0.25  # on garde toutes les paires crénées, et un quart des paires à zéro (qui pèsent 4)
@@ -553,6 +555,82 @@ def final(travail):
     assert ecart < 1e-5
 
 
+# ---------------------------------------------------------------------------
+# Les styles
+# ---------------------------------------------------------------------------
+# Quatre familles de maîtres, d'après deux questions : crène-t-il plus de paires
+# que le maître médian ? prend-il plus de creux que lui ?
+FAMILLES_DE_MAITRES = (
+    # nom, plus de paires, plus de creux, ce que ça donne
+    ("sobre", False, False, "peu de paires, des valeurs moyennes, peu de creux"),
+    ("minutieux", True, False, "beaucoup de paires, de petites valeurs, peu de creux"),
+    ("franc", False, True, "peu de paires, de grandes valeurs, du fond"),
+    ("genereux", True, True, "beaucoup de paires, des valeurs moyennes, du fond"),
+)
+PART_DES_PROFONDS = 0.2  # « profond » : le cinquième des maîtres qui prend le plus de creux
+
+
+def styles_des_maitres(jeu, polices):
+    """Les styles que dessinent les habitudes de ces polices de maîtres : chacun
+    est la médiane d'un groupe de maîtres, rien d'autre.
+
+    Mesuré sur 130 polices que l'œil n'avait jamais vues, avec des styles
+    tirés des 578 autres (erreur en millièmes de cadratin : sans réglage, puis
+    avec le style, chez les maîtres de la famille ; enfin le style donné à
+    toutes les polices, où sans réglage fait 4,76) :
+
+      sobre      3,29 → 3,40    à tous : 4,99
+      minutieux  4,70 → 4,65             4,86
+      franc      3,93 → 3,77             4,81
+      genereux   6,76 → 6,13             5,67
+      profond    6,18 → 6,02             5,16
+
+    Un style bien choisi fait gagner la moitié de ce qu'on gagne à connaître
+    les habitudes du dessinateur (4,76 → 4,55, contre 4,35) ; mal choisi, il
+    fait perdre. Quatre à six familles trouvées par k-moyennes font pareil
+    (4,54 à 4,55) ; huit et douze gagnent peu (4,48 et 4,46) et ne se disent
+    plus en une phrase."""
+    mesurees = np.array([p for p in polices if jeu.fiches[p]["profondeur"] is not None])
+    habitudes = np.column_stack([jeu.part, jeu.ampleur, jeu.profondeur])[mesurees]
+    part_mediane, _, creux_median = np.median(habitudes, axis=0)
+    plus_de_paires = habitudes[:, 0] > part_mediane
+    plus_de_creux = habitudes[:, 2] > creux_median
+    nombre = len(mesurees)
+
+    def style(nom, en_bref, groupe, lesquelles):
+        part, ampleur, profondeur = (round(float(v), 3) for v in np.median(habitudes[groupe], axis=0))
+        source = f"la médiane de {int(groupe.sum())} polices de maîtres sur {nombre} : {lesquelles}"
+        return les_styles.Style(nom, en_bref, part, ampleur, profondeur, None, source)
+
+    dit = {
+        (False, False): "moins de paires que le maître médian, et moins de creux",
+        (True, False): "plus de paires que le maître médian, et moins de creux",
+        (False, True): "moins de paires que le maître médian, et plus de creux",
+        (True, True): "plus de paires que le maître médian, et plus de creux",
+    }
+    resultat = [
+        style(nom, en_bref, (plus_de_paires == paires) & (plus_de_creux == creux), dit[paires, creux])
+        for nom, paires, creux, en_bref in FAMILLES_DE_MAITRES
+    ]
+    seuil = np.quantile(habitudes[:, 2], 1 - PART_DES_PROFONDS)
+    resultat.append(
+        style(
+            "profond",
+            "autant de paires que le maître médian, de grandes valeurs, plus de la moitié du creux",
+            habitudes[:, 2] >= seuil,
+            f"le cinquième qui prend le plus de creux, {100 * seuil:.0f} % et plus",
+        )
+    )
+    return resultat
+
+
+def styles(travail):
+    jeu = Jeu(travail)
+    for style in styles_des_maitres(jeu, np.arange(len(jeu.fiches))):
+        chemin = les_styles.ecris(style, remplace=True)
+        print(f"{style.nom:10s} {100 * style.part:4.1f} % des paires | ampleur {style.ampleur:.3f} | {100 * style.profondeur:2.0f} % du creux | {style.source} → {os.path.relpath(chemin)}")
+
+
 if __name__ == "__main__":
     commande, dossier = sys.argv[1], sys.argv[2]
-    {"exemples": exemples, "epreuve": epreuve, "rapport": rapport, "final": final}[commande](dossier)
+    {"exemples": exemples, "epreuve": epreuve, "rapport": rapport, "final": final, "styles": styles}[commande](dossier)

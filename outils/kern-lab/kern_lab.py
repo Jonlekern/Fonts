@@ -12,6 +12,10 @@ Seule chose qu'il garde de l'ancien : les écarts qui tenaient deux encres
 séparées.
 
 Réglages :
+    --style NOM      les trois habitudes d'un coup : un des styles de styles/
+                     (sobre, minutieux, franc, genereux, profond), ou le
+                     fichier d'un style à soi ; --styles en montre la liste.
+                     Un réglage donné en plus remplace l'habitude du style.
     --minutie 50     la part des paires crénées : 50 = comme le maître médian,
                      75 = comme un maître minutieux, 25 = comme un maître sobre
     --vigueur 50     l'ampleur des valeurs, sur la même échelle
@@ -19,8 +23,11 @@ Réglages :
                      le flanc d'un V : 50 = un tiers du creux, comme le maître
                      médian ; 100 = comme le maître qui crène le plus profond.
                      Sans ce réglage, la profondeur suit la vigueur.
+    --plafond 110    aucune paire n'est serrée de plus de 110 millièmes
     --comme-avant    reprend les habitudes du crénage que la police porte déjà,
                      sans jamais serrer plus que lui ni créner plus de paires
+    --comme POLICE   la même chose, d'après le crénage d'une autre police :
+                     une autre graisse de la même famille
     --table-rase     ne garde rien de l'ancien crénage, pas même les écarts
                      qui tenaient deux encres séparées
     --vers DOSSIER   écrit des copies dans DOSSIER au lieu de modifier sur place
@@ -58,6 +65,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 import encre  # noqa: E402
 import oeil  # noqa: E402
+import styles  # noqa: E402
 from modele import Modele, profondeur_de  # noqa: E402
 
 ZONE_MORTE = 12  # millièmes de cadratin : en dessous, on ne crène pas
@@ -320,6 +328,57 @@ def pas_plus_de_paires(crenage, bloc, permis):
         seuil = valeurs[qui_tiennent[0]] if len(qui_tiennent) else valeurs[-1] + 1
         crenage[dans_le_bloc & (np.abs(crenage) < seuil)] = 0
     return crenage
+
+
+def lecon_de(crenage, casses, unite, hauteur_x, creux):
+    """Ce qu'un crénage apprend à qui veut créner une autre police de la même
+    main : ses trois habitudes (habitudes_de) et, bloc de casses par bloc de
+    casses, jusqu'où il serre (plafond_de) et la part des paires qu'il crène
+    (quota_de). Rien n'y dépend des glyphes de la police : le plafond est
+    compté en crans de l'outil (PAS millièmes de cadratin), le compte en part
+    des paires du bloc. Voir plafond_d_apres et quota_d_apres.
+
+    Sur des polices de maîtres que l'œil n'a jamais vues, prendre tout cela à
+    une autre police de la même famille (la police droite dont la graisse est
+    la plus proche du normal) : erreur de 4,25 millièmes de cadratin, contre
+    4,79 sans rien savoir et 4,13 en le relevant sur la police elle-même (127
+    polices). Les habitudes seules donnent 4,46, avec le plafond 4,42, avec le
+    compte de paires 4,25. D'une famille à sa voisine de nom (Alegreya et
+    Alegreya Sans), en revanche, les habitudes empruntées font pire que rien :
+    6,25 contre 5,19 (55 polices)."""
+    bloc, travailles = blocs_travailles(crenage, casses)
+    pas = PAS * unite
+    cran = lambda valeur: int(np.ceil(min(0, valeur) / pas))  # noqa: E731
+    return dict(
+        habitudes=habitudes_de(crenage, casses, hauteur_x, creux),
+        crans={b: cran(crenage[bloc == b].min()) for b in travailles},
+        cran_partout=cran(crenage.min()) if crenage.size else 0,
+        parts={b: float((crenage[bloc == b] != 0).mean()) for b in travailles},
+        part_partout=float((crenage != 0).mean()) if crenage.size else 0.0,
+    )
+
+
+def plafond_d_apres(lecon, casses, unite):
+    """Le plafond de plafond_de, pour une police dont on donne les casses,
+    d'après la leçon d'une autre (lecon_de)."""
+    bloc = casses[:, None] * 4 + casses[None, :]
+    pas = PAS * unite
+    plafond = np.full(bloc.shape, int(lecon["cran_partout"] * pas))
+    for b, cran in lecon["crans"].items():
+        plafond[bloc == b] = int(cran * pas)
+    return plafond
+
+
+def quota_d_apres(lecon, casses):
+    """Le compte de quota_de, pour une police dont on donne les casses,
+    d'après la leçon d'une autre (lecon_de) : dans un bloc que l'autre a
+    travaillé, la même part des paires."""
+    bloc = casses[:, None] * 4 + casses[None, :]
+    permis = {}
+    for b in range(16):
+        taille = int((bloc == b).sum())
+        permis[b] = int(round(lecon["parts"][b] * taille)) if b in lecon["parts"] else int(lecon["part_partout"] * taille)
+    return bloc, permis
 
 
 # ---------------------------------------------------------------------------
@@ -730,20 +789,8 @@ def garde_fous_du_depot():
     return [("apostrophes", apostrophes.corrige), ("collisions", collisions.corrige)]
 
 
-def crene(
-    chemin, modele, minutie=50.0, vigueur=50.0, profondeur=None, comme_avant=False, garde_fous=True, essai=False,
-    table_rase=False,
-):
-    """Crène une police sur place. Rend un compte rendu (dictionnaire).
-
-    `minutie`, `vigueur`, `profondeur` : les habitudes à imiter, en centiles
-    des maîtres (voir Modele.habitudes). Sans `profondeur`, elle suit la vigueur.
-
-    `table_rase` : ne garde rien de l'ancien crénage, pas même les écarts qui
-    tenaient deux encres séparées (voir ecarts_a_garder). Le banc d'essai s'en
-    sert : il crène des copies qui portent le crénage de leur maître, et sans
-    table rase l'outil reprendrait une partie de la réponse qu'on lui demande.
-    """
+def ouvre(chemin):
+    """La police du fichier, ou PasPourMoi si l'outil ne sait pas la lire."""
     try:
         police = TTFont(chemin)
     except TTLibError as erreur:
@@ -752,6 +799,92 @@ def crene(
         raise PasPourMoi("fichier WOFF : l'outil travaille sur l'OTF ou le TTF")
     if "fvar" in police:
         raise PasPourMoi("police variable : l'œil ne juge qu'un dessin à la fois")
+    return police
+
+
+def lecon_d_une_police(chemin):
+    """Ce qu'apprend le crénage que porte une police (lecon_de), et son nom.
+    PasPourMoi si l'outil ne sait pas la lire, ou si elle n'a presque pas de crénage."""
+    police = ouvre(chemin)
+    numero = police.getReverseGlyphMap()
+    glyphes = inventaire(police)
+    vue = oeil.regarde(police, glyphes=[(nom, texte[0]) for nom, texte in glyphes.items()])
+    juges = np.array([numero[nom] for nom in vue["noms"]], dtype=int)
+    crenage = ancien_crenage(police)[np.ix_(juges, juges)]
+    lecon = lecon_de(crenage, vue["cat"], police["head"].unitsPerEm / 1000, vue["xh"], creux_des_paires(vue))
+    if lecon["habitudes"] is None:
+        raise PasPourMoi(
+            "elle n'a pas assez de crénage pour qu'on en relève les habitudes"
+            + (" (elle porte une ancienne table kern, que l'outil ne lit pas)" if "kern" in police else "")
+        )
+    lecon["police"] = os.path.basename(chemin)
+    return lecon
+
+
+def habitudes_a_imiter(modele, minutie=None, vigueur=None, profondeur=None, style=None):
+    """Les trois habitudes à donner à l'œil (part, ampleur, profondeur), et
+    d'où elles viennent, en clair, pour le compte rendu.
+
+    Sans style : les réglages, en centiles des maîtres (voir Modele.habitudes).
+    Qui n'en donne pas a ceux du maître médian, et la profondeur suit la vigueur.
+
+    Avec un style (styles.Style) : ses trois habitudes. Un réglage donné en
+    plus remplace la sienne, et elle seule : la profondeur d'un style ne suit
+    pas la vigueur."""
+    if style is None:
+        minutie = 50.0 if minutie is None else minutie
+        vigueur = 50.0 if vigueur is None else vigueur
+        source = f"minutie {minutie:g}, vigueur {vigueur:g}" + (f", profondeur {profondeur:g}" if profondeur is not None else "")
+        return (*modele.habitudes(minutie, vigueur, profondeur), source)
+    part, ampleur, fond = style.part, style.ampleur, style.profondeur
+    source = f"style « {style.nom} »"
+    if minutie is not None:
+        part = modele.habitudes(minutie, 50.0)[0]
+        source += f", minutie {minutie:g}"
+    if vigueur is not None:
+        ampleur = modele.habitudes(50.0, vigueur)[1]
+        source += f", vigueur {vigueur:g}"
+    if profondeur is not None:
+        fond = modele.habitudes(50.0, 50.0, profondeur)[2]
+        source += f", profondeur {profondeur:g}"
+    return part, ampleur, fond, source
+
+
+def plafond_donne(milliemes, forme, unite):
+    """Un plafond dit à la main (« jamais plus serré que 110 millièmes de
+    cadratin »), pour toutes les paires : arrondi vers le large, au pas de l'outil."""
+    if not math.isfinite(milliemes):
+        raise ValueError(f"le plafond vaut {milliemes}, or c'est un nombre de millièmes de cadratin")
+    crans = math.ceil(-abs(milliemes) / PAS)
+    return np.full(forme, int(crans * PAS * unite))
+
+
+def crene(
+    chemin, modele, minutie=None, vigueur=None, profondeur=None, comme_avant=False, garde_fous=True, essai=False,
+    table_rase=False, style=None, plafond=None, comme=None,
+):
+    """Crène une police sur place. Rend un compte rendu (dictionnaire).
+
+    `minutie`, `vigueur`, `profondeur` : les habitudes à imiter, en centiles
+    des maîtres ; `style` : un style (styles.Style), qui les donne toutes les
+    trois d'un coup (voir habitudes_a_imiter).
+
+    `comme` : la leçon d'une autre police (lecon_d_une_police), une autre
+    graisse de la même famille : on reprend ses habitudes, sans jamais serrer
+    plus qu'elle ni créner plus de paires. `comme_avant` fait la même chose
+    avec le crénage que la police porte déjà.
+
+    `plafond` : on ne serre jamais plus que ça, en millièmes de cadratin (110
+    ou −110, c'est pareil). Il passe avant celui du style, s'il en a un. Il
+    tient pour les paires que l'outil juge ; une paire où entre un signe qu'il
+    ne juge pas garde sa valeur d'avant.
+
+    `table_rase` : ne garde rien de l'ancien crénage, pas même les écarts qui
+    tenaient deux encres séparées (voir ecarts_a_garder). Le banc d'essai s'en
+    sert : il crène des copies qui portent le crénage de leur maître, et sans
+    table rase l'outil reprendrait une partie de la réponse qu'on lui demande.
+    """
+    police = ouvre(chemin)
     if "kern" in police:
         raise PasPourMoi("la police porte une ancienne table kern, que l'outil ne sait pas réécrire")
     unite = police["head"].unitsPerEm / 1000
@@ -774,29 +907,36 @@ def crene(
 
     ancien = ancien_crenage(police)
     avant = ancien[np.ix_(juges, juges)]
-    reglee = profondeur
 
     # Les habitudes à imiter.
-    part, ampleur, profondeur = modele.habitudes(minutie, vigueur, profondeur)
-    source = f"minutie {minutie:g}, vigueur {vigueur:g}" + (f", profondeur {reglee:g}" if reglee is not None else "")
-    plafond = quota = None
-    if comme_avant:
-        relevees = habitudes_de(avant, vue["cat"], vue["xh"], creux_des_paires(vue))
+    part, ampleur, profondeur, source = habitudes_a_imiter(modele, minutie, vigueur, profondeur, style)
+    limite = quota = None
+    if comme_avant or comme is not None:
+        relevees = comme["habitudes"] if comme is not None else habitudes_de(avant, vue["cat"], vue["xh"], creux_des_paires(vue))
         if relevees is None:
             source += " (la police n'a pas assez de crénage pour en relever les habitudes)"
         else:
             part, ampleur = relevees[:2]
-            source = "celles du crénage d'avant"
+            source = f"celles de {comme['police']}" if comme is not None else "celles du crénage d'avant"
             if relevees[2] is None:
                 source += " (sauf la profondeur : il ne crène presque aucun creux)"
             else:
                 profondeur = relevees[2]
             # … et jamais plus serré que lui, ni plus de paires, type de paire par type de paire.
-            plafond = plafond_de(avant, vue["cat"], unite)
-            quota = quota_de(avant, vue["cat"])
+            if comme is not None:
+                limite = plafond_d_apres(comme, vue["cat"], unite)
+                quota = quota_d_apres(comme, vue["cat"])
+            else:
+                limite = plafond_de(avant, vue["cat"], unite)
+                quota = quota_de(avant, vue["cat"])
+    # Le plafond dit à la main, ou sinon celui du style : il s'ajoute à celui de l'ancien crénage.
+    a_la_main = plafond if plafond is not None else (style.plafond if style is not None else None)
+    if a_la_main is not None:
+        fixe = plafond_donne(a_la_main, avant.shape, unite)
+        limite = fixe if limite is None else np.maximum(limite, fixe)
 
     jugement = juge(vue, modele, part, ampleur, profondeur)
-    apres = met_au_propre(jugement, vue, textes, unite, garde_corps_pour(profondeur), plafond, quota)
+    apres = met_au_propre(jugement, vue, textes, unite, garde_corps_pour(profondeur), limite, quota)
 
     # Le nouveau crénage : celui de l'œil pour les glyphes qu'il juge ; l'ancien,
     # tel quel, pour toute paire où entre un glyphe qu'il ne juge pas.
@@ -833,16 +973,22 @@ def crene(
         glyphes_juges=len(juges),
         dont_sans_code=sum(1 for nom in vue["noms"] if nom not in avec_code),
         habitudes=f"{source} : {100 * part:.0f} % des paires, ampleur {ampleur:.3f}, {100 * profondeur:.0f} % du creux",
+        imite=(part, ampleur, profondeur),
         paires_avant=int((avant != 0).sum()),
         gardees_telles_quelles=int((nouveau != 0).sum() - (apres != 0).sum()),
         temoins={},
         garde_fous=[],
         accents_qui_depassent=[],
     )
-    if plafond is not None:
+    if limite is not None:
         sans_limite = met_au_propre(jugement, vue, textes, unite, garde_corps_pour(profondeur))
-        compte_rendu["retenues_au_plafond"] = (int((sans_limite < plafond).sum()), int(round(plafond.min() / unite)))
-        compte_rendu["laissees_a_zero_par_le_quota"] = int((np.maximum(sans_limite, plafond) != 0).sum() - (apres != 0).sum())
+        compte_rendu["retenues_au_plafond"] = (int((sans_limite < limite).sum()), int(round(limite.min() / unite)))
+        if a_la_main is not None:
+            compte_rendu["plafond_donne"] = int(round(fixe.min() / unite))
+        if comme is not None:
+            compte_rendu["reference"] = comme["police"]
+        if quota is not None:
+            compte_rendu["laissees_a_zero_par_le_quota"] = int((np.maximum(sans_limite, limite) != 0).sum() - (apres != 0).sum())
     angle, angle_declare = (math.degrees(math.atan(p)) for p in (vue["pente"], vue["pente_declaree"]))
     if abs(angle - angle_declare) > 1:
         compte_rendu["pente"] = f"{angle:.1f}° mesurés sur le dessin (le fichier déclare {angle_declare:.1f}°)"
@@ -853,6 +999,7 @@ def crene(
         entre_juges = final[np.ix_(juges, juges)]
         compte_rendu["paires_apres"] = int((entre_juges != 0).sum())
         compte_rendu["part_apres"] = float((entre_juges != 0).mean())
+        compte_rendu["plus_serre"] = int(round(min(0, entre_juges.min()) / unite)) if entre_juges.size else 0
         cmap = police.getBestCmap()
         for paire in PAIRES_TEMOINS:
             if all(ord(c) in cmap for c in paire):
@@ -991,16 +1138,31 @@ def affiche(compte_rendu):
         f"({100 * r['part_apres']:.1f} % des paires jugées)"
         + (f", plus {r['gardees_telles_quelles']} gardées telles quelles" if r["gardees_telles_quelles"] else "")
     )
+    if "plafond_donne" in r:
+        print(f"  plafond : jamais plus serré que {r['plafond_donne']}")
     if r.get("retenues_au_plafond", (0, 0))[0]:
         nombre, plus_serre = r["retenues_au_plafond"]
-        print(f"  jamais plus serré qu'avant : {nombre} paires retenues (l'ancien crénage ne descendait pas sous {plus_serre})")
+        if r.get("plafond_donne") == plus_serre:
+            print(f"  retenues au plafond : {nombre} paires")
+        elif "reference" in r:
+            print(f"  jamais plus serré que {r['reference']} : {nombre} paires retenues (son crénage ne descend pas sous {plus_serre})")
+        else:
+            print(f"  jamais plus serré qu'avant : {nombre} paires retenues (l'ancien crénage ne descendait pas sous {plus_serre})")
     if r.get("laissees_a_zero_par_le_quota"):
-        print(
-            f"  jamais plus de paires qu'avant : {r['laissees_a_zero_par_le_quota']} petites valeurs laissées à zéro "
-            "(l'ancien crénage ne crénait pas autant de paires de cette sorte)"
-        )
+        if "reference" in r:
+            print(
+                f"  jamais plus de paires que {r['reference']} : {r['laissees_a_zero_par_le_quota']} petites valeurs laissées à zéro "
+                "(son crénage ne crène pas autant de paires de cette sorte)"
+            )
+        else:
+            print(
+                f"  jamais plus de paires qu'avant : {r['laissees_a_zero_par_le_quota']} petites valeurs laissées à zéro "
+                "(l'ancien crénage ne crénait pas autant de paires de cette sorte)"
+            )
     if r["temoins"]:
         print("  avant → après : " + "  ".join(f"{p} {a} → {b}" for p, (a, b) in r["temoins"].items()))
+    if r.get("plus_serre"):
+        print(f"  la paire la plus serrée : {r['plus_serre']}")
     for ligne in r["garde_fous"]:
         print("  garde-fous, " + ligne)
     if "ecartees" in r:
@@ -1013,18 +1175,49 @@ def affiche(compte_rendu):
         print(f"  fichier : {r['octets'] / 1000:.0f} ko", flush=True)
 
 
+def affiche_les_styles():
+    """La liste des styles, avec ce que chacun demande à l'œil."""
+    connus = styles.connus()
+    if not connus:
+        print(f"aucun style dans {styles.DOSSIER}")
+        return
+    largeur = max(len(style.nom) for style in connus)
+    for style in connus:
+        plafond = f", jamais plus serré que {style.plafond:g}" if style.plafond is not None else ""
+        print(f"{style.nom:{largeur}}  {style.en_bref}")
+        print(
+            f"{'':{largeur}}  {100 * style.part:.0f} % des paires, ampleur {style.ampleur:.3f}, "
+            f"{100 * style.profondeur:.0f} % du creux{plafond}"
+        )
+        if style.source:
+            print(f"{'':{largeur}}  ({style.source})")
+    print()
+    print("Sans style, l'outil crène comme le maître médian. Pour fabriquer le sien : nouveau_style.py.")
+
+
 def principal():
     lecteur = argparse.ArgumentParser(description="Kern Lab : le crénage d'après le dessin des signes.")
-    lecteur.add_argument("polices", nargs="+", help="fichiers OTF ou TTF")
-    lecteur.add_argument("--minutie", type=float, default=50.0, help="part des paires crénées, en centile des maîtres (50)")
-    lecteur.add_argument("--vigueur", type=float, default=50.0, help="ampleur des valeurs, en centile des maîtres (50)")
+    lecteur.add_argument("polices", nargs="*", help="fichiers OTF ou TTF")
+    lecteur.add_argument("--style", metavar="NOM", help="les trois habitudes d'un coup : le nom d'un style, ou son fichier (voir --styles)")
+    lecteur.add_argument("--styles", action="store_true", help="montre les styles connus et s'arrête là")
+    lecteur.add_argument("--minutie", type=float, default=None, help="part des paires crénées, en centile des maîtres (50)")
+    lecteur.add_argument("--vigueur", type=float, default=None, help="ampleur des valeurs, en centile des maîtres (50)")
     lecteur.add_argument(
         "--profondeur", type=float, default=None,
         help="part du creux qu'on prend sous un T, contre un V, en centile des maîtres (sans ce réglage : comme --vigueur)",
     )
     lecteur.add_argument(
+        "--plafond", type=float, default=None, metavar="MILLIEMES",
+        help="on ne serre jamais plus que ça, en millièmes de cadratin (110 : aucune paire sous −110)",
+    )
+    lecteur.add_argument(
         "--comme-avant", action="store_true",
         help="reprend les habitudes du crénage existant, sans jamais serrer plus que lui ni créner plus de paires",
+    )
+    lecteur.add_argument(
+        "--comme", metavar="POLICE",
+        help="reprend les habitudes du crénage d'une autre police (une autre graisse de la famille), "
+        "sans jamais serrer plus qu'elle ni créner plus de paires",
     )
     lecteur.add_argument("--table-rase", action="store_true", help="ne garde rien de l'ancien crénage, pas même ses écarts")
     lecteur.add_argument("--vers", metavar="DOSSIER", help="écrit des copies dans ce dossier")
@@ -1032,10 +1225,44 @@ def principal():
     lecteur.add_argument("--sans-garde-fous", action="store_true")
     choix = lecteur.parse_args()
 
+    if choix.styles:
+        try:
+            affiche_les_styles()
+        except ValueError as refus:
+            lecteur.error(str(refus))
+        return
+    if not choix.polices:
+        lecteur.error("il faut au moins une police (ou --styles, pour voir les styles)")
+    if choix.plafond is not None and not math.isfinite(choix.plafond):
+        lecteur.error("--plafond attend un nombre de millièmes de cadratin (110 : aucune paire sous −110)")
+    sources = [nom for nom, donnee in (("--style", choix.style), ("--comme", choix.comme), ("--comme-avant", choix.comme_avant)) if donnee]
+    if len(sources) > 1:
+        lecteur.error(f"{' et '.join(sources)} ne vont pas ensemble : il faut choisir d'où viennent les habitudes")
+    style = None
+    if choix.style:
+        try:
+            style = styles.lis(choix.style)
+        except ValueError as refus:
+            lecteur.error(str(refus))
+
     chemins = choix.polices
-    for chemin in chemins:
+    for chemin in chemins + ([choix.comme] if choix.comme else []):
         if not os.path.isfile(chemin):
             lecteur.error(f"{chemin} : ce fichier n'existe pas")
+    lecon = None
+    if choix.comme:
+        try:
+            lecon = lecon_d_une_police(choix.comme)
+        except (PasPourMoi, ValueError) as refus:
+            lecteur.error(f"{os.path.basename(choix.comme)} ne peut pas servir de référence : {refus}")
+        # La référence elle-même, si elle est dans le lot (Famille-*.otf), reste comme elle est.
+        reference = os.path.realpath(choix.comme)
+        for chemin in chemins:
+            if os.path.realpath(chemin) == reference:
+                print(f"{os.path.basename(chemin)} : c'est la police de référence, on n'y touche pas", flush=True)
+        chemins = [chemin for chemin in chemins if os.path.realpath(chemin) != reference]
+        if not chemins:
+            lecteur.error("il ne reste rien à créner : la seule police donnée est la référence")
     fichiers = [os.path.realpath(chemin) if not choix.vers else os.path.basename(chemin) for chemin in chemins]
     if len(set(fichiers)) != len(fichiers):
         lecteur.error("la même police est donnée deux fois" + (" (même nom de fichier : avec --vers, l'une écraserait l'autre)" if choix.vers else ""))
@@ -1055,6 +1282,9 @@ def principal():
         table_rase=choix.table_rase,
         garde_fous=not choix.sans_garde_fous,
         essai=choix.essai,
+        style=style,
+        plafond=choix.plafond,
+        comme=lecon,
     )
     taches = [(chemin, reglages) for chemin in chemins]
     with ProcessPoolExecutor(min(len(taches), os.cpu_count() or 1)) as fils:

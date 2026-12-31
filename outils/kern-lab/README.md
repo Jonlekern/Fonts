@@ -37,6 +37,7 @@ LastCall-Argon.otf
   habitudes imitées : minutie 50, vigueur 50 : 19 % des paires, ampleur 0.052, 33 % du creux
   paires crénées : 46863 avant, 12665 après (17.0 % des paires jugées)
   avant → après : AV -95 → -80  To -95 → -95  Ty -95 → -70  LT -110 → -100  r. -105 → -80  f) 15 → 0  ’a -50 → -30  L’ -15 → -75  F, -105 → -75  Va -65 → -65  Te -95 → -95  P. -105 → -95  y, -100 → -55  Yo -95 → -90  «A -40 → 0
+  la paire la plus serrée : -110
   garde-fous, apostrophes : 86 paires desserrées
   garde-fous, collisions : 59 paires desserrées
   paires écartées parce qu'elles se cognaient : 135, dont 135 à cause d'un accent
@@ -52,10 +53,14 @@ Compter moins d'une minute pour une police de 270 signes, et quelques minutes po
 
 | Réglage | Ce qu'il fait |
 | --- | --- |
+| `--style NOM` | Les trois habitudes d'un coup : `sobre`, `minutieux`, `franc`, `genereux`, `profond`, ou le fichier d'un style à soi. Voir [Les styles](#les-styles). |
+| `--styles` | Montre les styles connus et s'arrête là. |
 | `--minutie 50` | La part des paires crénées. 50 : réglé comme le maître médian, qui crène 19 % des paires. 75 : comme un maître minutieux. 25 : comme un maître sobre. |
 | `--vigueur 50` | L'ampleur des valeurs, sur la même échelle. |
 | `--profondeur 50` | La part du creux que prend le crénage là où le dessin est creux : sous la barre d'un T, contre un V, après un F. 50 : un tiers du creux, comme le maître médian. 90 : plus de la moitié. Sans ce réglage, la profondeur suit `--vigueur`. |
+| `--plafond 110` | Aucune paire n'est serrée de plus de 110 millièmes. |
 | `--comme-avant` | Reprend les habitudes du crénage que la police porte déjà : sa part de paires crénées, son ampleur, sa profondeur. Ne serre jamais plus que lui, et ne crène jamais plus de paires que lui. |
+| `--comme POLICE` | La même chose, mais la leçon vient d'une autre police : une autre graisse de la même famille, déjà crénée. |
 | `--table-rase` | Ne garde rien de l'ancien crénage, pas même les écarts qui tenaient deux encres séparées (étape 6, plus bas). |
 | `--vers DOSSIER` | Écrit des copies dans `DOSSIER`. |
 | `--essai` | N'écrit rien, montre ce qui changerait. |
@@ -71,11 +76,82 @@ python3 outils/kern-lab/controle.py ma-police.otf essai/ma-police.otf
 
 Dans ce dépôt, comme pour toute retouche, on passe ensuite `outils/breed.py` (WOFF2, version, zips).
 
+## Les styles
+
+Un style, ce sont les trois habitudes d'un coup, sous un nom : combien de paires on crène, de combien, et jusqu'où on descend dans un creux. Le style dit la manière. Où créner, c'est toujours l'œil qui le voit.
+
+```
+python3 outils/kern-lab/kern_lab.py --styles
+python3 outils/kern-lab/kern_lab.py --style profond --vers essai/ ma-police.otf
+```
+
+Cinq styles sont livrés. Ils viennent du crénage des maîtres et de lui seul : chacun est la médiane d'un groupe de maîtres. Quatre groupes répondent à deux questions : ce maître crène-t-il plus de paires que le maître médian ? prend-il plus de creux que lui ? Le cinquième réunit le cinquième des maîtres qui prend le plus de creux.
+
+| Style | Les maîtres qu'il imite | Paires crénées | Ampleur | Part du creux |
+| --- | --- | --- | --- | --- |
+| *(sans style)* | le maître médian | 19 % | 0,052 | 33 % |
+| `sobre` | peu de paires, peu de creux (167 polices) | 13 % | 0,052 | 26 % |
+| `minutieux` | beaucoup de paires, de petites valeurs, peu de creux (186) | 29 % | 0,042 | 26 % |
+| `franc` | peu de paires, de grandes valeurs, du fond (186) | 11 % | 0,076 | 45 % |
+| `genereux` | beaucoup de paires, du fond (167) | 32 % | 0,051 | 45 % |
+| `profond` | ceux qui prennent le plus de creux (142) | 19 % | 0,068 | 57 % |
+
+![Kinovar Stroka et Last Call Argon : sans crénage, Kern Lab sans réglage, puis les styles sobre, minutieux, franc, généreux et profond](images/styles.png)
+
+*Deux polices du studio, sur des copies : sans crénage, Kern Lab sans réglage, puis les cinq styles.*
+
+**L'œil rend ces manières en plus sage.** Ses valeurs sont des moyennes : il crène moins de paires que le maître qu'on lui demande d'imiter, et il ne prend qu'une partie du fond qu'on lui demande. Voici ce qu'il rend sur 130 polices de maîtres qu'il n'avait jamais vues, quand on donne le même style à toutes. Ce sont des médianes ; leurs dessinateurs, eux, crènent 18 % des paires et prennent 37 % du creux. Les styles de cette mesure sont tirés des 578 autres polices : à peu de chose près, ceux du tableau du dessus.
+
+| Style | Paires crénées | Ampleur | Part du creux |
+| --- | --- | --- | --- |
+| *(sans style)* | 11 % | 0,064 | 30 % |
+| `sobre` | 7 % | 0,056 | 23 % |
+| `minutieux` | 13 % | 0,062 | 29 % |
+| `franc` | 10 % | 0,067 | 32 % |
+| `genereux` | 20 % | 0,071 | 36 % |
+| `profond` | 15 % | 0,075 | 38 % |
+
+Les styles se distinguent, dans le bon sens, mais moins que les maîtres entre eux. `sobre` allège. `genereux` et `profond` creusent, et crènent plus de paires. `franc` et `minutieux` restent près du crénage sans réglage.
+
+**Un réglage donné en plus remplace l'habitude du style, et elle seule.** `--style profond --profondeur 100` garde la part de paires et l'ampleur du style, et descend dans les creux comme le maître le plus profond. Avec un style, la profondeur ne suit plus `--vigueur` : elle reste celle du style.
+
+**Un plafond.** `--plafond 110` : aucune paire n'est serrée de plus de 110 millièmes. C'est pour une police large, où l'œil descend sous un T plus bas qu'on ne le veut. Un style peut porter le sien (`"plafond": 110` dans son fichier) ; celui de la ligne de commande passe avant. Le plafond vaut pour les paires que l'outil juge.
+
+**Son propre style.** Un style tient dans un petit fichier du dossier `styles/`. On peut l'écrire à la main :
+
+```
+{
+  "en_bref": "peu de paires, de grandes valeurs, du fond",
+  "part": 0.109,
+  "ampleur": 0.076,
+  "profondeur": 0.449
+}
+```
+
+Ou le relever sur des polices dont on aime le crénage :
+
+```
+python3 outils/kern-lab/nouveau_style.py mon-style polices-que-j-aime/*.otf
+python3 outils/kern-lab/kern_lab.py --style mon-style ma-police.otf
+```
+
+`nouveau_style.py` mesure les trois habitudes de chaque police, comme on les a mesurées chez les maîtres, et garde la médiane. Il ne copie aucune valeur de crénage.
+
+**Créner comme une autre police.** `--comme Famille-Regular.otf Famille-*.otf` crène toute la famille à la manière du Regular : ses trois habitudes, jamais plus serré que lui, jamais plus de paires que lui, sorte de paires par sorte de paires. La référence, si elle est dans le lot, n'est pas touchée. C'est fait pour une graisse crénée à la main, dont on veut étendre la manière au reste de la famille.
+
+À savoir avant de choisir :
+
+- **Un style est un choix, pas une correction.** Il ne rend pas l'œil plus juste, il lui dit quelle manière on veut. Sans style, l'outil crène comme le maître médian : c'est le plus sûr quand on ne sait pas.
+- **L'outil ne devine pas le style qui convient à une police.** On a essayé, d'après son dessin et d'après son genre : ça ne rapporte rien. On choisit à l'œil, sur une épreuve.
+- **Les maîtres dessinent surtout du texte.** Sur 183 familles, 6 sont classées parmi les titrages. Aucun style ne rend le crénage très serré d'une affiche ; `--vigueur` et `--profondeur` y mènent.
+
+Les mesures sont dans [Ce que valent les styles](#ce-que-valent-les-styles).
+
 ## Ce qu'il fait, dans l'ordre
 
 1. **Il regarde** (`oeil.py`). Chaque signe est coupé en 38 bandes horizontales, calées sur la police : 8 sous la ligne de base, 16 dans la hauteur d'x, 8 jusqu'à la hauteur des capitales, 6 au-dessus. Dans chaque bande, il note où s'arrête l'encre, à gauche et à droite. Une italique est redressée d'abord. Tout est compté en hauteurs d'x, et les blancs à partir du blanc entre deux fûts de « n » : un Thin et un Black se lisent pareil.
 2. **Il juge** (`modele.py`). Pour chaque paire, 164 nombres décrivent ce que l'œil voit : le blanc bande par bande, les deux flancs, la casse, le contraste et la graisse de la police. S'y ajoute le **creux** de la paire : le blanc qu'elle a en trop par rapport à deux fûts, nul entre deux n, grand sous la barre d'un T. Trois forêts d'arbres de décision répondent à trois questions : « de combien un maître crénerait-il ? », « la crénerait-il ? », « s'il la crène, de combien ? ». Devant un creux, elles ne répondent pas en millièmes mais en parts du creux. Le crénage est la moyenne de la première réponse et du produit des deux autres.
-3. **Il met au propre.** Deux signes au même flanc reçoivent le même crénage (o, c, e). Une lettre accentuée suit sa lettre nue quand l'accent ne change rien au flanc (é suit e ; ï garde son propre jugement, son tréma déborde). Les chiffres tabulaires restent en colonnes. Un rapprochement ne dépasse jamais la moitié de la chasse du plus étroit des deux signes (les quatre cinquièmes quand on imite un dessinateur très profond). Rien sous 12 millièmes, le reste arrondi à 5. Avec `--comme-avant`, deux bornes de plus, pour chaque sorte de paires (capitale et minuscule, ponctuation et capitale…) : aucune valeur n'est plus serrée que la plus serrée de l'ancien crénage, et l'on ne crène pas plus de paires que lui. S'il y en a trop, les plus petites valeurs retournent à zéro.
+3. **Il met au propre.** Deux signes au même flanc reçoivent le même crénage (o, c, e). Une lettre accentuée suit sa lettre nue quand l'accent ne change rien au flanc (é suit e ; ï garde son propre jugement, son tréma déborde). Les chiffres tabulaires restent en colonnes. Un rapprochement ne dépasse jamais la moitié de la chasse du plus étroit des deux signes (les quatre cinquièmes quand on imite un dessinateur très profond). Rien sous 12 millièmes, le reste arrondi à 5. Avec `--comme-avant` ou `--comme`, deux bornes de plus, pour chaque sorte de paires (capitale et minuscule, ponctuation et capitale…) : aucune valeur n'est plus serrée que la plus serrée du crénage qu'on imite, et l'on ne crène pas plus de paires que lui. S'il y en a trop, les plus petites valeurs retournent à zéro. Un plafond donné avec `--plafond`, ou porté par le style, borne toutes les paires de la même façon.
 4. **Il passe les deux garde-fous du studio.** `outils/something_in_the_way.py` et `outils/stay_away.py` existaient avant lui : ce sont les règles de LaFleurStudio. Ils mesurent l'encre en deux dimensions et desserrent ce que le crénage a trop rapproché, autour des apostrophes (« l’atelier ») et partout où deux encres se frôlent (« peut-être »). Autour de l'apostrophe, ils sont plus prudents que les maîtres, exprès ; `--sans-garde-fous` les saute.
 5. **Il écarte ce qui se cogne** (`encre.py`). Quand l'encre de deux signes se touche, deux raisons d'écarter. Une quatrième forêt dit qu'un maître le ferait : « f) », « (j », « fT » ; elle laisse « fh » et « fl », où le crochet du f se fond exprès dans la lettre suivante. Sur ces paires, elle décide seule : ce que les trois premières forêts proposaient d'écarter ne compte pas. Ou bien c'est un accent qui cogne la lettre voisine (« ľk », « Tï ») : là, on écarte toujours. L'outil rend alors le blanc que les maîtres laissent en pareil cas : 15 % du blanc entre deux fûts, 25 millièmes au plus. Dans une police serrée exprès, où plus de 15 % des paires de minuscules se touchent sans aucun crénage, il n'écarte rien.
 6. **Il garde ce que l'ancien crénage tenait écarté.** C'est la seule chose qu'il reprend de l'ancien crénage. Quand la police écartait deux signes (une valeur positive), que le nouveau crénage les laisse plus près, et que leur blanc tombe alors sous 20 % du blanc entre deux fûts (6 millièmes au moins, 20 au plus), l'ancienne valeur revient. Le dessinateur avait vu que ces deux encres se gênaient : l'outil ne le contredit pas. Le compte rendu dit combien de paires sont dans ce cas ; `--table-rase` coupe cette règle.
@@ -112,6 +188,8 @@ Le crénage est lu comme un logiciel le lirait : on compose chaque paire avec Ha
 | Exemples d'entraînement | **2,88 millions** : toutes les paires crénées, et une paire non crénée sur quatre |
 
 Les polices des maîtres ne sont pas dans ce dépôt, et aucune de leurs valeurs non plus : `modele.npz` (0,9 Mo) ne contient que des arbres de décision.
+
+L'œil n'a rien appris des polices du studio : aucune n'est dans la liste. Elles n'ont servi qu'à essayer l'outil.
 
 ### Quatre choix qui comptent plus que le reste
 
@@ -310,6 +388,55 @@ Ce qu'on y lit :
 
 Autrement dit : pour coller le plus possible aux maîtres, il faudrait s'arrêter à l'étape 3. On va plus loin parce qu'une encre qui touche l'encre voisine est une faute, même quand la moyenne des maîtres la laisse passer.
 
+### Ce que valent les styles
+
+Tout ce qui suit est mesuré chez les maîtres : 130 polices que l'œil n'avait jamais vues, et des styles tirés des 578 autres. Aucune police du studio n'y entre.
+
+**Un style bien choisi fait la moitié du chemin.** On range chaque police jamais vue dans la famille de son dessinateur, et on lui donne le style de cette famille.
+
+| | Erreur |
+| --- | --- |
+| Sans réglage | 4,76 |
+| Le style de sa famille | 4,55 |
+| Les habitudes mêmes de son dessinateur | 4,35 |
+
+**Mal choisi, il coûte.** Le même style donné aux 130 polices, quelle que soit leur famille :
+
+| Style | Chez les maîtres de sa famille : sans réglage, puis avec le style | Donné à toutes (sans réglage : 4,76) |
+| --- | --- | --- |
+| `sobre` | 3,29 → 3,40 (25 polices) | 4,99 |
+| `minutieux` | 4,70 → 4,65 (27) | 4,86 |
+| `franc` | 3,93 → 3,77 (42) | 4,81 |
+| `genereux` | 6,76 → 6,13 (36) | 5,67 |
+| `profond` | 6,18 → 6,02 (39) | 5,16 |
+
+Ce qu'on y lit :
+
+- Le gain vient surtout de `genereux`. Les maîtres qui crènent beaucoup de paires et qui creusent sont ceux que le réglage médian sert le plus mal.
+- `sobre` ne gagne rien, même chez les maîtres sobres. Sans réglage, l'œil crène déjà peu de paires ; avec ce style, il oublie 44 % des paires que ces maîtres avaient crénées, contre 26 %.
+- Aucun style donné à tout le monde ne fait mieux que pas de style. L'erreur dit à quelle distance on tombe du dessinateur d'une police. Qui choisit un style décide d'une manière : c'est une autre question, et elle se juge à l'œil.
+
+**Créner comme une autre police** (`--comme`), sur les 127 polices jamais vues qui ont une sœur dans leur famille. La sœur de référence : dans la même famille, la police droite dont la graisse est la plus proche du normal.
+
+| | Erreur |
+| --- | --- |
+| Sans réglage | 4,79 |
+| Les habitudes de la sœur | 4,46 |
+| + son plafond | 4,42 |
+| + son compte de paires (`--comme`) | 4,25 |
+| Les habitudes, le plafond et le compte de la police elle-même (`--comme-avant`) | 4,13 |
+
+Une sœur renseigne presque aussi bien que la police elle-même. Une famille cousine, non : avec les habitudes d'une police de la famille d'à côté (Alegreya et Alegreya Sans, Source Sans et Source Serif…), l'erreur monte à 6,25, contre 5,19 sans réglage (55 polices). D'une famille à l'autre, les habitudes changent, même sous un nom voisin : `--comme` est fait pour une même famille.
+
+Si la référence a été crénée par Kern Lab, mieux vaut redonner le même `--style` aux autres graisses : relevées sur un crénage de l'œil, les habitudes sont déjà plus sages que celles qu'on lui avait demandées.
+
+Ce qu'on a essayé et laissé :
+
+- **Deviner le style d'après le dessin** : les huit mesures que l'œil prend sur la police, sa graisse, son genre. De trois façons, l'erreur va de 4,71 à 4,78, pour 4,76 sans réglage. Les habitudes d'un dessinateur ne se lisent pas dans son dessin, à une exception près : la profondeur suit les empattements. Les polices à empattements prennent la moitié du creux, les linéales moins d'un tiers.
+- **Un style par genre** (linéale, empattements, titrage) : 4,68.
+- **Un seul curseur**, l'ampleur et la profondeur au même rang, comme `--vigueur` : 4,95 à 5,03 avec trois, cinq ou dix crans bien choisis, pire que sans réglage. Des trois habitudes, c'est la part de paires qui renseigne le plus : la connaître seule mène à 4,57, la profondeur seule à 4,69, l'ampleur seule à 4,78. Ce curseur ne la règle pas.
+- **Plus de familles.** Quatre, cinq ou six familles trouvées par k-moyennes donnent 4,54 à 4,55, comme les quatre retenues ; huit et douze, 4,48 et 4,46. On a gardé quatre familles qui se disent en une phrase, et `profond` en plus.
+
 ### Les contrôles
 
 `controle.py` compare une police crénée à son fichier d'avant :
@@ -319,7 +446,9 @@ Autrement dit : pour coller le plus possible aux maîtres, il faudrait s'arrête
 - les accents flottants se posent au même endroit qu'avant ;
 - le fichier passe le contrôle OpenType des navigateurs (`ots`).
 
-Les 104 polices du studio de [l'essai en grand](#lessai-en-grand) passent les quatre contrôles sans un écart, crénées sans réglage comme avec `--comme-avant`. Un second passage de l'outil sans réglage n'y change plus une paire. Cinq d'entre elles, quatre latines et une cyrillique, les passent aussi avec `--vigueur 90`, `--vigueur 100` et `--profondeur 100`.
+Les 104 polices du studio de [l'essai en grand](#lessai-en-grand) passent les quatre contrôles sans un écart, crénées sans réglage comme avec `--comme-avant`. Un second passage de l'outil sans réglage n'y change plus une paire. Cinq d'entre elles, quatre latines et une cyrillique, les passent aussi avec `--vigueur 90`, `--vigueur 100` et `--profondeur 100`, puis dans chacun des cinq styles, où un second passage ne change pas non plus une paire. Deux les passent avec `--style profond --plafond 110`, et les trois polices de Kinovar avec `--comme`.
+
+Les styles ont leurs propres essais, `tests/test_styles.py` : 51 vérifications sur le programme lui-même (un style mal écrit est refusé en disant pourquoi, le plafond tient dans le fichier écrit, créner comme soi-même revient à `--comme-avant`…). Elles se lancent avec `python3 -m pytest outils/kern-lab/tests` ; 19 d'entre elles font tourner l'outil sur une petite police du dépôt, et sont sautées si l'on n'a pris que le dossier des outils. Sans style ni plafond, l'outil écrit le même crénage qu'avant, à la paire près, sur ces cinq polices.
 
 Avec le premier œil, on avait aussi lancé l'outil sur onze polices du studio choisies parce qu'elles sortent de la norme. Huit passent les quatre contrôles : une manuscrite, une police de 1 168 glyphes faite de ligatures, une italique à 23° que son fichier déclare droite, une police de 744 glyphes. Trois sont refusées, comme il se doit : une chasse fixe, une variable, une gothique.
 
@@ -347,7 +476,7 @@ On a donc refait l'essai avec l'œil d'aujourd'hui, sur des copies : aucune de c
 | Overshoot Calm, « To » | −110 | −100 | −120 | −140 | −255 | −230 | −110 |
 | « LT » | −105 | −80 | −105 | −160 | −285 | −255 | −110 |
 
-Puis les 104 : l'écart moyen avec leur crénage d'avant, sur les paires de lettres, en millièmes de cadratin.
+Puis les 104 : l'écart moyen avec leur crénage d'avant, sur les paires de lettres, en millièmes de cadratin. Cet écart mesure une ressemblance, pas une qualité : il dit à quel point l'outil retombe sur le crénage en place, pas lequel des deux est le meilleur.
 
 | | Toutes les paires | Les paires que le dessinateur avait crénées | Là où il serre de 120 ou plus (53 polices, −136 en moyenne), on pose |
 | --- | --- | --- | --- |
@@ -373,6 +502,7 @@ Ce qu'on en retient : Kern Lab sert une police sans crénage, ou mal crénée. S
 - À l'aveugle, l'outil a l'ampleur du maître médian. Sous un T, il prend un tiers du creux, là où un titrage en prend la moitié ou plus : sans réglage, il ne rend pas les crénages profonds d'un titrage. `--vigueur`, `--profondeur` et `--comme-avant` y mènent (voir [L'essai en grand](#lessai-en-grand)), mais les deux premiers poussent toute la police sans savoir où son dessinateur se serait arrêté. Une police qui porte déjà un bon crénage : mieux vaut le lui laisser.
 - L'œil a appris le **latin et le cyrillique**. Il juge un autre alphabet d'après ses formes, sans l'avoir jamais vu : à regarder de près.
 - Il a appris sur des polices de texte et de titrage. Une manuscrite, une police à pochoir, un dessin modulaire passent dans l'outil sans rien casser (voir les contrôles), mais son jugement n'y a pas été mesuré.
+- Aucun style n'est le bon pour une police donnée. L'outil ne le devine pas, et les mesures ne le disent pas : elles comptent la distance à un dessinateur, pas la qualité d'un crénage.
 - Il ne remplace pas la loupe. On regarde le résultat avant de livrer.
 
 ## Refaire l'entraînement
@@ -385,6 +515,7 @@ python3 entrainement/maitres.py TRAVAIL             # ce que l'œil voit, et le 
 python3 entrainement/frequences.py TRAVAIL          # les paires du texte courant (8 langues)
 python3 entrainement/entraine.py exemples TRAVAIL   # le jeu d'exemples
 python3 entrainement/entraine.py final TRAVAIL      # l'œil définitif → modele.npz
+python3 entrainement/entraine.py styles TRAVAIL     # les cinq styles → styles/
 python3 entrainement/entraine.py epreuve TRAVAIL    # les cinq passes
 python3 entrainement/entraine.py rapport TRAVAIL    # le bilan des cinq passes, recompté sans rien réentraîner
 python3 entrainement/cogne.py TRAVAIL               # la forêt de ce qui se cogne, ajoutée à modele.npz
@@ -401,7 +532,11 @@ oeil.py                Ce que l'œil voit d'un signe et d'une paire
 encre.py               Le vrai blanc entre deux signes, en deux dimensions
 modele.py              Le jugement : les forêts, relues avec numpy seul
 modele.npz             Le modèle entraîné
+styles.py              Les styles : trois habitudes qui portent un nom
+styles/                Les cinq styles tirés des maîtres
+nouveau_style.py       Fabrique un style d'après des polices déjà crénées
 controle.py            Les quatre contrôles d'une police crénée
+tests/test_styles.py   Les essais des styles (pytest)
 requirements.txt       Les modules à installer
 LICENCE.txt            Gratuit, crédit demandé
 images/                Les images de cette page
@@ -410,7 +545,7 @@ entrainement/
   telecharge.sh        Les télécharge
   maitres.py           Lit chaque police et son crénage
   frequences.py        Compte les paires du texte courant
-  entraine.py          Le jeu d'exemples, l'épreuve, l'œil définitif
+  entraine.py          Le jeu d'exemples, l'épreuve, l'œil définitif, les styles
   cogne.py             La forêt de ce qui se cogne
   banc.py              Le banc d'essai
   fontforge_crenage.py Le crénage automatique de FontForge, pour le banc
@@ -448,6 +583,8 @@ python3 outils/kern-lab/kern_lab.py --vers out/ my-font.otf
 ```
 
 `--vers out/` writes a kerned copy to `out/`; without it the font is changed in place. `--essai` is a dry run. Three knobs, 0 to 100, default 50 (the median designer): `--minutie` sets how many pairs get kerned, `--vigueur` how strongly, `--profondeur` how much of the gap is taken under a T or against a V (it follows `--vigueur` when not given). `--comme-avant` copies the habits of the kerning the font already has, and never kerns tighter than it did, nor more pairs. `--sans-garde-fous` skips the two LaFleurStudio house rules.
+
+Five named styles set the three knobs at once: `--style sobre`, `minutieux`, `franc`, `genereux` or `profond` (`--styles` lists them). Each is the median of a group of the designers the model learned from, and of nothing else; the model renders them more cautiously than the designers themselves, and it cannot tell which style suits a font. `--plafond 110` never kerns tighter than −110. `--comme Regular.otf` kerns the other weights of a family like a reference font. `nouveau_style.py` builds a style of your own from fonts whose kerning you like.
 
 Kern Lab replaces the font's kerning. The one thing it keeps is positive kerning that held two glyphs apart: where the new value would bring their ink too close, the old value stays (`--table-rase` turns this off). Use it on a font with no kerning, or with kerning that needs redoing. With no setting it kerns like the median designer and does not reproduce very deep display kerning. The knobs get there (−210/1000 em where the designer of one of our display faces had −280, against −80 for the first version of the model), but they push the whole font. On 104 fonts of the studio that were already kerned, we kept its result for 19.
 
