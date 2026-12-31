@@ -121,7 +121,7 @@ Ces cinq outils modifient les fichiers de la police. On regarde le résultat ava
 
 **À quoi il sert.** À créner une police : poser le bon blanc entre deux lettres, comme dans « AV » ou « To », sans régler les paires une par une.
 
-**Comment il marche.** Il regarde le dessin de chaque signe et demande à un modèle ce qu'un bon dessinateur aurait posé entre les deux. Le modèle a appris sur le crénage de 183 familles libres. Ensuite l'outil passe lui-même `something_in_the_way` et `stay_away`, écarte les signes dont l'encre se touche, garde les écarts que l'ancien crénage tenait entre deux encres, écrit le crénage dans le fichier et se relit.
+**Comment il marche.** Il regarde le dessin de chaque signe et demande à un modèle ce qu'un bon dessinateur aurait posé entre les deux. Le modèle a appris sur le crénage de 183 familles libres. Ensuite l'outil passe lui-même `something_in_the_way` et `stay_away`, desserre ce qu'il a trop rapproché entre des signes que ces deux-là ne voient pas (les variantes de dessin), écarte les signes dont l'encre se touche, garde les écarts que l'ancien crénage tenait entre deux encres, écrit le crénage dans le fichier et se relit.
 
 ```
 python3 outils/kern-lab/kern_lab.py --essai police/fonts/otf/*.otf          montre ce qui changerait, sans rien écrire

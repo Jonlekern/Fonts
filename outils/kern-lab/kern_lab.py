@@ -6,8 +6,9 @@ Kern Lab — le crénage d'une police, d'après le dessin de ses signes.
 
 L'outil regarde chaque signe comme il est (oeil.py), demande à un modèle
 entraîné sur le crénage de 183 familles libres ce qu'un maître aurait posé
-entre deux signes (modele.py), écarte les signes dont l'encre se touche
-(encre.py), et écrit ce crénage dans la police, à la place de l'ancien.
+entre deux signes (modele.py), desserre ce qu'il a trop rapproché, écarte
+les signes dont l'encre se touche (encre.py), et écrit ce crénage dans la
+police, à la place de l'ancien.
 Seule chose qu'il garde de l'ancien : les écarts qui tenaient deux encres
 séparées.
 
@@ -86,6 +87,10 @@ BLANC_A_TENIR_MIN = 6  # … jamais sous 6 millièmes de cadratin…
 BLANC_A_TENIR_MAX = 20  # … ni au-dessus de 20 : c'est la mesure d'alerte de stay_away.py
 ECARTEMENT_MAX = 120  # millièmes : on n'écarte jamais plus
 ACCENT_QUI_DEPASSE = 40  # un accent qui touche au moins 40 voisins du même côté : on le signale
+# Ce que le crénage rapproche trop (voir desserre_ce_qui_est_trop_pres) : la mesure de stay_away.py.
+TROP_PRES = 0.20  # en blancs entre deux n : sous ce blanc, deux signes rapprochés se gênent…
+TROP_PRES_MIN = 6  # … jamais sous 6 millièmes de cadratin…
+TROP_PRES_MAX = 20  # … ni au-dessus de 20. On desserre alors jusqu'au double de ce blanc.
 SERRE_EXPRES = 0.15  # plus de 15 % des paires de minuscules se touchent sans crénage : c'est voulu, on n'écarte rien
 LETTRES_LIEES = 0.30  # plus de 30 % : une écriture liée ou une gothique serrée, l'outil la refuse
 LETTRES_SONDEES = 40  # le nombre de minuscules nues qu'on sonde pour le savoir
@@ -640,6 +645,64 @@ def ecarte_ce_qui_se_cogne(crenage, vue, textes, de_l_encre, modele, part, ample
     return crenage, ecartees, None
 
 
+def blanc_entre_deux_n(vue, de_l_encre, codes):
+    """Le blanc entre l'encre de deux n qui se suivent (deux H si la police
+    n'a pas de n), en unités de la police : la mesure du contact des garde-fous
+    du studio. C'est le plus petit blanc entre les deux dessins, empattements
+    compris : il est plus étroit que le fût à fût de l'œil, pris à mi-hauteur.
+
+    `codes` : la table des caractères de la police (code → nom du glyphe).
+    Faute de n et de H parmi les signes de la vue, on rend le fût à fût.
+    """
+    rang = {nom: g for g, nom in enumerate(vue["noms"])}
+    for lettre in "nH":
+        g = rang.get(codes.get(ord(lettre)))
+        if g is not None:
+            return float(de_l_encre.blanc(g, g))
+    return float(vue["d"])
+
+
+def desserre_ce_qui_est_trop_pres(crenage, vue, de_l_encre, unite, blanc_des_n=None):
+    """Desserre les paires que le crénage rapproche jusqu'à ce que leurs encres se gênent.
+
+    C'est la règle de stay_away.py, le garde-fou du studio, reprise ici pour
+    deux raisons. Il ne regarde que les signes qu'on peut taper : une variante
+    de dessin (ss01, swsh…) n'a pas de code, l'outil la crène comme les autres
+    et rien ne desserrait ce qu'il avait trop rapproché. Et hors du dépôt, sans
+    les garde-fous, rien ne le desserrait pour les autres signes non plus.
+
+    Pour chaque paire rapprochée (une valeur négative) : si le blanc entre les
+    deux encres passe sous un cinquième du blanc entre deux n (6 millièmes de
+    cadratin au moins, 20 au plus), on desserre, cran par cran, jusqu'au double
+    de cette mesure, sans jamais dépasser le blanc de la police sans crénage. On n'écarte pas : au pire, la paire revient à zéro. Deux encres
+    qui se chevauchent déjà sans crénage ne bougent pas, c'est l'affaire de
+    ecarte_ce_qui_se_cogne.
+
+    `crenage` : la matrice des signes de la vue, en unités de la police.
+    `blanc_des_n` : voir blanc_entre_deux_n ; par défaut, le fût à fût de l'œil.
+    Rend (le crénage corrigé, les paires desserrées).
+    """
+    mesure = float(vue["d"]) if blanc_des_n is None else blanc_des_n
+    alerte = min(max(TROP_PRES_MIN * unite, TROP_PRES * mesure), TROP_PRES_MAX * unite)
+    cible = 2 * alerte
+    pas = PAS * unite
+    crenage = crenage.copy()
+    desserrees = []
+    for i, j in de_l_encre.qui_se_frolent(crenage, alerte, np.argwhere(crenage < 0)):
+        valeur = float(crenage[i, j])
+        besoin = min(de_l_encre.blanc(i, j), cible) - 0.5  # à une demi-unité près
+        if de_l_encre.blanc(i, j, valeur) >= besoin:
+            continue
+        essai = (math.floor(valeur / pas) + 1) * pas
+        while essai < 0 and de_l_encre.blanc(i, j, essai) < besoin:
+            essai += pas
+        if essai > -ZONE_MORTE * unite:
+            essai = 0.0
+        crenage[i, j] = int(round(essai))
+        desserrees.append((int(i), int(j)))
+    return crenage, desserrees
+
+
 def ecarts_a_garder(crenage, avant, vue, de_l_encre, unite):
     """Ce que l'ancien crénage tenait écarté reste écarté.
 
@@ -1035,6 +1098,24 @@ def crene(
                     compte_rendu["accents_qui_depassent"].append(f"« {textes[g]} » touche {n} des signes {titre}")
         return matrice
 
+    blanc_des_n = blanc_entre_deux_n(vue, de_l_encre, police.getBestCmap())
+
+    def desserre(matrice):
+        """Desserre, entre signes jugés, ce que le crénage rapproche trop, et
+        le note au compte rendu."""
+        entre_juges, desserrees = desserre_ce_qui_est_trop_pres(
+            matrice[np.ix_(juges, juges)], vue, de_l_encre, unite, blanc_des_n
+        )
+        compte_rendu["desserrees"] = len(desserrees)
+        compte_rendu["desserrees_sans_code"] = sum(
+            1 for i, j in desserrees if vue["noms"][i] not in avec_code or vue["noms"][j] not in avec_code
+        )
+        if not desserrees:
+            return matrice
+        matrice = matrice.copy()
+        matrice[np.ix_(juges, juges)] = entre_juges
+        return matrice
+
     def garde_les_ecarts(matrice):
         """Reprend l'ancienne valeur des paires que la police tenait écartées
         et que le nouveau crénage laisserait se rapprocher trop."""
@@ -1052,7 +1133,7 @@ def crene(
         return matrice
 
     if essai:
-        note(garde_les_ecarts(ecarte(nouveau)))
+        note(garde_les_ecarts(ecarte(desserre(nouveau))))
         compte_rendu["garde_fous"].append("pas passés : en essai, rien n'est écrit")
         return compte_rendu
 
@@ -1097,7 +1178,7 @@ def crene(
         definitif[retouche] = np.round(valeurs).astype(int)
 
     # Dernières retouches, puis tout le crénage dans une seule table.
-    definitif = garde_les_ecarts(ecarte(definitif))
+    definitif = garde_les_ecarts(ecarte(desserre(definitif)))
     range_dans_la_police(police, definitif)
     police.save(chemin)
     note(definitif)
@@ -1165,6 +1246,12 @@ def affiche(compte_rendu):
         print(f"  la paire la plus serrée : {r['plus_serre']}")
     for ligne in r["garde_fous"]:
         print("  garde-fous, " + ligne)
+    if r.get("desserrees"):
+        variantes = r.get("desserrees_sans_code", 0)
+        print(
+            f"  paires desserrées parce que le crénage les rapprochait trop : {r['desserrees']}"
+            + (f", dont {variantes} avec une variante de dessin (sans code : les garde-fous ne la voient pas)" if variantes else "")
+        )
     if "ecartees" in r:
         print(f"  paires écartées parce qu'elles se cognaient : {r['ecartees']}")
     if r.get("ecarts_gardes"):
