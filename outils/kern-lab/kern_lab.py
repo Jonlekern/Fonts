@@ -8,12 +8,16 @@ L'outil regarde chaque signe comme il est (oeil.py), demande à un modèle
 entraîné sur le crénage de 183 familles libres ce qu'un maître aurait posé
 entre deux signes (modele.py), écarte les signes dont l'encre se touche
 (encre.py), et écrit ce crénage dans la police, à la place de l'ancien.
+Seule chose qu'il garde de l'ancien : les écarts qui tenaient deux encres
+séparées.
 
 Réglages :
     --minutie 50     la part des paires crénées : 50 = comme le maître médian,
                      75 = comme un maître minutieux, 25 = comme un maître sobre
     --vigueur 50     l'ampleur des valeurs, sur la même échelle
     --comme-avant    reprend les habitudes du crénage que la police porte déjà
+    --table-rase     ne garde rien de l'ancien crénage, pas même les écarts
+                     qui tenaient deux encres séparées
     --vers DOSSIER   écrit des copies dans DOSSIER au lieu de modifier sur place
     --essai          n'écrit rien : montre seulement ce qui changerait
     --sans-garde-fous
@@ -60,6 +64,9 @@ IGNORE_LES_ACCENTS = 8  # drapeau OpenType « IgnoreMarks »
 SEUIL_POUR_ECARTER = 0.5  # on écarte si la forêt « ecarter » dit qu'un maître sur deux au moins le ferait
 BLANC_A_RENDRE = 0.15  # en fûts à fût : le blanc que les maîtres laissent quand ils écartent…
 BLANC_A_RENDRE_MAX = 25  # … sans dépasser 25 millièmes de cadratin
+BLANC_A_TENIR = 0.20  # en fûts à fût : sous ce blanc, un écart que portait l'ancien crénage est gardé…
+BLANC_A_TENIR_MIN = 6  # … jamais sous 6 millièmes de cadratin…
+BLANC_A_TENIR_MAX = 20  # … ni au-dessus de 20 : c'est la mesure d'alerte de stay_away.py
 ECARTEMENT_MAX = 120  # millièmes : on n'écarte jamais plus
 ACCENT_QUI_DEPASSE = 40  # un accent qui touche au moins 40 voisins du même côté : on le signale
 SERRE_EXPRES = 0.15  # plus de 15 % des paires de minuscules se touchent sans crénage : c'est voulu, on n'écarte rien
@@ -450,6 +457,29 @@ def ecarte_ce_qui_se_cogne(crenage, vue, textes, de_l_encre, modele, part, ample
     return crenage, ecartees, None
 
 
+def ecarts_a_garder(crenage, avant, vue, de_l_encre, unite):
+    """Ce que l'ancien crénage tenait écarté reste écarté.
+
+    Quand la police écartait deux signes (une valeur positive) et que le
+    nouveau crénage les laisse plus près, on regarde le blanc qui reste. S'il
+    passe sous 20 % du fût à fût (6 millièmes de cadratin au moins, 20 au
+    plus : la mesure d'alerte de stay_away.py), l'ancienne valeur est reprise.
+    Le dessinateur avait vu que ces deux encres se gênaient, et rien dans le
+    jugement de l'œil ne dit le contraire. Sans cette règle, une police dont
+    le crénage sert à tenir les lettres séparées (une gothique, un titrage
+    très gras) ressortait soudée : la forêt de ce qui se cogne laisse les
+    fusions que les maîtres laissent, et les garde-fous du studio ne regardent
+    que les paires rapprochées.
+
+    `crenage`, `avant` : les matrices des signes de la vue, en unités de la
+    police. Rend les paires (premier, second) dont l'ancienne valeur est à
+    reprendre.
+    """
+    resserrees = np.argwhere((avant > 0) & (crenage < avant))
+    seuil = min(max(BLANC_A_TENIR_MIN * unite, BLANC_A_TENIR * vue["d"]), BLANC_A_TENIR_MAX * unite)
+    return de_l_encre.qui_se_frolent(crenage, seuil, resserrees)
+
+
 # ---------------------------------------------------------------------------
 # 5. L'écriture dans la police
 # ---------------------------------------------------------------------------
@@ -576,8 +606,14 @@ def garde_fous_du_depot():
     return [("apostrophes", apostrophes.corrige), ("collisions", collisions.corrige)]
 
 
-def crene(chemin, modele, minutie=50.0, vigueur=50.0, comme_avant=False, garde_fous=True, essai=False):
-    """Crène une police sur place. Rend un compte rendu (dictionnaire)."""
+def crene(chemin, modele, minutie=50.0, vigueur=50.0, comme_avant=False, garde_fous=True, essai=False, table_rase=False):
+    """Crène une police sur place. Rend un compte rendu (dictionnaire).
+
+    `table_rase` : ne garde rien de l'ancien crénage, pas même les écarts qui
+    tenaient deux encres séparées (voir ecarts_a_garder). Le banc d'essai s'en
+    sert : il crène des copies qui portent le crénage de leur maître, et sans
+    table rase l'outil reprendrait une partie de la réponse qu'on lui demande.
+    """
     try:
         police = TTFont(chemin)
     except TTLibError as erreur:
@@ -708,8 +744,24 @@ def crene(chemin, modele, minutie=50.0, vigueur=50.0, comme_avant=False, garde_f
                     compte_rendu["accents_qui_depassent"].append(f"« {textes[g]} » touche {n} des signes {titre}")
         return matrice
 
+    def garde_les_ecarts(matrice):
+        """Reprend l'ancienne valeur des paires que la police tenait écartées
+        et que le nouveau crénage laisserait se rapprocher trop."""
+        if table_rase:
+            return matrice
+        entre_juges = matrice[np.ix_(juges, juges)]
+        paires = ecarts_a_garder(entre_juges, avant, vue, de_l_encre, unite)
+        compte_rendu["ecarts_gardes"] = len(paires)
+        if not paires:
+            return matrice
+        for i, j in paires:
+            entre_juges[i, j] = avant[i, j]
+        matrice = matrice.copy()
+        matrice[np.ix_(juges, juges)] = entre_juges
+        return matrice
+
     if essai:
-        note(ecarte(nouveau))
+        note(garde_les_ecarts(ecarte(nouveau)))
         compte_rendu["garde_fous"].append("pas passés : en essai, rien n'est écrit")
         return compte_rendu
 
@@ -753,8 +805,8 @@ def crene(chemin, modele, minutie=50.0, vigueur=50.0, comme_avant=False, garde_f
         valeurs = np.where((valeurs < 0) & (valeurs > -ZONE_MORTE * unite), 0, np.ceil(valeurs / pas) * pas)
         definitif[retouche] = np.round(valeurs).astype(int)
 
-    # Dernière retouche, puis tout le crénage dans une seule table.
-    definitif = ecarte(definitif)
+    # Dernières retouches, puis tout le crénage dans une seule table.
+    definitif = garde_les_ecarts(ecarte(definitif))
     range_dans_la_police(police, definitif)
     police.save(chemin)
     note(definitif)
@@ -801,6 +853,8 @@ def affiche(compte_rendu):
         print("  garde-fous, " + ligne)
     if "ecartees" in r:
         print(f"  paires écartées parce qu'elles se cognaient : {r['ecartees']}")
+    if r.get("ecarts_gardes"):
+        print(f"  écarts de l'ancien crénage gardés : {r['ecarts_gardes']} paires (sans eux, leurs encres se rapprochaient trop)")
     for ligne in r["accents_qui_depassent"]:
         print(f"  accent qui dépasse : {ligne}, même sans crénage. L'outil les écarte un par un ; élargir son approche le ferait d'un coup.")
     if "octets" in r:
@@ -813,6 +867,7 @@ def principal():
     lecteur.add_argument("--minutie", type=float, default=50.0, help="part des paires crénées, en centile des maîtres (50)")
     lecteur.add_argument("--vigueur", type=float, default=50.0, help="ampleur des valeurs, en centile des maîtres (50)")
     lecteur.add_argument("--comme-avant", action="store_true", help="reprend les habitudes du crénage existant")
+    lecteur.add_argument("--table-rase", action="store_true", help="ne garde rien de l'ancien crénage, pas même ses écarts")
     lecteur.add_argument("--vers", metavar="DOSSIER", help="écrit des copies dans ce dossier")
     lecteur.add_argument("--essai", action="store_true", help="n'écrit rien")
     lecteur.add_argument("--sans-garde-fous", action="store_true")
@@ -837,6 +892,7 @@ def principal():
         minutie=choix.minutie,
         vigueur=choix.vigueur,
         comme_avant=choix.comme_avant,
+        table_rase=choix.table_rase,
         garde_fous=not choix.sans_garde_fous,
         essai=choix.essai,
     )

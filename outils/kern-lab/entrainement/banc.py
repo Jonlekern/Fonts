@@ -272,7 +272,9 @@ def _une_police_par_l_outil(tache):
             police = TTFont(source)
             police.flavor = None
             police.save(copie)
-            compte_rendu = outil_entier.crene(copie, modele, garde_fous=garde_fous)
+            # La copie porte le crénage de son maître : sans table rase, l'outil en
+            # garderait les écarts, et le banc noterait une réponse soufflée.
+            compte_rendu = outil_entier.crene(copie, modele, garde_fous=garde_fous, table_rase=True)
             police = TTFont(copie)
             numero = police.getReverseGlyphMap()
             places = [numero[nom] for nom in vue["noms"]]

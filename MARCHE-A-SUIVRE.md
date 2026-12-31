@@ -90,7 +90,8 @@ Pour une police faite pour écrire le russe (comme ШКВАЛ) :
   - Une police expérimentale porte aussi sa ou ses sous-catégories dans `data-sub` : `mecanique`, `matiere`, `serigraphie`, `construction`, `memoire`, `mouvement`. On met à jour les compteurs de « Expérimental » et des sous-catégories touchées.
 - Puis `python3 outils/unplugged.py` : l'accueil charge des versions réduites des polices (seulement les lettres des cartes, dans `shared/accueil/`). À relancer après chaque changement de carte, sinon une lettre nouvelle s'affiche dans la police du système.
 - Une ligne dans le tableau du `README.md`.
-- Après chaque fabrication, trois retouches sur les fichiers livrés (elles ne sont pas dans les fabriques, donc une police refaite les perd) :
+- Après chaque fabrication, quatre retouches sur les fichiers livrés (elles ne sont pas dans les fabriques, donc une police refaite les perd) :
+  - `python3 outils/something_in_the_way.py police/fonts/otf/*.otf` : décolle l'apostrophe et les guillemets hauts de la lettre voisine (« l’atelier », « d’or »). À passer avant `stay_away`.
   - `python3 outils/stay_away.py police/fonts/otf/*.otf` : desserre les paires que le crénage colle (« peut-être », « Fleur », « fîmes »). Pas pour les polices larges comme Calebard : là, on regarde à l'œil.
   - `python3 outils/breed.py --woff2 police` : refait les WOFF2 depuis les OTF/TTF.
   - `python3 outils/endless_nameless.py police/fonts/*/*` : ajoute l'espace insécable et la fine insécable.

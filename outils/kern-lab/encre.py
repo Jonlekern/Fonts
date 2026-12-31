@@ -88,6 +88,33 @@ class Encre:
             if self.blanc(i, j, crenage[i, j]) < seuil
         ]
 
+    def bords(self, g):
+        """Le bord gauche et le bord droit de l'encre du signe g, en unités de
+        la police, comptés depuis son origine."""
+        if g not in self.dessins:
+            self.dessins[g] = MultiLineString(oeil.contour(self.jeu_de_glyphes, self.vue["noms"][g]))
+        gauche, _, droite, _ = self.dessins[g].bounds
+        return gauche, droite
+
+    def qui_se_frolent(self, crenage, seuil, paires):
+        """Parmi ces paires (i, j), celles dont le blanc, une fois le crénage
+        posé, est sous le seuil.
+
+        Même question que qui_se_cognent, mais le premier tri se fait sur les
+        bords de l'encre et non sur les profils : il ne rate rien. Les profils
+        voient plus loin l'une de l'autre qu'elles ne sont deux diagonales qui
+        se rejoignent sur la ligne de base (la jambe du R et le pied du A). Ce
+        tri-ci mesure davantage de paires : à garder pour une liste courte."""
+        chasses = self.vue["adv"]
+        resultat = []
+        for i, j in paires:
+            i, j = int(i), int(j)
+            valeur = float(crenage[i, j])
+            entre_les_bords = chasses[i] + valeur + self.bords(j)[0] - self.bords(i)[1]
+            if entre_les_bords < seuil and self.blanc(i, j, valeur) < seuil:
+                resultat.append((i, j))
+        return resultat
+
     def part_qui_se_touche(self, signes, seuil):
         """Parmi les paires faites de ces signes, la part de celles dont
         l'encre se touche sans aucun crénage. Un signe suivi de lui-même ne

@@ -35,15 +35,18 @@ python3 outils/kern-lab/kern_lab.py --vers essai/ ma-police.otf
 LastCall-Argon.otf
   glyphes jugés : 273 (dont 0 sans code)
   habitudes imitées : minutie 50, vigueur 50 : 19 % des paires, ampleur 0.052
-  paires crénées : 46863 avant, 10351 après (13.9 % des paires jugées)
+  paires crénées : 46863 avant, 10383 après (13.9 % des paires jugées)
   avant → après : AV -95 → -70  To -95 → -80  Ty -95 → -55  LT -110 → -60  r. -105 → -30  f) 15 → 0  ’a -50 → -20  L’ -15 → -45  F, -105 → -55  Va -65 → -60  Te -95 → -80  P. -105 → -60  y, -100 → -30  Yo -95 → -75  «A -40 → 0
   garde-fous, apostrophes : 30 paires desserrées
   garde-fous, collisions : 35 paires desserrées
   paires écartées parce qu'elles se cognaient : 135, dont 135 à cause d'un accent
+  écarts de l'ancien crénage gardés : 32 paires (sans eux, leurs encres se rapprochaient trop)
   fichier : 126 ko
 ```
 
 Les valeurs sont en millièmes de cadratin : en corps 100, un millième vaut un dixième de point.
+
+L'outil est fait pour une police qui n'a pas de crénage, ou dont le crénage est à refaire. Une police déjà crénée avec soin n'a rien à y gagner : voir [L'essai en grand](#lessai-en-grand).
 
 Compter moins d'une minute pour une police de 270 signes, et quelques minutes pour une police de mille signes : le travail grandit comme le carré du nombre de signes.
 
@@ -52,6 +55,7 @@ Compter moins d'une minute pour une police de 270 signes, et quelques minutes po
 | `--minutie 50` | La part des paires crénées. 50 : réglé comme le maître médian, qui crène 19 % des paires. 75 : comme un maître minutieux. 25 : comme un maître sobre. |
 | `--vigueur 50` | L'ampleur des valeurs, sur la même échelle. |
 | `--comme-avant` | Reprend les habitudes du crénage que la police porte déjà : sa part de paires crénées, son ampleur. |
+| `--table-rase` | Ne garde rien de l'ancien crénage, pas même les écarts qui tenaient deux encres séparées (étape 6, plus bas). |
 | `--vers DOSSIER` | Écrit des copies dans `DOSSIER`. |
 | `--essai` | N'écrit rien, montre ce qui changerait. |
 | `--sans-garde-fous` | Saute les deux garde-fous du studio (étape 4, plus bas). |
@@ -73,7 +77,8 @@ Dans ce dépôt, comme pour toute retouche, on passe ensuite `outils/breed.py` (
 3. **Il met au propre.** Deux signes au même flanc reçoivent le même crénage (o, c, e). Une lettre accentuée suit sa lettre nue quand l'accent ne change rien au flanc (é suit e ; ï garde son propre jugement, son tréma déborde). Les chiffres tabulaires restent en colonnes. Rien sous 12 millièmes, le reste arrondi à 5.
 4. **Il passe les deux garde-fous du studio.** `outils/something_in_the_way.py` et `outils/stay_away.py` existaient avant lui : ce sont les règles de LaFleurStudio. Ils mesurent l'encre en deux dimensions et desserrent ce que le crénage a trop rapproché, autour des apostrophes (« l’atelier ») et partout où deux encres se frôlent (« peut-être »). Autour de l'apostrophe, ils sont plus prudents que les maîtres, exprès ; `--sans-garde-fous` les saute.
 5. **Il écarte ce qui se cogne** (`encre.py`). Quand l'encre de deux signes se touche, deux raisons d'écarter. Une quatrième forêt dit qu'un maître le ferait : « f) », « (j », « fT » ; elle laisse « fh » et « fl », où le crochet du f se fond exprès dans la lettre suivante. Ou bien c'est un accent qui cogne la lettre voisine (« ľk », « Tï ») : là, on écarte toujours. L'outil rend alors le blanc que les maîtres laissent en pareil cas : 15 % du blanc entre deux fûts, 25 millièmes au plus. Dans une police serrée exprès, où plus de 15 % des paires de minuscules se touchent sans aucun crénage, il n'écarte rien.
-6. **Il écrit et se relit.** Tout le crénage va dans une seule table, rangée par classes, à la place de l'ancienne. Le placement des accents (`mark`, `mkmk`) et les autres fonctions ne bougent pas. L'outil relit ensuite ce qu'il vient d'écrire : si ce n'est pas exactement ce qu'il voulait écrire, il remet le fichier comme il était et le dit.
+6. **Il garde ce que l'ancien crénage tenait écarté.** C'est la seule chose qu'il reprend de l'ancien crénage. Quand la police écartait deux signes (une valeur positive), que le nouveau crénage les laisse plus près, et que leur blanc tombe alors sous 20 % du blanc entre deux fûts (6 millièmes au moins, 20 au plus), l'ancienne valeur revient. Le dessinateur avait vu que ces deux encres se gênaient : l'outil ne le contredit pas. Le compte rendu dit combien de paires sont dans ce cas ; `--table-rase` coupe cette règle.
+7. **Il écrit et se relit.** Tout le crénage va dans une seule table, rangée par classes, à la place de l'ancienne. Le placement des accents (`mark`, `mkmk`) et les autres fonctions ne bougent pas. L'outil relit ensuite ce qu'il vient d'écrire : si ce n'est pas exactement ce qu'il voulait écrire, il remet le fichier comme il était et le dit.
 
 ## Ce qu'il laisse tranquille
 
@@ -83,6 +88,7 @@ Dans ce dépôt, comme pour toute retouche, on passe ensuite `outils/breed.py` (
 - Les polices qui portent une ancienne table `kern`, et celles dont le crénage n'est pas fait de simples paires.
 - Les fichiers WOFF et WOFF2 : l'outil travaille sur l'OTF ou le TTF.
 - Les **signes qu'il n'a jamais appris à regarder** : symboles, flèches, chiffres en exposant ou en indice. Toute paire où entre un de ces signes garde son crénage d'avant, à l'unité près, même quand un garde-fou voudrait la retoucher.
+- Les **écarts que la police portait déjà** entre deux encres qui, sans eux, se gêneraient (étape 6).
 - Les **chasses**. Un accent plus large que sa lettre touche presque tous ses voisins : l'outil les écarte un par un et le signale, mais il n'élargit pas la lettre.
 
 Une police refusée n'est pas modifiée, et l'outil dit pourquoi.
@@ -218,7 +224,7 @@ Ce qu'on y lit :
 
 ### L'outil entier
 
-L'œil seul ne fait pas tout : l'outil met au propre, écarte ce qui se cogne, passe les garde-fous. On a mesuré chaque étape sur les 130 polices du premier lot, avec un œil qui ne les a jamais vues. Ici toutes les paires des blocs travaillés comptent, pas un échantillon, et la dernière ligne est le vrai programme, lancé sur une copie de chaque fichier.
+L'œil seul ne fait pas tout : l'outil met au propre, écarte ce qui se cogne, passe les garde-fous. On a mesuré chaque étape sur les 130 polices du premier lot, avec un œil qui ne les a jamais vues. Ici toutes les paires des blocs travaillés comptent, pas un échantillon, et la dernière ligne est le vrai programme, lancé sur une copie de chaque fichier, avec `--table-rase` : la copie porte le crénage de son maître, et l'étape 6 en soufflerait une partie à l'outil.
 
 | Étape, à l'aveugle (130 polices) | Erreur | Erreur sur les paires crénées | Accord par police |
 | --- | --- | --- | --- |
@@ -259,11 +265,22 @@ On a aussi lancé l'outil sur onze polices du studio choisies parce qu'elles sor
 
 Ce passage a trouvé deux fautes, corrigées depuis. Sur la gothique, l'œil mesurait une pente de 27° qui n'existait pas, et l'outil retirait le crénage qui tenait ses lettres écartées : elle est maintenant refusée. Sur la police de ligatures, un garde-fou retouchait 41 paires où entre un signe que l'outil ne juge pas : ces retouches sont défaites, et le compte rendu le dit.
 
+### L'essai en grand
+
+On a passé Kern Lab, sans réglage, sur 104 polices de douze familles du studio, toutes déjà crénées, puis comparé avec leur crénage d'avant, à la loupe et paire par paire. Les quatre contrôles passaient partout. À la loupe, on n'a gardé le crénage de Kern Lab que pour deux familles, 19 polices, où il faisait mieux que le crénage en place. Les dix autres ont gardé le leur ; seuls les deux garde-fous y sont passés.
+
+Deux choses ont fait reculer.
+
+- **Les crénages profonds.** Sous un T, un V, un F ou un Г, ces familles descendent à −150, −250 millièmes. L'œil s'arrête vers −100, sans doute parce qu'il rend ce que font en moyenne 183 familles, et que la moyenne n'a pas ces extrêmes. Dans Nexum Hairline, « Ve » passe de −280 à −65 sans réglage, −75 avec `--vigueur 90`, −85 avec `--comme-avant`. Dans Kinovar Stroka, « Гу » passe de −238 à −70, −80, −95. Le trou sous la barre se rouvre. `--vigueur` et `--comme-avant` déplacent l'ensemble des valeurs, pas ce plafond.
+- **Les écarts positifs.** Echoppe, une gothique, tient ses minuscules séparées par du crénage positif. Kern Lab l'effaçait, et 5 406 paires de lettres et de chiffres se retrouvaient collées, comme dans la police sans crénage. En tout, 28 522 paires se recollaient dans 53 polices sur 104 (« gj », « AA », « cf » en italique). Rien ne le signalait : la forêt de ce qui se cogne laisse les fusions que les maîtres laissent, et les garde-fous ne regardent que les paires rapprochées. L'étape 6 est née de là. Repassé sur les 104 polices, l'outil corrigé n'en recolle plus aucune ; dans Echoppe, 22 917 valeurs sont reprises.
+
+Ce qu'on en retient : Kern Lab sert une police sans crénage, ou mal crénée. Sur un crénage déjà soigné, il n'apporte rien, et il aplatit ce qui sort de sa moyenne.
+
 ### Ce qu'on ne peut pas dire
 
 - **« Le meilleur du marché »** ne se prouve pas ici. Kern On et iKern, les deux références, ne se lancent pas sur cette machine : on n'a pas pu les mesurer. Ce qui est mesuré, c'est l'accord avec les dessinateurs de 183 familles, sur des familles jamais vues, face à ce qu'on a pu faire tourner à côté.
 - L'accord avec un maître n'est pas la vérité. Deux maîtres ne crènent pas pareil, et un maître laisse parfois une collision qu'il n'a pas regardée.
-- À l'aveugle, l'outil a l'ampleur du maître médian. Une police de titrage se crène plus fort : `--vigueur 75`, ou `--comme-avant` si elle porte déjà un bon crénage.
+- À l'aveugle, l'outil a l'ampleur du maître médian. `--vigueur` et `--comme-avant` la déplacent un peu, sans rendre les crénages profonds d'un titrage (voir [L'essai en grand](#lessai-en-grand)). Une police qui porte déjà un bon crénage : mieux vaut le lui laisser.
 - L'œil a appris le **latin et le cyrillique**. Il juge un autre alphabet d'après ses formes, sans l'avoir jamais vu : à regarder de près.
 - Il a appris sur des polices de texte et de titrage. Une manuscrite, une police à pochoir, un dessin modulaire passent dans l'outil sans rien casser (voir les contrôles), mais son jugement n'y a pas été mesuré.
 - Il ne remplace pas la loupe. On regarde le résultat avant de livrer.
@@ -340,5 +357,7 @@ python3 outils/kern-lab/kern_lab.py --vers out/ my-font.otf
 ```
 
 `--vers out/` writes a kerned copy to `out/`; without it the font is changed in place. `--essai` is a dry run. `--minutie` and `--vigueur` (0 to 100, default 50) set how many pairs get kerned and how strongly. `--sans-garde-fous` skips the two LaFleurStudio house rules.
+
+Kern Lab replaces the font's kerning. The one thing it keeps is positive kerning that held two glyphs apart: where the new value would bring their ink too close, the old value stays (`--table-rase` turns this off). Use it on a font with no kerning, or with kerning that needs redoing. It does not reproduce very deep display kerning (it levels off around −100/1000 em with every setting we tried): on 104 fonts of the studio that were already kerned, we kept its result for 19.
 
 Free for any use, including commercial. One condition: credit it in your project ("Kerning: Kern Lab, Jonathan Kern, LaFleurStudio"). See [LICENCE.txt](LICENCE.txt).

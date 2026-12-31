@@ -121,7 +121,7 @@ Ces cinq outils modifient les fichiers de la police. On regarde le résultat ava
 
 **À quoi il sert.** À créner une police : poser le bon blanc entre deux lettres, comme dans « AV » ou « To », sans régler les paires une par une.
 
-**Comment il marche.** Il regarde le dessin de chaque signe et demande à un modèle ce qu'un bon dessinateur aurait posé entre les deux. Le modèle a appris sur le crénage de 183 familles libres. Ensuite l'outil passe lui-même `something_in_the_way` et `stay_away`, écarte les signes dont l'encre se touche, écrit le crénage dans le fichier et se relit.
+**Comment il marche.** Il regarde le dessin de chaque signe et demande à un modèle ce qu'un bon dessinateur aurait posé entre les deux. Le modèle a appris sur le crénage de 183 familles libres. Ensuite l'outil passe lui-même `something_in_the_way` et `stay_away`, écarte les signes dont l'encre se touche, garde les écarts que l'ancien crénage tenait entre deux encres, écrit le crénage dans le fichier et se relit.
 
 ```
 python3 outils/kern-lab/kern_lab.py --essai police/fonts/otf/*.otf          montre ce qui changerait, sans rien écrire
@@ -132,7 +132,7 @@ python3 outils/kern-lab/controle.py avant.otf apres.otf                     cont
 
 **Ce qu'il donne.** Pour chaque fichier : le nombre de paires crénées avant et après, quelques paires connues, ce que les deux garde-fous ont desserré, et les accents qui cognent leurs voisins.
 
-**À savoir.** Il remplace tout le crénage de la police : on commence par `--essai` ou `--vers`, et on regarde. Il refuse les polices variables, les chasses fixes, les écritures liées et les gothiques serrées. Il ne refait ni les WOFF2 ni la version : c'est le travail de `breed`. Comment il a appris, ce qu'il vaut et ce qui a raté : tout est dans [`kern-lab/README.md`](kern-lab/README.md). Il est gratuit pour tout le monde, à condition de le créditer.
+**À savoir.** Il remplace tout le crénage de la police : on commence par `--essai` ou `--vers`, et on regarde. Il est fait pour une police sans crénage, ou mal crénée. Sur un crénage déjà soigné, il rouvre les crénages profonds (sous un T, un V, un Г) : là, `something_in_the_way` et `stay_away` suffisent. Il refuse les polices variables, les chasses fixes, les écritures liées et les gothiques serrées. Il ne refait ni les WOFF2 ni la version : c'est le travail de `breed`. Comment il a appris, ce qu'il vaut et ce qui a raté : tout est dans [`kern-lab/README.md`](kern-lab/README.md). Il est gratuit pour tout le monde, à condition de le créditer.
 
 **Le nom.** Le seul qui ne vient pas de Nirvana. « Kern », c'est le crénage en anglais, et c'est le nom de celui qui dessine les polices du studio. « Lab », parce que tout y est mesuré.
 
@@ -148,7 +148,7 @@ python3 outils/something_in_the_way.py police/fonts/otf/*.otf
 
 **Ce qu'il donne.** Pour chaque fichier : le blanc entre deux n, le nombre de paires corrigées et la pire. Les OTF et les TTF sont corrigés sur place.
 
-**À savoir.** Il est fait pour les polices dont on n'a plus le moteur. Si le moteur existe, on corrige dans `source/`. Il ne refait ni les WOFF2 ni la version : c'est le travail de `breed`. `stay_away` et `kern-lab` se servent aussi de ce fichier : ne pas le supprimer.
+**À savoir.** Il est fait pour les polices dont on n'a plus le moteur. Si le moteur existe, on corrige dans `source/` ; tant que ce n'est pas fait, on le repasse après chaque fabrication, avant `stay_away`. Il ne refait ni les WOFF2 ni la version : c'est le travail de `breed`. `stay_away` et `kern-lab` se servent aussi de ce fichier : ne pas le supprimer.
 
 **Le nom.** *Something in the Way*. Il y a quelque chose au milieu.
 
@@ -260,7 +260,7 @@ python3 outils/unplugged.py --largeurs    seulement la largeur des noms
 
 1. `negative_creep`, puis `come_as_you_are` sur ce qu'il a trouvé
 2. `in_bloom` sur toutes les lettres
-3. `stay_away`
+3. `something_in_the_way`, puis `stay_away`
 4. `breed --woff2`
 5. `endless_nameless`
 6. `breed`
@@ -268,7 +268,7 @@ python3 outils/unplugged.py --largeurs    seulement la largeur des noms
 8. `lithium` sur la page et sur l'accueil, puis `radio_friendly_unit_shifter` sur la page
 
 `bleach` et `nevermind` servent quand on veut, pour vérifier ou pour montrer.
-`kern-lab` sert quand on veut refaire le crénage d'une police : à la place de l'étape 3, puisqu'il passe `stay_away` lui-même.
+`kern-lab` sert quand une police n'a pas de crénage, ou un crénage à refaire : à la place de l'étape 3, puisqu'il passe `stay_away` lui-même.
 La méthode complète est dans [`MARCHE-A-SUIVRE.md`](../MARCHE-A-SUIVRE.md).
 
 ## Installer
