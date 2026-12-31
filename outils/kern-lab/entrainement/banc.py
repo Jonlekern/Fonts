@@ -22,7 +22,8 @@ cadratin, arrondi à 5).
   l'œil, à l'aveugle    Kern Lab sur une famille qu'il n'a jamais vue,
                         réglé comme le maître médian
   l'œil, habitudes      le même, à qui l'on dit quelle part des paires ce
-  connues               dessinateur crène, et de combien
+  connues               dessinateur crène, de combien, et quelle part du
+                        creux il prend
 
 FontForge règle son crénage par une « séparation » ; ses valeurs suivent la
 séparation à l'unité près (une unité de séparation en plus, une unité de crénage
@@ -47,6 +48,7 @@ from entraine import Jeu, affiche, bilan, comme_l_outil  # noqa: E402
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 ILLISIBLE = 32767  # dans maitres.pkl : une paire que la police n'a pas laissé lire
+COMME_AVANT = "2. avec la mise au propre, habitudes connues, jamais plus serré ni plus de paires que le maître (--comme-avant)"
 ENTIER_SANS_GARDE_FOUS = "5. l'outil entier, sans les garde-fous du dépôt, à l'aveugle"
 ENTIER = "6. l'outil entier, garde-fous compris, à l'aveugle"
 
@@ -238,12 +240,22 @@ def _une_police_par_l_outil(tache):
 
     sortie = dict(pose=pose[jugees] / unite)
     sortie["0. aucun crénage"] = np.zeros(int(jugees.sum()))
-    for reglage, (part, ampleur) in (
-        ("à l'aveugle", modele.habitudes(50, 50)),
-        ("habitudes connues", (fiche["part"], fiche["ampleur"])),
-    ):
-        brut = outil_entier.juge(vue, modele, part, ampleur)
-        propre = outil_entier.met_au_propre(brut, vue, vue["chars"], unite)
+    medianes = modele.habitudes(50, 50)
+    # un dessinateur qui n'a presque pas créné de creux : on lui prête la profondeur du maître médian
+    connues = (fiche["part"], fiche["ampleur"], medianes[2] if fiche["profondeur"] is None else fiche["profondeur"])
+    for reglage, (part, ampleur, profondeur) in (("à l'aveugle", medianes), ("habitudes connues", connues)):
+        brut = outil_entier.juge(vue, modele, part, ampleur, profondeur)
+        propre = outil_entier.met_au_propre(brut, vue, vue["chars"], unite, outil_entier.garde_corps_pour(profondeur))
+        if reglage == "habitudes connues":
+            # Le réglage « --comme-avant » de l'outil : les mêmes habitudes, et
+            # jamais plus serré que le maître ni plus de paires, type de paire
+            # par type de paire.
+            lisible = np.where(pose == ILLISIBLE, 0, pose)
+            comme_avant = outil_entier.met_au_propre(
+                brut, vue, vue["chars"], unite, outil_entier.garde_corps_pour(profondeur),
+                outil_entier.plafond_de(lisible, vue["cat"], unite), outil_entier.quota_de(lisible, vue["cat"]),
+            )
+            sortie[COMME_AVANT] = comme_avant[jugees] / unite
         par_la_foret, _, _ = outil_entier.ecarte_ce_qui_se_cogne(
             propre, vue, vue["chars"], de_l_encre, modele, part, ampleur, unite, accents=False
         )
@@ -339,12 +351,16 @@ def outil(travail):
             erreur=float(np.mean(erreurs)),
             erreur_paires_crenees=float(np.mean(erreurs_crenees)),
             correlation_par_police=float(np.nanmedian(correlations)),
+            crenages_profonds=entraine.crenages_profonds(
+                [(r["pose"], np.asarray(r[cle]), np.ones(len(r["pose"]))) for r in retenues]
+            ),
         )
         print(
             f"{nom:112s} {len(retenues):3d} polices | erreur {bilans[nom]['erreur']:5.2f} | paires crénées "
             f"{bilans[nom]['erreur_paires_crenees']:5.2f} | corrélation par police {bilans[nom]['correlation_par_police']:.3f}",
             flush=True,
         )
+        entraine.affiche_les_profonds(bilans[nom]["crenages_profonds"])
     bilans["l'outil entier"] = dict(
         polices_crenees=len(crenees_par_l_outil),
         refus={raison: refus.count(raison) for raison in sorted(set(refus))},

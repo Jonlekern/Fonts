@@ -38,6 +38,8 @@ MILIEU_DES_X = slice(12, 20)  # la moitié centrale de la hauteur d'x, là où u
 
 PLAFOND_ECART = 1.2  # un écart ne compte jamais au-delà de 1,2 hauteur d'x
 PLAFOND_FLANC = 0.6
+SANS_VIS_A_VIS = PLAFOND_ECART - 0.01  # un écart rangé au plafond : dans cette bande, les deux signes ne se font pas face
+PLAFOND_DU_CREUX = 0.3  # un creux ne compte pas plus profond que le plus petit écart, plus 0,3 hauteur d'x
 
 # Les quatre casses que l'œil distingue. C'est la seule chose qu'il sait d'un
 # signe en dehors de son dessin.
@@ -516,3 +518,29 @@ def traits(vue, i):
         ],
         axis=1,
     ).astype(np.float32)
+
+
+# ---------------------------------------------------------------------------
+# Le creux
+# ---------------------------------------------------------------------------
+def creux(traits):
+    """Le creux de chaque paire, en hauteurs d'x.
+
+    C'est l'écart moyen entre les deux signes, dans les bandes où ils se font
+    face, compté depuis le fût à fût : nul entre deux n, grand sous la barre
+    d'un T ou contre le flanc d'un V. Un creux très profond ne compte pas tout
+    entier : chaque bande est plafonnée au plus petit écart de la paire, plus
+    0,3 hauteur d'x (l'idée de HT Letterspacer).
+
+    C'est la mesure qui explique le mieux ce que posent les maîtres : un
+    maître prend en moyenne un tiers du creux, que le creux soit petit ou
+    grand (voir entrainement/entraine.py).
+
+    `traits` : des lignes de traits(). Rend PLAFOND_ECART pour une paire dont
+    les deux signes ne se font face nulle part.
+    """
+    ecarts = traits[:, :NB_BANDES]
+    plus_petit = traits[:, 3 * NB_BANDES]
+    en_face = ecarts < SANS_VIS_A_VIS
+    somme = np.where(en_face, np.minimum(ecarts, (plus_petit + PLAFOND_DU_CREUX)[:, None]), 0).sum(axis=1)
+    return np.where(en_face.any(axis=1), somme / np.maximum(1, en_face.sum(axis=1)), PLAFOND_ECART).astype(np.float32)

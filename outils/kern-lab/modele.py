@@ -13,11 +13,20 @@ Deux regards votent, à parts égales :
 
   crénage = ½ × direct  +  ½ × faut_il × combien
 
-Chaque forêt reçoit les 164 nombres de oeil.traits(), plus deux réglages qui
-décrivent les habitudes du dessinateur qu'on veut imiter :
+« direct » et « combien » ne répondent pas en millièmes, mais en parts du
+creux. Devant une paire ordinaire, leur réponse est une hauteur d'x. Devant un
+creux (la barre d'un T, le flanc d'un V, voir oeil.creux), elle est multipliée
+par la taille du creux : la réponse grandit avec lui, et l'œil suit un creux
+plus grand que tous ceux qu'il a vus chez les maîtres. Sans cela il plafonnait :
+un arbre de décision ne dépasse jamais les valeurs qu'on lui a montrées.
 
-  part      la part des paires qu'il crène   (un maître sur deux : entre 11 % et 31 %)
-  ampleur   de combien il les crène en moyenne, en hauteurs d'x
+Chaque forêt reçoit les 164 nombres de oeil.traits() et le creux de la paire,
+plus trois réglages qui décrivent les habitudes du dessinateur qu'on veut
+imiter :
+
+  part        la part des paires qu'il crène      (un maître sur deux : entre 11 % et 31 %)
+  ampleur     de combien il les crène en moyenne, en hauteurs d'x
+  profondeur  la part du creux qu'il prend         (un maître sur deux : entre 26 % et 45 %)
 
 Le résultat est en hauteurs d'x.
 
@@ -31,10 +40,37 @@ import os
 
 import numpy as np
 
+import oeil
+
 FORETS = ("direct", "faut_il", "combien")
 FORET_DE_CE_QUI_SE_COGNE = "ecarter"
+CREUX_ORDINAIRE = 0.15  # en hauteurs d'x : jusque-là, les forêts répondent en hauteurs d'x ; au-delà, en parts du creux
+CREUX_MAX = 1.0
+PAIRES_POUR_LA_PROFONDEUR = 10  # en dessous, on ne dit rien de la profondeur d'un crénage
 ARBRES_PAR_LOT = 32
 LIGNES_PAR_LOT = 20000
+
+
+def echelle_du_creux(creux):
+    """Par combien multiplier la réponse de « direct » et de « combien ».
+
+    1 devant une paire ordinaire ou deux signes qui ne se font pas face ;
+    devant un creux, sa taille comptée en creux ordinaires (2 pour un creux de
+    0,3 hauteur d'x)."""
+    return np.where(creux >= oeil.SANS_VIS_A_VIS, 1.0, np.clip(creux, CREUX_ORDINAIRE, CREUX_MAX) / CREUX_ORDINAIRE)
+
+
+def profondeur_de(crenage, creux):
+    """La part du creux que prend un dessinateur : la somme de ce qu'il a
+    posé dans les creux, rapportée à la somme de ces creux.
+
+    `crenage` et `creux` : deux tableaux de même forme, en hauteurs d'x. On ne
+    regarde que les paires crénées dont le creux dépasse le creux ordinaire.
+    None s'il y en a moins de dix."""
+    dans_un_creux = (crenage != 0) & (creux >= CREUX_ORDINAIRE) & (creux < oeil.SANS_VIS_A_VIS)
+    if dans_un_creux.sum() < PAIRES_POUR_LA_PROFONDEUR:
+        return None
+    return float(-crenage[dans_un_creux].sum() / creux[dans_un_creux].sum())
 
 
 class Foret:
@@ -93,40 +129,46 @@ class Modele:
                 for nom in FORETS + (FORET_DE_CE_QUI_SE_COGNE,)
                 if nom + "_trait" in fichier
             }
-            # ce que font les maîtres : les centiles 0, 5, 10 … 100 de leurs deux habitudes
+            # ce que font les maîtres : les centiles 0, 5, 10 … 100 de leurs trois habitudes
             self.centiles_part = fichier["centiles_part"]
             self.centiles_ampleur = fichier["centiles_ampleur"]
+            self.centiles_profondeur = fichier["centiles_profondeur"]
             self.infos = json.loads(str(fichier["infos"]))
 
-    def habitudes(self, minutie=50.0, vigueur=50.0):
-        """Les deux réglages d'un maître situé à tel centile parmi les maîtres.
+    def habitudes(self, minutie=50.0, vigueur=50.0, profondeur=None):
+        """Les trois réglages d'un maître situé à tel centile parmi les maîtres.
 
         minutie 50 : il crène autant de paires que le maître médian ; 90 : il
         en crène plus que neuf maîtres sur dix. vigueur : pareil pour l'ampleur.
+        profondeur : pareil pour la part du creux qu'il prend ; sans elle, la
+        profondeur suit la vigueur.
         """
         echelle = np.linspace(0, 100, len(self.centiles_part))
         return (
             float(np.interp(minutie, echelle, self.centiles_part)),
             float(np.interp(vigueur, echelle, self.centiles_ampleur)),
+            float(np.interp(vigueur if profondeur is None else profondeur, echelle, self.centiles_profondeur)),
         )
 
-    def avec_habitudes(self, traits, part, ampleur):
-        """Ce que reçoit une forêt : les traits, suivis des deux réglages."""
+    def avec_habitudes(self, traits, *habitudes):
+        """Les traits, suivis des réglages donnés (un par colonne)."""
         return np.concatenate(
-            [traits, np.tile(np.array([part, ampleur], dtype=np.float32), (len(traits), 1))],
+            [traits, np.tile(np.array(habitudes, dtype=np.float32), (len(traits), 1))],
             axis=1,
         )
 
-    def juge(self, traits, part, ampleur):
+    def juge(self, traits, part, ampleur, profondeur):
         """Le crénage de chaque paire, en hauteurs d'x.
 
-        `traits` : les lignes de oeil.traits() ; `part`, `ampleur` : les
-        habitudes à imiter.
+        `traits` : les lignes de oeil.traits() ; `part`, `ampleur`,
+        `profondeur` : les habitudes à imiter.
         """
-        X = self.avec_habitudes(traits, part, ampleur)
-        direct = self.forets["direct"].somme(X)
+        creux = oeil.creux(traits)
+        X = np.concatenate([self.avec_habitudes(traits, part, ampleur, profondeur), creux[:, None]], axis=1)
+        echelle = echelle_du_creux(creux)
+        direct = self.forets["direct"].somme(X) * echelle
         probabilite = 1.0 / (1.0 + np.exp(-self.forets["faut_il"].somme(X)))
-        combien = self.forets["combien"].somme(X)
+        combien = self.forets["combien"].somme(X) * echelle
         return 0.5 * direct + 0.5 * probabilite * combien
 
     def ecarterait(self, traits, part, ampleur):

@@ -3,9 +3,10 @@ L'entraînement de l'œil.
 
     python3 entraine.py exemples DOSSIER   le jeu d'exemples, à partir de DOSSIER/maitres.pkl
     python3 entraine.py epreuve  DOSSIER   l'épreuve : chaque famille est jugée par un œil qui ne l'a jamais vue
+    python3 entraine.py rapport  DOSSIER   le bilan de l'épreuve, recompté sans rien réentraîner
     python3 entraine.py final    DOSSIER   l'œil définitif, entraîné sur toutes les familles → ../modele.npz
 
-Trois choix comptent plus que le reste.
+Quatre choix comptent plus que le reste.
 
 1. Chaque police pèse autant qu'une autre, quel que soit le nombre de paires
    que son dessinateur a crénées.
@@ -17,8 +18,16 @@ Trois choix comptent plus que le reste.
    retient que les blocs que le dessinateur a travaillés.
 
 3. Les maîtres n'ont pas les mêmes habitudes : l'un crène 7 % des paires,
-   l'autre 37 %. L'œil reçoit ces habitudes comme deux réglages (voir
-   ../modele.py). À l'usage, c'est nous qui les choisissons.
+   l'autre 37 % ; l'un prend un cinquième du creux sous la barre d'un T,
+   l'autre le creux entier. L'œil reçoit ces habitudes comme trois réglages
+   (voir ../modele.py). À l'usage, c'est nous qui les choisissons.
+
+4. Le creux pour unité. Devant un creux (oeil.creux), les forêts n'apprennent
+   pas des millièmes mais la part du creux que le maître a prise : chez eux
+   elle ne bouge presque pas, un tiers, que le creux fasse 0,1 ou 0,5 hauteur
+   d'x. La perte reste comptée sur le crénage lui-même : seule change la
+   façon dont la forêt l'écrit. C'est ce qui permet à l'œil de créner profond
+   quand le dessin est profond.
 """
 import json
 import os
@@ -39,12 +48,19 @@ NB_PLIS = 5
 CRENAGE_MIN, CRENAGE_MAX = -0.8, 0.5  # en hauteurs d'x
 ZONE_MORTE = 12  # millièmes de cadratin : en dessous, l'outil ne crène pas
 PAS = 5  # l'outil arrondit à 5 millièmes
+PROFOND = 120  # millièmes de cadratin : à partir de là, un crénage est dit profond
+POLICE_PROFONDE = 20  # une police compte parmi les profondes à partir de vingt crénages profonds
 
 # LightGBM. Tout a été mesuré sur des familles mises de côté : des arbres deux
 # ou quatre fois plus gros ne font pas mieux, et au-delà de 400 arbres l'erreur
 # ne bouge plus. La perte de Huber, pour que les quelques crénages extravagants
 # ne pèsent pas trop.
+# La retenue (lambda_l2) se compte en exemples : les poids sont ramenés à un
+# de moyenne avant l'entraînement (voir entraine). Laissés tels quels, une
+# police entière pèse 1 et la retenue étouffe tout ce qui ne concerne que
+# quelques polices, les crénages profonds en premier.
 ARBRES_PAR_FORET = 500
+HUBER = 0.06  # en hauteurs d'x : au-delà, un écart pèse en proportion et non plus au carré
 REGLAGES = dict(
     learning_rate=0.1,
     num_leaves=63,
@@ -58,11 +74,6 @@ REGLAGES = dict(
     num_threads=os.cpu_count(),
     verbose=-1,
     seed=1,
-)
-OBJECTIFS = dict(
-    direct=dict(objective="huber", alpha=0.06),
-    faut_il=dict(objective="binary"),
-    combien=dict(objective="huber", alpha=0.06),
 )
 
 
@@ -127,6 +138,7 @@ def exemples(travail):
         os.path.join(travail, "X.npy"), mode="w+", dtype=np.float32, shape=(place, oeil.NB_TRAITS)
     )
     y = np.zeros(place, np.float32)  # le crénage du dessinateur, en hauteurs d'x
+    creux = np.zeros(place, np.float32)  # le creux de la paire, en hauteurs d'x (oeil.creux)
     poids = np.zeros(place, np.float32)
     police_de = np.zeros(place, np.int32)
     echelle = np.zeros(place, np.float32)  # pour passer des hauteurs d'x aux millièmes de cadratin
@@ -152,7 +164,8 @@ def exemples(travail):
             if not m:
                 continue
             X[n: n + m] = oeil.traits(vue, i)[gardee]
-            y[n: n + m] = crenage[i][gardee] / vue["xh"]
+            creux[n: n + m] = oeil.creux(X[n: n + m])
+            y[n: n + m] = np.clip(crenage[i][gardee] / vue["xh"], CRENAGE_MIN, CRENAGE_MAX)
             poids[n: n + m] = np.where(crenage[i][gardee] != 0, 1, 1 / PART_DES_ZEROS)
             premier[n: n + m] = i
             second[n: n + m] = np.where(gardee)[0]
@@ -169,6 +182,7 @@ def exemples(travail):
         crenees_par_bloc = np.array([int(crenee[bloc == b].sum()) for b in range(16)])
         paires_par_bloc = np.array([int(lisible[bloc == b].sum()) for b in range(16)])
         vu = (crenees_par_bloc >= 3) & (crenees_par_bloc >= 0.005 * paires_par_bloc)
+        des_blocs_vus = vu[bloc_de[debut:n]]
         fiches.append(
             dict(
                 fam=p["fam"],
@@ -183,6 +197,8 @@ def exemples(travail):
                 vu=[bool(v) for v in vu],
                 part=float(crenees_par_bloc[vu].sum() / max(1, paires_par_bloc[vu].sum())),
                 ampleur=float(np.abs(crenage[crenee]).mean() / vue["xh"]),
+                # None quand le dessinateur a créné moins de dix creux
+                profondeur=le_modele.profondeur_de(y[debut:n][des_blocs_vus], creux[debut:n][des_blocs_vus]),
             )
         )
         if numero % 100 == 0:
@@ -192,7 +208,8 @@ def exemples(travail):
     np.savez(
         os.path.join(travail, "exemples.npz"),
         n=n,
-        y=np.clip(y[:n], CRENAGE_MIN, CRENAGE_MAX),
+        y=y[:n],
+        creux=creux[:n],
         poids=poids[:n],
         police=police_de[:n],
         echelle=echelle[:n],
@@ -216,6 +233,7 @@ class Jeu:
         with np.load(os.path.join(travail, "exemples.npz")) as f:
             self.n = int(f["n"])
             self.y = f["y"]
+            self.creux = f["creux"]
             self.poids = f["poids"]
             self.police = f["police"]
             self.echelle = f["echelle"]
@@ -229,47 +247,78 @@ class Jeu:
         self.pli = np.array([f["pli"] for f in self.fiches])[self.police]
         self.part = np.array([f["part"] for f in self.fiches])
         self.ampleur = np.array([f["ampleur"] for f in self.fiches])
+        # la profondeur d'une police dont le dessinateur n'a presque pas créné de creux : celle du maître médian
+        mesuree = np.array([np.nan if f["profondeur"] is None else f["profondeur"] for f in self.fiches])
+        self.profondeur = np.where(np.isnan(mesuree), np.nanmedian(mesuree), mesuree)
+        self.echelle_du_creux = le_modele.echelle_du_creux(self.creux)
         # le dessinateur a-t-il travaillé le bloc de cette paire ?
         self.vu = np.array([f["vu"] for f in self.fiches])[self.police, self.bloc]
 
-    def avec_habitudes(self, lignes, part=None, ampleur=None):
-        """Les traits des lignes demandées, suivis des deux réglages : ceux du
-        dessinateur de chaque police, ou bien ceux qu'on impose."""
+    def avec_habitudes(self, lignes, part=None, ampleur=None, profondeur=None):
+        """Ce que reçoit une forêt pour les lignes demandées : les traits, les
+        trois réglages (ceux du dessinateur de chaque police, ou bien ceux
+        qu'on impose) et le creux de la paire."""
         if part is None:
             part = self.part[self.police[lignes]]
             ampleur = self.ampleur[self.police[lignes]]
+            profondeur = self.profondeur[self.police[lignes]]
         else:
             part = np.full(len(lignes), part)
             ampleur = np.full(len(lignes), ampleur)
-        return np.hstack([self.X[lignes], np.column_stack([part, ampleur]).astype(np.float32)])
+            profondeur = np.full(len(lignes), profondeur)
+        return np.hstack(
+            [self.X[lignes], np.column_stack([part, ampleur, profondeur, self.creux[lignes]]).astype(np.float32)]
+        )
+
+    def habitudes_medianes(self, polices):
+        """Les trois réglages du maître médian parmi ces polices."""
+        return tuple(float(np.median(h[polices])) for h in (self.part, self.ampleur, self.profondeur))
 
 
 # ---------------------------------------------------------------------------
 # Les trois forêts
 # ---------------------------------------------------------------------------
-def entraine(X, y, poids):
-    """Entraîne les trois forêts sur les lignes de X."""
+def huber_en_parts_du_creux(y, poids, echelle):
+    """La perte de Huber sur le crénage (en hauteurs d'x), pour une forêt qui
+    répond en parts du creux : crénage = échelle × réponse de la forêt."""
+
+    def objectif(reponse, _):
+        ecart = np.clip(echelle * reponse - y, -HUBER, HUBER)
+        return poids * echelle * ecart, poids * echelle * echelle
+
+    return objectif
+
+
+def entraine(X, y, poids, echelle):
+    """Entraîne les trois forêts sur les lignes de X.
+
+    `echelle` : pour chaque ligne, par combien se multiplie la réponse de
+    « direct » et de « combien » (modele.echelle_du_creux)."""
     import lightgbm as lgb
 
+    y = y.astype(np.float64)
+    echelle = echelle.astype(np.float64)
+    poids = poids * (len(poids) / poids.sum())  # un de moyenne : la retenue se compte en exemples
     crenee = y != 0
-    cibles = dict(
-        direct=(slice(None), y),
-        faut_il=(slice(None), crenee.astype(int)),
-        combien=(crenee, y[crenee]),  # seulement les paires que le dessinateur a crénées
-    )
+    lignes_de = dict(direct=slice(None), faut_il=slice(None), combien=crenee)  # combien : les seules paires crénées
     forets = {}
     for nom in le_modele.FORETS:
-        lignes, cible = cibles[nom]
-        donnees = lgb.Dataset(X[lignes], cible, weight=poids[lignes], params=dict(max_bin=REGLAGES["max_bin"]))
-        forets[nom] = lgb.train({**REGLAGES, **OBJECTIFS[nom]}, donnees, num_boost_round=ARBRES_PAR_FORET)
+        lignes = lignes_de[nom]
+        if nom == "faut_il":
+            donnees = lgb.Dataset(X, crenee.astype(int), weight=poids, params=dict(max_bin=REGLAGES["max_bin"]))
+            objectif = "binary"
+        else:
+            donnees = lgb.Dataset(X[lignes], y[lignes], params=dict(max_bin=REGLAGES["max_bin"]))
+            objectif = huber_en_parts_du_creux(y[lignes], poids[lignes], echelle[lignes])
+        forets[nom] = lgb.train({**REGLAGES, "objective": objectif}, donnees, num_boost_round=ARBRES_PAR_FORET)
     return forets
 
 
-def juge(forets, X):
+def juge(forets, X, echelle):
     """Le crénage que les trois forêts donnent à chaque ligne, en hauteurs d'x."""
-    direct = forets["direct"].predict(X)
+    direct = forets["direct"].predict(X) * echelle
     faut_il = forets["faut_il"].predict(X)
-    combien = forets["combien"].predict(X)
+    combien = forets["combien"].predict(X) * echelle
     return 0.5 * direct + 0.5 * faut_il * combien
 
 
@@ -292,6 +341,40 @@ def correlation(a, b, poids):
     return float(np.average((a - moyenne_a) * (b - moyenne_b), weights=poids) / np.sqrt(variance_a * variance_b))
 
 
+def crenages_profonds(polices):
+    """L'œil sait-il créner profond, et le fait-il à bon escient ?
+
+    `polices` : pour chaque police, ce qu'a posé le dessinateur, ce qui est
+    proposé (millièmes de cadratin) et le poids de chaque paire.
+
+    Deux mesures, chaque police comptant pour une dès qu'elle a vingt paires
+    dans le cas : là où le dessinateur a serré de 120 millièmes ou plus, que
+    propose-t-on en moyenne ? Et là où l'on propose de serrer autant,
+    qu'avait posé le dessinateur ?"""
+
+    def moyennes(ou):
+        relevees = []
+        for pose, propose, poids in polices:
+            profondes = ou(pose, propose)
+            if profondes.sum() >= POLICE_PROFONDE:
+                relevees.append(
+                    (np.average(pose[profondes], weights=poids[profondes]),
+                     np.average(propose[profondes], weights=poids[profondes]))
+                )
+        if not relevees:
+            return dict(polices=0)
+        return dict(
+            polices=len(relevees),
+            dessinateur=float(np.mean([r[0] for r in relevees])),
+            propose=float(np.mean([r[1] for r in relevees])),
+        )
+
+    return dict(
+        la_ou_le_dessinateur_serre=moyennes(lambda pose, propose: pose <= -PROFOND),
+        la_ou_l_on_propose_de_serrer=moyennes(lambda pose, propose: propose <= -PROFOND),
+    )
+
+
 def bilan(jeu, lignes, propose):
     """Compare une proposition au crénage des dessinateurs.
 
@@ -309,10 +392,12 @@ def bilan(jeu, lignes, propose):
     moyenne = lambda valeurs, p: float(np.average(valeurs, weights=p))  # noqa: E731
 
     par_police = []
+    travaillees = []  # police par police, les paires des blocs que le dessinateur a travaillés
     for numero in np.unique(police):
         de_la_police = (police == numero) & vu
         if de_la_police.sum() > 50:
             par_police.append(correlation(propose[de_la_police], pose[de_la_police], poids[de_la_police]))
+        travaillees.append((pose[de_la_police], propose[de_la_police], poids[de_la_police]))
 
     texte = poids_vu * jeu.frequence[lignes]
     return dict(
@@ -325,6 +410,7 @@ def bilan(jeu, lignes, propose):
         erreur_texte_courant=moyenne(erreur, texte),
         crenees_a_tort=moyenne((propose != 0)[~crenee & vu], poids[~crenee & vu]),
         oubliees=moyenne((propose == 0)[np.abs(pose) >= 20], poids[np.abs(pose) >= 20]),
+        crenages_profonds=crenages_profonds(travaillees),
     )
 
 
@@ -336,6 +422,25 @@ def affiche(nom, mesures):
         f" | crénées à tort {100 * mesures['crenees_a_tort']:4.1f} % | oubliées {100 * mesures['oubliees']:4.1f} %",
         flush=True,
     )
+    affiche_les_profonds(mesures["crenages_profonds"])
+
+
+def affiche_les_profonds(profonds):
+    serre, propose = profonds["la_ou_le_dessinateur_serre"], profonds["la_ou_l_on_propose_de_serrer"]
+    ligne = f"     crénages profonds (au moins {PROFOND} ‰)"
+    if serre["polices"]:
+        ligne += (
+            f" | là où le dessinateur serre autant ({serre['polices']} polices) : il pose {serre['dessinateur']:.0f},"
+            f" on propose {serre['propose']:.0f}"
+        )
+    if propose["polices"]:
+        ligne += (
+            f" | là où l'on propose de serrer autant ({propose['polices']} polices) : on propose"
+            f" {propose['propose']:.0f}, il avait posé {propose['dessinateur']:.0f}"
+        )
+    else:
+        ligne += " | nulle part on ne propose de serrer autant"
+    print(ligne, flush=True)
 
 
 # ---------------------------------------------------------------------------
@@ -346,7 +451,7 @@ def epreuve(travail):
     mis de côté ; l'œil apprend sur le reste et juge ce qu'il n'a jamais vu."""
     jeu = Jeu(travail)
     aveugle = np.zeros(jeu.n, np.float32)  # sans rien savoir du dessinateur : habitudes du maître médian
-    informe = np.zeros(jeu.n, np.float32)  # en connaissant ses deux habitudes
+    informe = np.zeros(jeu.n, np.float32)  # en connaissant ses trois habitudes
 
     for pli in range(NB_PLIS):
         depart = time.time()
@@ -354,19 +459,15 @@ def epreuve(travail):
         juge_sur = np.where(jeu.pli == pli)[0]
         polices_apprises = np.unique(jeu.police[apprend])
 
-        forets = entraine(jeu.avec_habitudes(apprend), jeu.y[apprend], jeu.poids[apprend])
+        forets = entraine(jeu.avec_habitudes(apprend), jeu.y[apprend], jeu.poids[apprend], jeu.echelle_du_creux[apprend])
         if pli == 0:
             # L'œil de la première passe est gardé : banc.py s'en sert pour
             # essayer l'outil entier sur des polices que cet œil n'a jamais vues.
             ecrit_le_modele(forets, jeu, polices_apprises, len(apprend), os.path.join(travail, "modele_passe1.npz"))
-        informe[juge_sur] = juge(forets, jeu.avec_habitudes(juge_sur))
+        echelle = jeu.echelle_du_creux[juge_sur]
+        informe[juge_sur] = juge(forets, jeu.avec_habitudes(juge_sur), echelle)
         aveugle[juge_sur] = juge(
-            forets,
-            jeu.avec_habitudes(
-                juge_sur,
-                part=float(np.median(jeu.part[polices_apprises])),
-                ampleur=float(np.median(jeu.ampleur[polices_apprises])),
-            ),
+            forets, jeu.avec_habitudes(juge_sur, *jeu.habitudes_medianes(polices_apprises)), echelle
         )
         affiche(
             f"passe {pli + 1}, à l'aveugle",
@@ -374,7 +475,15 @@ def epreuve(travail):
         )
         print(f"   {round(time.time() - depart)} s", flush=True)
         np.savez(os.path.join(travail, "epreuve.npz"), aveugle=aveugle, informe=informe, passes_faites=pli + 1)
+    rapport(travail, jeu)
 
+
+def rapport(travail, jeu=None):
+    """Le bilan de l'épreuve, d'après les réponses qu'elle a rangées."""
+    jeu = jeu or Jeu(travail)
+    with np.load(os.path.join(travail, "epreuve.npz")) as reponses:
+        aveugle, informe = reponses["aveugle"], reponses["informe"]
+        assert int(reponses["passes_faites"]) == NB_PLIS, "l'épreuve n'est pas finie"
     toutes = np.arange(jeu.n)
     resultats = dict(
         aucun_crenage=bilan(jeu, toutes, np.zeros(jeu.n)),
@@ -394,7 +503,7 @@ def epreuve(travail):
 def ecrit_le_modele(forets, jeu, polices, nombre_d_exemples, sortie):
     """Range les trois forêts dans un fichier que modele.py relit avec numpy seul.
     `polices` : celles sur lesquelles les forêts ont appris (leurs habitudes
-    donnent l'échelle des deux réglages, minutie et vigueur)."""
+    donnent l'échelle des réglages, minutie et vigueur)."""
     contenu = {}
     for nom, foret in forets.items():
         trait, nombre, gauche, droite, profondeur = le_modele.depuis_lightgbm(foret.model_to_string())
@@ -407,13 +516,14 @@ def ecrit_le_modele(forets, jeu, polices, nombre_d_exemples, sortie):
     centiles = np.arange(0, 101, 5)
     contenu["centiles_part"] = np.percentile(jeu.part[polices], centiles).astype(np.float32)
     contenu["centiles_ampleur"] = np.percentile(jeu.ampleur[polices], centiles).astype(np.float32)
+    contenu["centiles_profondeur"] = np.percentile(jeu.profondeur[polices], centiles).astype(np.float32)
     contenu["infos"] = json.dumps(
         dict(
             polices=int(len(polices)),
             familles=len({jeu.fiches[p]["fam"] for p in polices}),
             exemples=int(nombre_d_exemples),
             arbres_par_foret=ARBRES_PAR_FORET,
-            traits=oeil.NB_TRAITS + 2,
+            traits=oeil.NB_TRAITS + 4,
         )
     )
     np.savez_compressed(sortie, **contenu)
@@ -423,7 +533,8 @@ def final(travail):
     jeu = Jeu(travail)
     lignes = np.where(jeu.vu)[0]
     X = jeu.avec_habitudes(lignes)
-    forets = entraine(X, jeu.y[lignes], jeu.poids[lignes])
+    echelle = jeu.echelle_du_creux[lignes]
+    forets = entraine(X, jeu.y[lignes], jeu.poids[lignes], echelle)
 
     sortie = os.path.join(ICI, "..", "modele.npz")
     ecrit_le_modele(forets, jeu, np.arange(len(jeu.fiches)), len(lignes), sortie)
@@ -431,11 +542,12 @@ def final(travail):
     # Vérification : le modèle relu avec numpy seul dit-il la même chose que LightGBM ?
     relu = le_modele.Modele(sortie)
     echantillon = np.sort(np.random.default_rng(0).choice(len(lignes), 20000, replace=False))
-    attendu = juge(forets, X[echantillon])
+    attendu = juge(forets, X[echantillon], echelle[echantillon])
     obtenu = np.zeros(len(echantillon))
-    for part, ampleur in {(float(a), float(b)) for a, b in X[echantillon][:, -2:]}:
-        memes = (X[echantillon][:, -2] == np.float32(part)) & (X[echantillon][:, -1] == np.float32(ampleur))
-        obtenu[memes] = relu.juge(X[echantillon][memes][:, :-2], part, ampleur)
+    traits, habitudes = X[echantillon][:, : oeil.NB_TRAITS], X[echantillon][:, oeil.NB_TRAITS: oeil.NB_TRAITS + 3]
+    for reglages in {tuple(float(v) for v in ligne) for ligne in habitudes}:
+        memes = (habitudes == np.array(reglages, dtype=np.float32)).all(axis=1)
+        obtenu[memes] = relu.juge(traits[memes], *reglages)
     ecart = float(np.abs(attendu - obtenu).max())
     print(f"modele.npz : {os.path.getsize(sortie) / 1e6:.1f} Mo | plus grand écart avec LightGBM : {ecart:.2e} hauteur d'x")
     assert ecart < 1e-5
@@ -443,4 +555,4 @@ def final(travail):
 
 if __name__ == "__main__":
     commande, dossier = sys.argv[1], sys.argv[2]
-    {"exemples": exemples, "epreuve": epreuve, "final": final}[commande](dossier)
+    {"exemples": exemples, "epreuve": epreuve, "rapport": rapport, "final": final}[commande](dossier)

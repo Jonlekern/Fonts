@@ -15,7 +15,12 @@ Réglages :
     --minutie 50     la part des paires crénées : 50 = comme le maître médian,
                      75 = comme un maître minutieux, 25 = comme un maître sobre
     --vigueur 50     l'ampleur des valeurs, sur la même échelle
-    --comme-avant    reprend les habitudes du crénage que la police porte déjà
+    --profondeur 50  la part du creux qu'on prend sous la barre d'un T, contre
+                     le flanc d'un V : 50 = un tiers du creux, comme le maître
+                     médian ; 100 = comme le maître qui crène le plus profond.
+                     Sans ce réglage, la profondeur suit la vigueur.
+    --comme-avant    reprend les habitudes du crénage que la police porte déjà,
+                     sans jamais serrer plus que lui ni créner plus de paires
     --table-rase     ne garde rien de l'ancien crénage, pas même les écarts
                      qui tenaient deux encres séparées
     --vers DOSSIER   écrit des copies dans DOSSIER au lieu de modifier sur place
@@ -53,12 +58,16 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 import encre  # noqa: E402
 import oeil  # noqa: E402
-from modele import Modele  # noqa: E402
+from modele import Modele, profondeur_de  # noqa: E402
 
 ZONE_MORTE = 12  # millièmes de cadratin : en dessous, on ne crène pas
 PAS = 5  # les valeurs sont arrondies à 5 millièmes
 TOLERANCE_DE_FORME = 0.015  # en hauteurs d'x : deux flancs plus proches que ça sont le même flanc
 IGNORE_LES_ACCENTS = 8  # drapeau OpenType « IgnoreMarks »
+GARDE_CORPS = 0.5  # on ne rapproche jamais de plus de la moitié de la chasse du plus étroit des deux signes…
+GARDE_CORPS_PROFOND = 0.8  # … ou de ses quatre cinquièmes, quand on imite un dessinateur profond :
+PROFONDEUR_QUI_DESSERRE = (0.67, 0.84)  # de celui qui prend les deux tiers du creux à celui qui en prend 84 %
+ECARTEMENT_DU_JUGEMENT = 0.15  # en hauteurs d'x : le jugement n'écarte jamais plus
 
 # Ce qui se cogne (voir ecarte_ce_qui_se_cogne) :
 SEUIL_POUR_ECARTER = 0.5  # on écarte si la forêt « ecarter » dit qu'un maître sur deux au moins le ferait
@@ -216,28 +225,112 @@ def ancien_crenage(police):
     return total
 
 
-def habitudes_de(crenage, casses, hauteur_x):
-    """Les deux habitudes d'un crénage existant, mesurées comme chez les maîtres :
-    la part des paires crénées (dans les blocs de casses qui ont été travaillés)
-    et l'ampleur moyenne, en hauteurs d'x. None s'il n'y a presque rien."""
+def blocs_travailles(crenage, casses):
+    """Les blocs de casses (capitale puis minuscule, minuscule puis ponctuation…)
+    que le dessinateur d'un crénage a travaillés : au moins trois paires
+    crénées, et une sur deux cents. Rend le bloc de chaque paire et la liste
+    des blocs travaillés."""
     bloc = casses[:, None] * 4 + casses[None, :]
-    crenees = 0
-    paires = 0
+    travailles = []
     for b in range(16):
         dans_le_bloc = bloc == b
         n = int((crenage[dans_le_bloc] != 0).sum())
         if n >= 3 and n >= 0.005 * dans_le_bloc.sum():
-            crenees += n
-            paires += int(dans_le_bloc.sum())
-    if not crenees:
+            travailles.append(b)
+    return bloc, travailles
+
+
+def habitudes_de(crenage, casses, hauteur_x, creux):
+    """Les trois habitudes d'un crénage existant, mesurées comme chez les maîtres :
+    la part des paires crénées (dans les blocs de casses qui ont été travaillés),
+    l'ampleur moyenne, en hauteurs d'x, et la profondeur : la part du creux que
+    le dessinateur a prise (None s'il n'a presque pas créné de creux).
+    None s'il n'y a presque rien.
+
+    `creux` : le creux de chaque paire, en hauteurs d'x (creux_des_paires)."""
+    bloc, travailles = blocs_travailles(crenage, casses)
+    travaillee = np.isin(bloc, travailles)
+    if not travaillee.any():
         return None
-    return crenees / paires, float(np.abs(crenage[crenage != 0]).mean() / hauteur_x)
+    return (
+        float((crenage[travaillee] != 0).mean()),
+        float(np.abs(crenage[crenage != 0]).mean() / hauteur_x),
+        profondeur_de(crenage[travaillee] / hauteur_x, creux[travaillee]),
+    )
+
+
+def plafond_de(crenage, casses, unite):
+    """Jusqu'où le dessinateur d'un crénage existant a serré : pour chaque
+    paire, le rapprochement le plus fort qu'il ait posé dans le même bloc de
+    casses s'il a travaillé ce bloc, sinon son rapprochement le plus fort tout
+    court. Arrondi vers le large, au pas de l'outil.
+
+    Qui refait un crénage « comme avant » ne va pas plus loin (voir crene).
+    Les trois habitudes ne disent pas tout d'un dessinateur : il y a celui qui
+    prend une grande part des petits creux et s'arrête net à −110 sous ses T,
+    et l'œil qui l'imite, lui, continue de descendre avec le creux. Sur des
+    polices qu'il n'a jamais vues, l'œil qui connaît les habitudes dépasse ce
+    plafond sur 12 000 paires, dans 530 polices sur 708 : l'y retenir ramène
+    son erreur, sur ces paires, de 17,7 à 9,3 millièmes de cadratin."""
+    bloc, travailles = blocs_travailles(crenage, casses)
+    pas = PAS * unite
+    vers_le_large = lambda valeur: int(np.ceil(min(0, valeur) / pas) * pas)  # noqa: E731
+    plafond = np.full(crenage.shape, vers_le_large(crenage.min()) if crenage.size else 0)
+    for b in travailles:
+        plafond[bloc == b] = vers_le_large(crenage[bloc == b].min())
+    return plafond
+
+
+def quota_de(crenage, casses):
+    """Combien de paires le dessinateur d'un crénage existant a crénées : le
+    bloc de casses de chaque paire et, bloc par bloc, le nombre de paires
+    qu'on ne dépasse pas en refaisant son crénage « comme avant ». Dans un bloc
+    qu'il a travaillé, le nombre de paires qu'il y a crénées ; ailleurs, la
+    part qu'il crène dans toute la police.
+
+    La part des paires qu'on donne à l'œil est une moyenne sur toute la
+    police : elle ne dit pas que ce dessinateur n'a créné que trois paires
+    entre un chiffre et une capitale. Sur des polices qu'il n'a jamais vues,
+    l'œil qui connaît les habitudes crène plus de paires que le dessinateur
+    dans un bloc ou l'autre de 562 polices sur 708 ; s'y tenir à son compte
+    ramène l'erreur de 4,22 à 4,03 millièmes de cadratin, et la part des
+    paires crénées à tort de 4,0 à 2,5 %."""
+    bloc, travailles = blocs_travailles(crenage, casses)
+    part_partout = float((crenage != 0).mean()) if crenage.size else 0.0
+    permis = {}
+    for b in range(16):
+        dans_le_bloc = bloc == b
+        permis[b] = int((crenage[dans_le_bloc] != 0).sum()) if b in travailles else int(part_partout * dans_le_bloc.sum())
+    return bloc, permis
+
+
+def pas_plus_de_paires(crenage, bloc, permis):
+    """Dans chaque bloc où l'on crène plus de paires que permis, remet à zéro
+    les plus petites valeurs. Deux valeurs égales ont le même sort : on monte
+    le seuil jusqu'à tenir dans le compte, on ne tire pas au sort."""
+    crenage = crenage.copy()
+    for b, nombre in permis.items():
+        dans_le_bloc = bloc == b
+        force = np.abs(crenage[dans_le_bloc])
+        if (force > 0).sum() <= nombre:
+            continue
+        valeurs, effectifs = np.unique(force[force > 0], return_counts=True)
+        au_moins_aussi_fortes = effectifs[::-1].cumsum()[::-1]  # le nombre de paires de force ≥ valeurs[k]
+        qui_tiennent = np.where(au_moins_aussi_fortes <= nombre)[0]
+        seuil = valeurs[qui_tiennent[0]] if len(qui_tiennent) else valeurs[-1] + 1
+        crenage[dans_le_bloc & (np.abs(crenage) < seuil)] = 0
+    return crenage
 
 
 # ---------------------------------------------------------------------------
 # 3. Le jugement, puis la mise au propre
 # ---------------------------------------------------------------------------
-def juge(vue, modele, part, ampleur):
+def creux_des_paires(vue):
+    """Le creux de toutes les paires de la vue, en hauteurs d'x (oeil.creux)."""
+    return np.stack([oeil.creux(oeil.traits(vue, i)) for i in range(len(vue["noms"]))])
+
+
+def juge(vue, modele, part, ampleur, profondeur):
     """Le crénage de toutes les paires de la vue, en unités de la police."""
     nombre = len(vue["noms"])
     crenage = np.zeros((nombre, nombre))
@@ -245,7 +338,7 @@ def juge(vue, modele, part, ampleur):
     for debut in range(0, nombre, par_lot):
         fin = min(debut + par_lot, nombre)
         traits = np.concatenate([oeil.traits(vue, i) for i in range(debut, fin)])
-        crenage[debut:fin] = modele.juge(traits, part, ampleur).reshape(fin - debut, nombre)
+        crenage[debut:fin] = modele.juge(traits, part, ampleur, profondeur).reshape(fin - debut, nombre)
     return crenage * vue["xh"]
 
 
@@ -299,11 +392,27 @@ def lettres_nues(vue, textes):
     return nues
 
 
-def met_au_propre(crenage, vue, textes, unite):
+def garde_corps_pour(profondeur):
+    """La part de la chasse du plus étroit des deux signes qu'un rapprochement
+    ne dépasse jamais, selon la profondeur qu'on imite.
+
+    Sur des polices qu'il n'a jamais vues, quand l'œil veut rapprocher de plus
+    de la moitié de cette chasse, leur dessinateur s'était arrêté en moyenne à
+    la moitié : on borne là. Les dessinateurs les plus profonds, eux, vont
+    plus loin, et l'œil qui les imite est plus près d'eux sans cette borne :
+    on la desserre pour eux, jusqu'aux quatre cinquièmes."""
+    debut, fin = PROFONDEUR_QUI_DESSERRE
+    return GARDE_CORPS + (GARDE_CORPS_PROFOND - GARDE_CORPS) * float(np.clip((profondeur - debut) / (fin - debut), 0, 1))
+
+
+def met_au_propre(crenage, vue, textes, unite, garde_corps=GARDE_CORPS, plafond=None, quota=None):
     """Du jugement brut au crénage qu'on écrit.
 
     `textes` : ce que représente chaque glyphe (« é », « ffi »…) ; `unite` : un
-    millième de cadratin, en unités de la police.
+    millième de cadratin, en unités de la police ; `garde_corps` : voir
+    garde_corps_pour ; `plafond` : pour chaque paire, le rapprochement qu'on ne
+    dépasse pas (voir plafond_de) ; `quota` : le nombre de paires qu'on ne
+    dépasse pas, bloc de casses par bloc de casses (voir quota_de).
     """
     crenage = crenage.copy()
     xh = vue["xh"]
@@ -320,10 +429,11 @@ def met_au_propre(crenage, vue, textes, unite):
             tabulaires = chiffres[chasses[chiffres] == largeurs[effectifs.argmax()]]
             crenage[np.ix_(tabulaires, tabulaires)] = 0
 
-    # Garde-corps contre un jugement aberrant : jamais plus de la moitié de la
-    # chasse du plus étroit des deux signes, jamais plus de 0,15 hauteur d'x d'écartement.
+    # Garde-corps contre un jugement aberrant : jamais plus qu'une part de la
+    # chasse du plus étroit des deux signes (la moitié, sauf à imiter un
+    # dessinateur profond), jamais plus de 0,15 hauteur d'x d'écartement.
     plus_etroit = np.minimum(chasses[:, None], chasses[None, :])
-    crenage = np.clip(crenage, -0.5 * plus_etroit, 0.15 * xh)
+    crenage = np.clip(crenage, -garde_corps * plus_etroit, ECARTEMENT_DU_JUGEMENT * xh)
 
     # Même flanc, même crénage : o, c et e se présentent pareil à la lettre
     # qui les précède, ils reçoivent la même valeur.
@@ -350,7 +460,10 @@ def met_au_propre(crenage, vue, textes, unite):
 
     # Rien sous la zone morte, le reste arrondi.
     crenage = np.where(np.abs(crenage) < ZONE_MORTE * unite, 0, crenage)
-    return (np.round(crenage / (PAS * unite)) * PAS * unite).astype(int)
+    crenage = (np.round(crenage / (PAS * unite)) * PAS * unite).astype(int)
+    if plafond is not None:
+        crenage = np.maximum(crenage, plafond)
+    return crenage if quota is None else pas_plus_de_paires(crenage, *quota)
 
 
 # ---------------------------------------------------------------------------
@@ -382,11 +495,15 @@ def minuscules_qui_se_touchent(vue, textes, de_l_encre, unite):
 def ecarte_ce_qui_se_cogne(crenage, vue, textes, de_l_encre, modele, part, ampleur, unite, accents=True):
     """Écarte les paires dont l'encre se touche, quand il le faut.
 
-    Le jugement de l'œil est une moyenne de ce que font les maîtres, et les
-    maîtres écartent rarement : il ne propose presque jamais d'écarter, et
-    « f) » ou « (j » resteraient collés. Ici la question est posée autrement,
-    pour les seules paires dont l'encre se touche (mesurée en deux dimensions,
-    encre.py). Deux raisons d'écarter :
+    Le jugement de l'œil est une moyenne de ce que font les maîtres, et sur
+    ces paires les maîtres ne sont pas d'accord : devant « fh », presque tous
+    laissent le crochet du f se fondre dans le h, quelques-uns écartent de
+    cent millièmes. La moyenne est une demi-mesure, qui rouvre la fusion sans
+    séparer les encres, et laisse « f) » ou « (j » à moitié collés. Ici la
+    question est donc posée autrement, pour les seules paires dont l'encre se
+    touche sans crénage (mesurée en deux dimensions, encre.py) : on y oublie
+    l'écart que proposait le jugement, et l'on écarte franchement ou pas du
+    tout. Deux raisons d'écarter :
 
       1. La forêt « ecarter » dit qu'un maître sur deux au moins le ferait.
          Elle a appris que « f) », « fT » ou « (j » s'écartent, et que « fh »
@@ -419,12 +536,19 @@ def ecarte_ce_qui_se_cogne(crenage, vue, textes, de_l_encre, modele, part, ample
     pas = PAS * unite
     crenage = crenage.copy()
 
+    # Les demi-mesures du jugement : là où les encres se touchent sans
+    # crénage, on repart de zéro. (Les garde-fous du dépôt n'écartent jamais :
+    # une valeur positive, ici, vient toujours du jugement.)
+    sans_crenage = np.zeros((nombre, nombre))
+    for i, j in de_l_encre.qui_se_cognent(sans_crenage, cogne, parmi=(crenage > 0) & ~np.eye(nombre, dtype=bool)):
+        crenage[i, j] = 0
+
     # Un titrage serré, des empattements qui se chevauchent : quand plus de
     # 15 % des minuscules se touchent sans crénage, c'est voulu, on n'écarte rien.
     minuscules = vue["cat"] == oeil.MINUSCULE
     if minuscules.sum() >= 10:
         entre_elles = minuscules[:, None] & minuscules[None, :]
-        collees = de_l_encre.qui_se_cognent(np.zeros((nombre, nombre)), cogne, parmi=entre_elles)
+        collees = de_l_encre.qui_se_cognent(sans_crenage, cogne, parmi=entre_elles)
         if len(collees) > SERRE_EXPRES * minuscules.sum() ** 2:
             return crenage, [], "ses minuscules se touchent souvent sans crénage : c'est voulu"
 
@@ -606,8 +730,14 @@ def garde_fous_du_depot():
     return [("apostrophes", apostrophes.corrige), ("collisions", collisions.corrige)]
 
 
-def crene(chemin, modele, minutie=50.0, vigueur=50.0, comme_avant=False, garde_fous=True, essai=False, table_rase=False):
+def crene(
+    chemin, modele, minutie=50.0, vigueur=50.0, profondeur=None, comme_avant=False, garde_fous=True, essai=False,
+    table_rase=False,
+):
     """Crène une police sur place. Rend un compte rendu (dictionnaire).
+
+    `minutie`, `vigueur`, `profondeur` : les habitudes à imiter, en centiles
+    des maîtres (voir Modele.habitudes). Sans `profondeur`, elle suit la vigueur.
 
     `table_rase` : ne garde rien de l'ancien crénage, pas même les écarts qui
     tenaient deux encres séparées (voir ecarts_a_garder). Le banc d'essai s'en
@@ -644,19 +774,29 @@ def crene(chemin, modele, minutie=50.0, vigueur=50.0, comme_avant=False, garde_f
 
     ancien = ancien_crenage(police)
     avant = ancien[np.ix_(juges, juges)]
+    reglee = profondeur
 
     # Les habitudes à imiter.
-    part, ampleur = modele.habitudes(minutie, vigueur)
-    source = f"minutie {minutie:g}, vigueur {vigueur:g}"
+    part, ampleur, profondeur = modele.habitudes(minutie, vigueur, profondeur)
+    source = f"minutie {minutie:g}, vigueur {vigueur:g}" + (f", profondeur {reglee:g}" if reglee is not None else "")
+    plafond = quota = None
     if comme_avant:
-        relevees = habitudes_de(avant, vue["cat"], vue["xh"])
+        relevees = habitudes_de(avant, vue["cat"], vue["xh"], creux_des_paires(vue))
         if relevees is None:
             source += " (la police n'a pas assez de crénage pour en relever les habitudes)"
         else:
-            part, ampleur = relevees
+            part, ampleur = relevees[:2]
             source = "celles du crénage d'avant"
+            if relevees[2] is None:
+                source += " (sauf la profondeur : il ne crène presque aucun creux)"
+            else:
+                profondeur = relevees[2]
+            # … et jamais plus serré que lui, ni plus de paires, type de paire par type de paire.
+            plafond = plafond_de(avant, vue["cat"], unite)
+            quota = quota_de(avant, vue["cat"])
 
-    apres = met_au_propre(juge(vue, modele, part, ampleur), vue, textes, unite)
+    jugement = juge(vue, modele, part, ampleur, profondeur)
+    apres = met_au_propre(jugement, vue, textes, unite, garde_corps_pour(profondeur), plafond, quota)
 
     # Le nouveau crénage : celui de l'œil pour les glyphes qu'il juge ; l'ancien,
     # tel quel, pour toute paire où entre un glyphe qu'il ne juge pas.
@@ -692,13 +832,17 @@ def crene(chemin, modele, minutie=50.0, vigueur=50.0, comme_avant=False, garde_f
         police=os.path.basename(chemin),
         glyphes_juges=len(juges),
         dont_sans_code=sum(1 for nom in vue["noms"] if nom not in avec_code),
-        habitudes=f"{source} : {100 * part:.0f} % des paires, ampleur {ampleur:.3f}",
+        habitudes=f"{source} : {100 * part:.0f} % des paires, ampleur {ampleur:.3f}, {100 * profondeur:.0f} % du creux",
         paires_avant=int((avant != 0).sum()),
         gardees_telles_quelles=int((nouveau != 0).sum() - (apres != 0).sum()),
         temoins={},
         garde_fous=[],
         accents_qui_depassent=[],
     )
+    if plafond is not None:
+        sans_limite = met_au_propre(jugement, vue, textes, unite, garde_corps_pour(profondeur))
+        compte_rendu["retenues_au_plafond"] = (int((sans_limite < plafond).sum()), int(round(plafond.min() / unite)))
+        compte_rendu["laissees_a_zero_par_le_quota"] = int((np.maximum(sans_limite, plafond) != 0).sum() - (apres != 0).sum())
     angle, angle_declare = (math.degrees(math.atan(p)) for p in (vue["pente"], vue["pente_declaree"]))
     if abs(angle - angle_declare) > 1:
         compte_rendu["pente"] = f"{angle:.1f}° mesurés sur le dessin (le fichier déclare {angle_declare:.1f}°)"
@@ -847,6 +991,14 @@ def affiche(compte_rendu):
         f"({100 * r['part_apres']:.1f} % des paires jugées)"
         + (f", plus {r['gardees_telles_quelles']} gardées telles quelles" if r["gardees_telles_quelles"] else "")
     )
+    if r.get("retenues_au_plafond", (0, 0))[0]:
+        nombre, plus_serre = r["retenues_au_plafond"]
+        print(f"  jamais plus serré qu'avant : {nombre} paires retenues (l'ancien crénage ne descendait pas sous {plus_serre})")
+    if r.get("laissees_a_zero_par_le_quota"):
+        print(
+            f"  jamais plus de paires qu'avant : {r['laissees_a_zero_par_le_quota']} petites valeurs laissées à zéro "
+            "(l'ancien crénage ne crénait pas autant de paires de cette sorte)"
+        )
     if r["temoins"]:
         print("  avant → après : " + "  ".join(f"{p} {a} → {b}" for p, (a, b) in r["temoins"].items()))
     for ligne in r["garde_fous"]:
@@ -866,7 +1018,14 @@ def principal():
     lecteur.add_argument("polices", nargs="+", help="fichiers OTF ou TTF")
     lecteur.add_argument("--minutie", type=float, default=50.0, help="part des paires crénées, en centile des maîtres (50)")
     lecteur.add_argument("--vigueur", type=float, default=50.0, help="ampleur des valeurs, en centile des maîtres (50)")
-    lecteur.add_argument("--comme-avant", action="store_true", help="reprend les habitudes du crénage existant")
+    lecteur.add_argument(
+        "--profondeur", type=float, default=None,
+        help="part du creux qu'on prend sous un T, contre un V, en centile des maîtres (sans ce réglage : comme --vigueur)",
+    )
+    lecteur.add_argument(
+        "--comme-avant", action="store_true",
+        help="reprend les habitudes du crénage existant, sans jamais serrer plus que lui ni créner plus de paires",
+    )
     lecteur.add_argument("--table-rase", action="store_true", help="ne garde rien de l'ancien crénage, pas même ses écarts")
     lecteur.add_argument("--vers", metavar="DOSSIER", help="écrit des copies dans ce dossier")
     lecteur.add_argument("--essai", action="store_true", help="n'écrit rien")
@@ -891,6 +1050,7 @@ def principal():
     reglages = dict(
         minutie=choix.minutie,
         vigueur=choix.vigueur,
+        profondeur=choix.profondeur,
         comme_avant=choix.comme_avant,
         table_rase=choix.table_rase,
         garde_fous=not choix.sans_garde_fous,
