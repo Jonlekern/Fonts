@@ -47,7 +47,7 @@ LastCall-Argon.otf
 
 Les valeurs sont en millièmes de cadratin : en corps 100, un millième vaut un dixième de point.
 
-L'outil est fait pour une police qui n'a pas de crénage, ou dont le crénage est à refaire. Une police déjà crénée avec soin n'a rien à y gagner : voir [L'essai en grand](#lessai-en-grand).
+L'outil est fait pour une police qui n'a pas de crénage, ou dont le crénage est à refaire. Sur une police déjà crénée, rien ne dit d'avance lequel des deux crénages est le meilleur : il faut regarder. Sur 104 polices du studio, on en a recréné 65 et laissé 39 : voir [L'essai en grand](#lessai-en-grand) et [Le choix d'un réglage, en lecture masquée](#le-choix-dun-réglage-en-lecture-masquée).
 
 Compter moins d'une minute pour une police de 270 signes, et quelques minutes pour une police de mille signes : le travail grandit comme le carré du nombre de signes.
 
@@ -450,6 +450,8 @@ Ce qu'on a essayé et laissé :
 
 Les 104 polices du studio de [l'essai en grand](#lessai-en-grand) passent les quatre contrôles sans un écart, crénées sans réglage comme avec `--comme-avant`. Un second passage de l'outil sans réglage n'y change plus une paire. Cinq d'entre elles, quatre latines et une cyrillique, les passent aussi avec `--vigueur 90`, `--vigueur 100` et `--profondeur 100`, puis dans chacun des cinq styles, où un second passage ne change pas non plus une paire. Deux les passent avec `--style profond --plafond 110`, et les trois polices de Kinovar avec `--comme`.
 
+Les 65 polices recrénées depuis (voir [Le choix d'un réglage, en lecture masquée](#le-choix-dun-réglage-en-lecture-masquée)) passent les quatre contrôles dans l'état où elles sont livrées, sans un écart. Un second passage de l'outil, au même réglage, n'y change pas une paire. Aucune paire rapprochée n'y finit sous l'alerte du studio. Leur crénage est, à la paire près, celui des rangées de la lecture masquée, et leurs WOFF2 portent le même.
+
 Les styles ont leurs propres essais, `tests/test_styles.py` : 51 vérifications sur le programme lui-même (un style mal écrit est refusé en disant pourquoi, le plafond tient dans le fichier écrit, créner comme soi-même revient à `--comme-avant`…). L'étape 5 a les siens, `tests/test_trop_pres.py` : 5 vérifications (une variante de dessin n'est plus collée à sa voisine, rien n'est collé non plus sans les garde-fous du studio, une paire trop rapprochée est desserrée et elle seule, l'essai annonce ce que le fichier portera, le compte rendu le dit). Le tout se lance avec `python3 -m pytest outils/kern-lab/tests` ; 24 de ces 56 vérifications font tourner l'outil sur une police du dépôt, et sont sautées si l'on n'a pris que le dossier des outils. Sans style ni plafond, l'outil écrit le même crénage qu'avant, à la paire près, sur ces cinq polices.
 
 Avec le premier œil, on avait aussi lancé l'outil sur onze polices du studio choisies parce qu'elles sortent de la norme. Huit passent les quatre contrôles : une manuscrite, une police de 1 168 glyphes faite de ligatures, une italique à 23° que son fichier déclare droite, une police de 744 glyphes. Trois sont refusées, comme il se doit : une chasse fixe, une variable, une gothique.
@@ -458,14 +460,14 @@ Ce passage a trouvé deux fautes, corrigées depuis. Sur la gothique, l'œil mes
 
 ### L'essai en grand
 
-On a passé Kern Lab, sans réglage, sur 104 polices de douze familles du studio, toutes déjà crénées, puis comparé avec leur crénage d'avant, à la loupe et paire par paire. Les quatre contrôles passaient partout. À la loupe, on n'a gardé le crénage de Kern Lab que pour deux familles, 19 polices, où il faisait mieux que le crénage en place. Les dix autres ont gardé le leur ; seuls les deux garde-fous y sont passés.
+On a passé Kern Lab, sans réglage, sur 104 polices de douze familles du studio, toutes déjà crénées, puis comparé avec leur crénage d'avant, à la loupe et paire par paire. Les quatre contrôles passaient partout. À la loupe, on n'a gardé le crénage de Kern Lab que pour deux familles, 19 polices, où il faisait mieux que le crénage en place. Les dix autres ont gardé le leur ; seuls les deux garde-fous y sont passés. C'était le premier passage. Le choix a été repris depuis, avec les styles et en lecture masquée : voir [Le choix d'un réglage, en lecture masquée](#le-choix-dun-réglage-en-lecture-masquée).
 
 Deux choses avaient fait reculer. L'outil a été repris pour chacune.
 
 - **Les écarts positifs.** Echoppe, une gothique, tient ses minuscules séparées par du crénage positif. Kern Lab l'effaçait, et 5 406 paires de lettres et de chiffres se retrouvaient collées, comme dans la police sans crénage. En tout, 28 522 paires se recollaient dans 53 polices sur 104 (« gj », « AA », « cf » en italique). Rien ne le signalait : la forêt de ce qui se cogne laisse les fusions que les maîtres laissent, et les garde-fous ne regardent que les paires rapprochées. L'étape 6 est née de là. Repassé sur les 104 polices, l'outil d'aujourd'hui laisse plus près 602 894 paires que l'ancien crénage écartait : pas une ne se touche. Dans Echoppe, 22 917 écarts sont repris.
 - **Les crénages profonds.** Sous un T, un V, un F ou un Г, ces familles descendent à −150, −250 millièmes. Le premier œil s'arrêtait vers −100 avec tous ses réglages, et le trou sous la barre se rouvrait. C'est ce qui a mené à [refaire l'entraînement](#les-crénages-profonds).
 
-On a donc refait l'essai avec l'œil d'aujourd'hui, sur des copies : aucune de ces polices n'a été recrénée. Trois d'entre elles d'abord, paire par paire.
+On a donc refait l'essai avec l'œil d'aujourd'hui, sur des copies. Trois d'entre elles d'abord, paire par paire.
 
 | | Son dessinateur | Premier œil, sans réglage | Premier œil, `--comme-avant` | Sans réglage | `--vigueur 100` | `--profondeur 100` | `--comme-avant` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -495,13 +497,65 @@ Ce qu'on y lit :
 - **`--comme-avant` s'arrête où le dessinateur s'arrêtait.** Overshoot reste à −110. Face au premier œil, sur toutes les paires, il est plus près du crénage d'avant dans neuf familles sur douze, à égalité dans une, plus loin dans deux : Contrepied, d'un cheveu (17,1 puis 17,3), et Echoppe (8,8 puis 11,2). Le dessinateur d'Echoppe crène quatre paires sur cinq, de peu. Là où il rapproche de 25 millièmes en moyenne, l'œil d'aujourd'hui en propose 11, sous son seuil : il ne rapproche plus que 31 % de ces paires, le premier œil en rapprochait 78 %.
 - **Sous la barre du T de Nexum, on reste court**, même en imitation : −150 pour −220.
 
-Ce qu'on en retient : Kern Lab sert une police sans crénage, ou mal crénée. Sur un crénage déjà soigné, le mieux qu'il fasse est de couvrir, en l'imitant, un tiers du chemin qui sépare l'absence de crénage du crénage en place (21,0 puis 14,5). Mieux vaut laisser ce crénage.
+Ce qu'on en retient : sans réglage, Kern Lab sert une police sans crénage, ou mal crénée. Face à un crénage en place, le mieux qu'il fasse en l'imitant est de couvrir un tiers du chemin qui sépare l'absence de crénage de ce crénage (21,0 puis 14,5). Mais cet écart ne dit pas lequel des deux il fallait suivre. Pour ça, il a fallu regarder.
+
+### Le choix d'un réglage, en lecture masquée
+
+On a regardé sans savoir ce qu'on regardait. C'est une lecture masquée : celui qui lit ne sait pas quelle rangée porte quel crénage. (Plus haut, « à l'aveugle » veut dire autre chose : l'outil sans réglage, qui ne sait rien du dessinateur.)
+
+**Les planches.** La même ligne (« Tokyo, Vevey. Wave AVATAR LTD Type », et son pendant en cyrillique) composée plusieurs fois dans une police : le crénage en place, et des réglages de Kern Lab. Les rangées sont mélangées bloc par bloc et nommées A, B, C… ; la clé reste à part.
+
+**Les lectures.** Chaque planche est lue trois fois, séparément. Chaque lecture classe les rangées de chaque bloc et note ce qui se touche et ce qui laisse un trou. Ce ne sont pas trois typographes : c'est une IA qui lit les images, sans la clé, sans les mesures, sans rien savoir d'autre. Cela vaut comme un regard qui ne sait pas ce qu'il regarde, pas comme un jury.
+
+**Premier tour : quel réglage.** 26 blocs : deux polices par famille, prises aux deux bouts (une seule pour Doublure et Echoppe, qui n'en ont qu'une), en cyrillique aussi pour Kinovar et Shkval. Cinq rangées : le crénage en place, `sobre`, sans réglage, `profond`, et `profond` poussé (`--style profond --profondeur 100`). 78 jugements.
+
+- `profond` passe devant « sans réglage » 74 fois sur 78, et derrière 2 fois (dans le cyrillique de la plus grasse de Shkval). Sur des familles de titrage, le maître médian est trop court.
+- `profond` poussé passe devant `profond` 58 fois sur 78. C'est le réglage où les lectures signalent le moins de trous, et celui où elles signalent le plus de lettres qui se frôlent.
+- Face au crénage en place, `profond` fait jeu égal : 39 à 39. Ce n'est pas du hasard, c'est un partage par famille. Dans six familles (Fe3C, Toteninsel, Masswerk, Kinovar, Doublure, Echoppe), le crénage en place passe devant 34 fois sur 36. Dans cinq (Last Call, Psalter, Contrepied, Overshoot, Shkval), c'est `profond` qui passe devant 34 fois sur 36. Nexum se coupe en deux : en Hairline les trois lectures mettent le crénage en place premier, en Black elles le mettent quatrième sur cinq.
+
+Last Call et Psalter portaient déjà le crénage de Kern Lab sans réglage, depuis le premier passage : pour elles, ce tour compare l'outil à lui-même.
+
+**Second tour : police par police.** Deux polices par famille ne suffisaient pas. Nexum se coupait quelque part entre ses neuf graisses. Contrepied ne répondait pas d'un bloc : en Passe, la plus légère, les trois lectures mettent le crénage en place dernier ; en Canon, la plus grasse, deux sur trois le mettent premier. Et aucune italique n'avait été lue. On a donc relu 22 blocs, à trois rangées (le crénage en place, `profond`, `profond` poussé) : Nexum du Regular au SuperBold, sur deux lignes (la première, et « HAUTE VOLTIGE, Yoyo. Twist PLATEAU Fête ») ; trois romains et trois italiques de Contrepied ; six italiques de Last Call, Overshoot et Shkval. 66 jugements.
+
+- **Nexum, du Bold au SuperBold** : un réglage de Kern Lab passe devant le crénage en place 18 fois sur 18, et `profond` poussé est premier chaque fois.
+- **Nexum, Regular et Medium** : 6 à 6, et le partage suit la ligne. Sur « Tokyo, Vevey… Type », les trois lectures mettent le crénage en place premier : il rentre mieux les minuscules sous le T et le V. Sur « HAUTE VOLTIGE… », elles le mettent dernier : ses capitales sont moins égales.
+- **Contrepied, romains** (Crochet, Dribble, Frappe) : `profond` poussé premier 9 fois sur 9. Dans le crénage en place, les lectures voient la virgule collée sous le o et des empattements qui se frôlent.
+- **Italiques de Last Call, Overshoot et Shkval** : Kern Lab devant 18 fois sur 18. `profond` poussé est le plus souvent premier, mais dans l'italique la plus grasse d'Overshoot et dans celle de Shkval, les trois lectures voient « Ve » près de se toucher.
+- **Contrepied, italiques** : 5 à 4 pour le crénage en place. En Canon il est premier trois fois sur trois, en Dribble deux fois sur trois, en Passe dernier trois fois sur trois. Les lectures ne distinguent pas `profond` de `profond` poussé : elles les classent à égalité partout.
+
+**La règle**, arrêtée avant de lire le second tour. On recrène une police si un réglage de Kern Lab passe devant le crénage en place pour deux lectures sur trois au moins, dans chaque bloc qui la montre, et si personne n'y voit de contact. À égalité, le crénage en place reste. Entre `profond` et `profond` poussé, on prend le mieux classé, sauf si une mesure ou un contact l'écarte. Une graisse qu'on n'a pas lue suit ses deux voisines lues quand elles sont d'accord ; sinon elle garde son crénage.
+
+**Ce que les mesures ont ajouté.**
+
+- **Trop près.** Parmi les paires qu'un crénage rapproche, on compte celles qui finissent sous la cible du studio (le double de son alerte). Chez les 114 polices de maîtres qui prennent 48 % du creux ou plus, la médiane est à 1,5 %, et neuf sur dix restent sous 7,1 %. Avec `profond` poussé, Psalter est à 14 %, Shkval à 12 %, Overshoot à 8 % ; avec `profond`, à 3,7 %, 6,6 % et 4,6 % (au plus 8,7 %, 9,8 % et 8,5 % dans une police). Ces trois familles reçoivent donc `profond`. Last Call (0,4 %), Contrepied et Nexum (0 %) supportent `profond` poussé. Le crénage en place de Contrepied, d'Overshoot et de Shkval était à 11 %, 11 % et 9 % : les lectures y voyaient des lettres se frôler.
+- **Là où l'œil ne voit pas.** Dans les italiques de Contrepied, chaque minuscule porte un long empattement de sortie, d'un seul côté. Le repère de l'œil, le blanc entre les fûts de deux n, y vaut 215 à 376 millièmes : 1,4 à 1,8 fois l'écart entre les fûts de deux H. Dans les polices recrénées, ce rapport va de 0,86 à 1,15, sauf dans Nexum (0,5). Compté depuis ce repère, le creux de « TA » devient négatif (−15 millièmes en Dribble italique), alors qu'au plus près les deux lettres sont à 144 millièmes l'une de l'autre, et deux n à 87. L'outil n'y pose donc presque rien : « AT », « TA » et « LT » à 0, là où le crénage en place est à −75 et −80. En Passe italique, les lectures préfèrent ce crénage très court (« TA » à 0, « LT » à −25 pour −85) à un crénage en place où « TD » se touche ou presque ; ce n'est pas pour autant un crénage réussi. Les neuf italiques gardent le leur, Passe comprise, malgré la règle.
+
+**Ce qui a été fait.** 65 polices recrénées, 39 laissées.
+
+| Famille | Polices recrénées | Réglage |
+| --- | --- | --- |
+| Last Call | les 14 | `--style profond --profondeur 100` |
+| Psalter | les 5 | `--style profond` |
+| Overshoot | les 18 | `--style profond` |
+| Shkval | les 18 | `--style profond` |
+| Nexum | Bold, ExtraBold, SuperBold, Black | `--style profond --profondeur 100` |
+| Contrepied | Passe, Feinte, Crochet, Dribble, Tir, Frappe, en romain | `--style profond --profondeur 100` |
+
+Gardent leur crénage : Fe3C, Toteninsel, Masswerk, Kinovar, Doublure et Echoppe (22 polices) ; Nexum du Hairline au Medium (5) ; dans Contrepied, Volée, Boulet et Canon en romain, et les neuf italiques (12). Dans Contrepied, Feinte et Tir n'ont pas été lues : leurs deux voisines s'accordent, elles les suivent. Volée et Boulet sont entre Frappe et Canon, qui ne s'accordent pas : elles gardent leur crénage. Les contrôles de ces 65 polices sont [plus haut](#les-contrôles).
+
+**Ce que ça laisse voir de l'outil.**
+
+- Il reste plus court que le crénage en place sous le T et le V de Nexum devant une minuscule : en Bold, « Ve » à −200 pour −260, « Ty » à −130 pour −180. C'est ce qui fait gagner le crénage en place sur la première ligne, en Regular et en Medium.
+- En revanche il égalise les capitales, que ce crénage laissait flotter : en Nexum Black, « TA » passe de −20 à −155, « LT » de 0 à −135, « HA » de 0 à −120.
+- Dans Nexum, les fûts des capitales sont loin du bord, derrière des pointes. L'œil y voit du blanc à reprendre entre presque toutes les capitales, fûts compris : du Bold au Black, 74 à 89 % des paires de fûts sont rapprochées, de 26 à 33 millièmes en moyenne (« HH » −15 en Bold, −30 en Black). Les lectures l'ont préféré. Chez les maîtres, c'est rare : 82 % des polices ne crènent aucune paire de fûts de capitales, et 6 sur 559 en crènent autant. Ce que l'outil fait là tient de l'approche plus que du crénage.
 
 ### Ce qu'on ne peut pas dire
 
 - **« Le meilleur du marché »** ne se prouve pas ici. Kern On et iKern, les deux références, ne se lancent pas sur cette machine : on n'a pas pu les mesurer. Ce qui est mesuré, c'est l'accord avec les dessinateurs de 183 familles, sur des familles jamais vues, face à ce qu'on a pu faire tourner à côté.
 - L'accord avec un maître n'est pas la vérité. Deux maîtres ne crènent pas pareil, et un maître laisse parfois une collision qu'il n'a pas regardée.
-- À l'aveugle, l'outil a l'ampleur du maître médian. Sous un T, il prend un tiers du creux, là où un titrage en prend la moitié ou plus : sans réglage, il ne rend pas les crénages profonds d'un titrage. `--vigueur`, `--profondeur` et `--comme-avant` y mènent (voir [L'essai en grand](#lessai-en-grand)), mais les deux premiers poussent toute la police sans savoir où son dessinateur se serait arrêté. Une police qui porte déjà un bon crénage : mieux vaut le lui laisser.
+- À l'aveugle, l'outil a l'ampleur du maître médian. Sous un T, il prend un tiers du creux, là où un titrage en prend la moitié ou plus : sans réglage, il ne rend pas les crénages profonds d'un titrage. `--vigueur`, `--profondeur` et `--comme-avant` y mènent (voir [L'essai en grand](#lessai-en-grand)), mais les deux premiers poussent toute la police sans savoir où son dessinateur se serait arrêté. Une police qui porte déjà un bon crénage : mieux vaut le lui laisser, et on ne sait qu'il est bon qu'en regardant (voir [Le choix d'un réglage, en lecture masquée](#le-choix-dun-réglage-en-lecture-masquée)).
+- La lecture masquée est faite par une IA, pas par des typographes. Trois lectures qui tombent d'accord ne sont pas trois avis : c'est le même regard, trois fois. Elle dit où regarder ; le dernier mot reste à celui qui dessine la police.
+- L'œil compte tout depuis le blanc entre deux n. Quand ce blanc ne donne pas le rythme de la police, il se trompe, et l'outil ne le signale pas. Dans une italique dont les minuscules portent un long empattement de sortie, il ne voit plus les creux et ne pose presque rien (les italiques de Contrepied). Dans un dessin dont les capitales tiennent leurs fûts loin du bord, il rapproche jusqu'aux paires de fûts (Nexum).
 - L'œil a appris le **latin et le cyrillique**. Il juge un autre alphabet d'après ses formes, sans l'avoir jamais vu : à regarder de près.
 - Il a appris sur des polices de texte et de titrage. Une manuscrite, une police à pochoir, un dessin modulaire passent dans l'outil sans rien casser (voir les contrôles), mais son jugement n'y a pas été mesuré.
 - Aucun style n'est le bon pour une police donnée. L'outil ne le devine pas, et les mesures ne le disent pas : elles comptent la distance à un dessinateur, pas la qualité d'un crénage.
@@ -589,6 +643,6 @@ python3 outils/kern-lab/kern_lab.py --vers out/ my-font.otf
 
 Five named styles set the three knobs at once: `--style sobre`, `minutieux`, `franc`, `genereux` or `profond` (`--styles` lists them). Each is the median of a group of the designers the model learned from, and of nothing else; the model renders them more cautiously than the designers themselves, and it cannot tell which style suits a font. `--plafond 110` never kerns tighter than −110. `--comme Regular.otf` kerns the other weights of a family like a reference font. `nouveau_style.py` builds a style of your own from fonts whose kerning you like.
 
-Kern Lab replaces the font's kerning. The one thing it keeps is positive kerning that held two glyphs apart: where the new value would bring their ink too close, the old value stays (`--table-rase` turns this off). It also loosens whatever its own kerning brought too close, for every glyph it judges, alternates without a code point included. Use it on a font with no kerning, or with kerning that needs redoing. With no setting it kerns like the median designer and does not reproduce very deep display kerning. The knobs get there (−210/1000 em where the designer of one of our display faces had −280, against −80 for the first version of the model), but they push the whole font. On 104 fonts of the studio that were already kerned, we kept its result for 19.
+Kern Lab replaces the font's kerning. The one thing it keeps is positive kerning that held two glyphs apart: where the new value would bring their ink too close, the old value stays (`--table-rase` turns this off). It also loosens whatever its own kerning brought too close, for every glyph it judges, alternates without a code point included. Use it on a font with no kerning, or with kerning that needs redoing. With no setting it kerns like the median designer and does not reproduce very deep display kerning. The knobs get there (−210/1000 em where the designer of one of our display faces had −280, against −80 for the first version of the model), but they push the whole font. On 104 fonts of the studio that were already kerned, we re-kerned 65 with `--style profond` (some with `--profondeur 100` on top) and left 39 as they were. The choice was made font by font from masked specimen sheets, each read three times by an AI that did not know which row carried which kerning; this is a pointer for the designer's eye, not a jury. The model counts every gap from the space between two n: where that space does not give the rhythm of the font (an italic whose lowercase carry a long exit serif on one side), it stops seeing the gaps and kerns next to nothing, without saying so.
 
 Free for any use, including commercial. One condition: credit it in your project ("Kerning: Kern Lab, Jonathan Kern, LaFleurStudio"). See [LICENCE.txt](LICENCE.txt).
