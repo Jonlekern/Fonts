@@ -1,6 +1,6 @@
 # Kern-Lab Pro : ce qu'on veut faire
 
-Note de conception. Rien n'est codé. Lue sur VectorCraft du 1er janvier 2027 (commit `743af10`), sans l'avoir lancé.
+Note de conception. Rien n'est codé. Lue sur VectorCraft du 1er janvier 2027 (commit `743af10`), puis essayée sur la version stable 0.27.0 et la version de test du 31 décembre 2026.
 
 ## L'idée
 
@@ -72,13 +72,26 @@ Le code est sous licence MIT ou Apache 2.0, au choix : on peut le modifier, le p
 
 Chaque étape se montre à Johnny avant la suivante.
 
-1. **L'essai.** Lancer VectorCraft tel quel, dessiner une lettre, sortir un OTF. Vérifier aussi la version navigateur. Si ça coince, on le sait tout de suite.
+1. **L'essai.** Fait, voir plus bas.
 2. **L'œil en Rust**, comparé à la version pure.
 3. **Le crénage complet en Rust**, comparé paire par paire.
 4. **Kern-Lab dans l'onglet Kerning**, mode par mode, comparé à la page actuelle côte à côte.
 5. **L'atelier de police en ouverture.**
 6. **Les défauts, la loupe et l'export.**
 7. **Le nom, le logo, le look.**
+
+## L'essai du 1er janvier 2027
+
+VectorCraft non modifié, sur Linux.
+
+- **Dessiner et exporter** (0.27.0, navigateur) : V, A et O tracés à la plume, à la barre et à l'ellipse, A soudé, O percé, export OTF et TTF. Les fichiers s'ouvrent, les contours sont justes.
+- **Ouvrir une police existante** (0.27.0) : 78 signes d'Overshoot Gale importés puis réexportés en OTF. Mêmes surfaces d'encre, mêmes chasses, même nombre de courbes. Perdus : la graisse (800 devient 400), la chasse de l'espace (263 devient 300), le crénage et les fonctions.
+- **Kern-Lab derrière** : la version pure accepte cet OTF et donne AV −155, LY −170, To −60, comme sur l'original réduit au même alphabet.
+- **Leur crénage automatique** (version de test), même police : 419 paires, LY, AV, AT et LT toutes à −82, rien sur To, Ta et Te. Kern-Lab : 885 paires.
+- **L'atelier** : en 0.27.0 c'est une longue fenêtre aux textes presque illisibles. Celui à onglets, avec la grille des lettres, n'est que dans la version de test. On se base donc sur la première version stable qui le contient, pas sur la 0.27.0.
+- **Le navigateur** : démarre, mais pèse 92 Mo compressés. Raison de plus pour commencer par l'ordinateur.
+
+Pas essayé : Mac, Windows, iPad, et l'export depuis la version de test.
 
 ## Les limites connues
 
