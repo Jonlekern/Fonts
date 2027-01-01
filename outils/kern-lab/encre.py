@@ -9,6 +9,7 @@ eux-mêmes, avec shapely.
     de_l_encre = Encre(vue, police.getGlyphSet())
     de_l_encre.blanc(i, j)                        le blanc entre le signe i et le signe j qui le suit
     de_l_encre.qui_se_cognent(crenage, alerte)    les paires dont le blanc est sous l'alerte
+    de_l_encre.le_plus_petit_blanc(crenage, paires)  la paire la plus proche, et son blanc
     de_l_encre.part_qui_se_touche(signes, alerte) la part des paires qui se touchent sans crénage
     de_l_encre.blanc_sans_accents(i, j, ...)      le même blanc, les deux lettres mises à nu
 """
@@ -114,6 +115,30 @@ class Encre:
             if entre_les_bords < seuil and self.blanc(i, j, valeur) < seuil:
                 resultat.append((i, j))
         return resultat
+
+    def le_plus_petit_blanc(self, crenage, paires):
+        """Parmi ces paires (i, j), celle dont le blanc, une fois le crénage
+        posé, est le plus petit : (ce blanc, la paire). (None, None) s'il n'y a
+        aucune paire.
+
+        Le blanc entre les bords des deux encres ne dépasse jamais leur vrai
+        blanc : on mesure d'abord les paires dont les bords sont le plus près,
+        et l'on s'arrête dès que les bords seuls sont plus loin l'un de l'autre
+        que le plus petit blanc déjà trouvé."""
+        chasses = self.vue["adv"]
+        candidates = []
+        for i, j in paires:
+            i, j = int(i), int(j)
+            valeur = float(crenage[i, j])
+            candidates.append((chasses[i] + valeur + self.bords(j)[0] - self.bords(i)[1], i, j, valeur))
+        le_plus_petit, paire = None, None
+        for entre_les_bords, i, j, valeur in sorted(candidates):
+            if le_plus_petit is not None and entre_les_bords >= le_plus_petit:
+                break
+            blanc = self.blanc(i, j, valeur)
+            if le_plus_petit is None or blanc < le_plus_petit:
+                le_plus_petit, paire = blanc, (i, j)
+        return le_plus_petit, paire
 
     def part_qui_se_touche(self, signes, seuil):
         """Parmi les paires faites de ces signes, la part de celles dont

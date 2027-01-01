@@ -5,7 +5,7 @@ Le contrôle d'une police crénée par Kern Lab, contre son fichier d'avant.
     python3 outils/kern-lab/kern_lab.py --vers essai/ police.otf
     python3 outils/kern-lab/controle.py police.otf essai/police.otf
 
-Quatre contrôles, à chaque fois :
+Cinq contrôles, à chaque fois :
 
   1. Le crénage qu'un logiciel appliquera est bien celui que l'outil a écrit :
      on compose chaque paire avec HarfBuzz (jusqu'à 200 signes, 40 000 paires)
@@ -15,6 +15,9 @@ Quatre contrôles, à chaque fois :
   3. Les accents flottants se posent au même endroit qu'avant.
   4. Le fichier passe le contrôle OpenType des navigateurs (ots), s'il est
      installé (pip install opentype-sanitizer).
+  5. Les chiffres tabulaires ne sont pas crénés entre eux : ils tiennent leurs
+     colonnes. Seul passe un écart que la police portait déjà et que l'outil a
+     gardé, parce que sans lui les deux encres se gênaient.
 
 Plusieurs polices d'un coup : donner les fichiers deux par deux, avant puis après.
 """
@@ -34,6 +37,7 @@ SIGNES_COMPOSES = 200  # 200 signes : 40 000 paires passées par HarfBuzz
 SANS_SUBSTITUTIONS = {tag: False for tag in ("liga", "clig", "calt", "dlig", "ccmp", "locl", "rlig")}
 LETTRES_A_ACCENTUER = "xqTHnoУ"
 ACCENTS_FLOTTANTS = "\u0301\u0302\u0308\u0327\u030c"  # aigu, circonflexe, tréma, cédille, caron
+EXEMPLES_CITES = 5  # le nombre de paires fautives que le rapport nomme, les plus fortes d'abord
 
 
 def compose(fonte, texte, features):
@@ -50,7 +54,7 @@ def fonte_harfbuzz(chemin):
 
 
 def controle(avant, apres):
-    """Passe les quatre contrôles. Rend (tout est bon, les lignes du rapport)."""
+    """Passe les cinq contrôles. Rend (tout est bon, les lignes du rapport)."""
     police_avant, police_apres = TTFont(avant), TTFont(apres)
     ordre = police_apres.getGlyphOrder()
     if ordre != police_avant.getGlyphOrder():
@@ -113,7 +117,30 @@ def controle(avant, apres):
         valide = resultat.returncode == 0
         rapport.append("4. ots : " + ("passe" if valide else "ÉCHEC " + resultat.stderr.decode()[-150:]))
 
-    return desaccords == 0 and changees == 0 and deplaces == 0 and valide, rapport
+    # 5. Les chiffres tabulaires tiennent leurs colonnes.
+    tabulaires = [numero[vue["noms"][g]] for g in kern_lab.chiffres_tabulaires(vue)]
+    crenees = []
+    if not tabulaires:
+        rapport.append("5. chiffres tabulaires : la police n'en a pas")
+    else:
+        unite = police_apres["head"].unitsPerEm / 1000
+        gardes = 0
+        for premier in tabulaires:
+            for second in tabulaires:
+                valeur = crenage_apres[premier, second]
+                if valeur > 0 and valeur == crenage_avant[premier, second]:
+                    gardes += 1
+                elif valeur:
+                    crenees.append((-abs(valeur), f"« {ordre[premier]} {ordre[second]} » {int(round(valeur / unite))}"))
+        ligne = f"5. chiffres tabulaires : {len(tabulaires) ** 2} paires entre eux, {len(crenees)} crénées"
+        if crenees:
+            exemples = [exemple for _, exemple in sorted(crenees)[:EXEMPLES_CITES]]
+            ligne += f" ({', '.join(exemples)}{'…' if len(crenees) > EXEMPLES_CITES else ''})"
+        elif gardes:
+            ligne += f" ({gardes} écart{'s' if gardes > 1 else ''} d'avant gardé{'s' if gardes > 1 else ''})"
+        rapport.append(ligne)
+
+    return desaccords == 0 and changees == 0 and deplaces == 0 and valide and not crenees, rapport
 
 
 def principal():
