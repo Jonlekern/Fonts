@@ -1,0 +1,48 @@
+# Kern-Lab, la page
+
+La cuisine de [Kern-Lab](../outils/kern-lab/), avec une salle : on pose ses polices, on goûte, on repart avec. Tout se calcule dans l'appareil. Aucune police n'est envoyée nulle part.
+
+**[Ouvrir Kern-Lab](https://jonlekern.github.io/Fonts/kern-lab/)**
+
+## Deux façons de l'avoir chez soi
+
+- **L'appli.** Sur ordi et Android, le bouton *Install* quand le navigateur le propose. Sur iPhone et iPad, dans Safari : Partager, puis « Sur l'écran d'accueil ». Après une première visite, la page marche sans réseau.
+- **Un seul fichier.** Sur ordi, le bouton *Download in one file* donne `Kern-Lab.html`, 18 Mo. On l'ouvre dans son navigateur, même sans réseau.
+
+Il faut un navigateur à jour : Chrome, Edge, Firefox, ou Safari 16.4 et plus.
+
+## Les modes
+
+| Mode | Ce qu'il fait |
+|---|---|
+| **Batch Cooking** | Jusqu'à 150 polices. *Full Auto* crène tout et rend un zip. *Sous-Chef* crène tout, puis montre où regarder. |
+| **Recipe** | Des recettes toutes prêtes et cinq curseurs. Le mot tapé se recalcule en direct. |
+| **Chef** | La page montre où regarder. Les valeurs, on les pose à la main. |
+| **Blind Tasting** | Douze assiettes à l'aveugle. Il en sort une recette à soi, la *House Recipe*. |
+| **Food Critic** | Note le crénage qu'une police porte déjà, de zéro à trois étoiles. |
+
+*Family Dinner* se trouve dans le Taste Test, dès que quatre graisses d'une famille sont cuites : il montre la graisse qui sort de la ligne des autres.
+
+## Ce qu'il faut savoir
+
+- **Sans retouche, le crénage est celui de la version pure**, à la valeur près.
+- **C'est plus lent que la version pure**, environ quatre fois. Une police de 320 signes prend à peu près 40 secondes, une police bourrée de ligatures plusieurs minutes. Pour de gros lots, la version Python reste la bonne adresse.
+- **L'aperçu de Recipe est un aperçu.** Il ne regarde que les lettres du mot, et peut s'écarter de quelques millièmes. *Grandma's Recipe* et *Secret Sauce* peuvent aussi montrer une petite valeur que la vraie cuisson laissera à zéro. La cuisson a le dernier mot.
+- **Le critique a ses limites.** Il juge si le crénage suit les formes, pas s'il est fort ou doux. Un maître sur dix n'a aucune étoile chez lui.
+- Les polices à chasse fixe, les variables, les WOFF et celles qui portent une vieille table `kern` ressortent telles quelles, avec la raison.
+
+## Pour modifier la page
+
+Les sources sont dans [`source/`](source/), et ce qui a été décidé dans [`source/CONCEPTION.md`](source/CONCEPTION.md).
+
+```
+pip install -r outils/kern-lab/requirements.txt brotli pillow
+python3 kern-lab/source/fabrique.py
+python3 -m pytest kern-lab/source/tests
+```
+
+La fabrique recopie la version pure telle quelle. Il faut la relancer après chaque changement de la version pure.
+
+## Crédit
+
+Kern-Lab est gratuit. On demande juste le crédit : **Kern Lab, Jonathan Kern, LaFleurStudio**. La page embarque des logiciels libres, listés dans [`LICENCES.txt`](LICENCES.txt).

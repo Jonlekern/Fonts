@@ -1,0 +1,38 @@
+{
+ "pyodide.mjs": [
+  "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
+  "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs"
+ ],
+ "pyodide.asm.mjs": [
+  "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972",
+  "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.mjs"
+ ],
+ "pyodide.asm.wasm": [
+  "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+  "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.asm.wasm"
+ ],
+ "python_stdlib.zip": [
+  "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28",
+  "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/python_stdlib.zip"
+ ],
+ "pyodide-lock.json": [
+  "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010",
+  "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide-lock.json"
+ ],
+ "fonttools-4.62.1-py3-none-any.whl": [
+  "0d1516e073fd0a8d8e6d9af46417b6a26209a42518024a18f7085e72d2599605",
+  "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/fonttools-4.62.1-py3-none-any.whl"
+ ],
+ "numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl": [
+  "a292c1f5d7d8a2208cd5e94fc467604c131cabcd2fc14fed6eefde121e7fabdf",
+  "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+ ],
+ "shapely-2.1.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl": [
+  "0c2dec4d6d251e53007db02416d0163e272a161dbb9248d31a841032098e75a3",
+  "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/shapely-2.1.2-cp314-cp314-pyemscripten_2026_0_wasm32.whl"
+ ],
+ "uharfbuzz-0.57.0-cp311-abi3-pyemscripten_2026_0_wasm32.whl": [
+  "430b78efc0cff3365461ff79e0d0a944cda17253171d5a4f8cf4615ebde08541",
+  "https://files.pythonhosted.org/packages/56/87/e6798208c005e89035950f6e878076557d1702946174085ea0637e07008c/uharfbuzz-0.57.0-cp311-abi3-pyemscripten_2026_0_wasm32.whl"
+ ]
+}
