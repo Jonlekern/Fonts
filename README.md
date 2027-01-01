@@ -67,6 +67,8 @@ Site : **https://jonlekern.github.io/Fonts/**
 
 ## Kern Lab
 
+**Kern-Lab Pure Version.** Python, for experienced users and AI agents.
+
 Un outil du studio, gratuit : il crène une police d'après le dessin de ses signes, avec un modèle entraîné sur le crénage de 183 familles libres. Tout est dans **[outils/kern-lab/](outils/kern-lab/)** : le programme, le modèle, comment il a appris et ce qu'il vaut, mesuré.
 
 ## Organisation

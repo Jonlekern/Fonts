@@ -1,5 +1,7 @@
 # Kern Lab
 
+**Kern-Lab Pure Version.** Python, for experienced users and AI agents.
+
 Un programme qui crène une police tout seul. Il regarde le dessin de chaque signe, demande à un modèle ce qu'un bon dessinateur aurait posé entre deux signes, et écrit ce crénage dans le fichier.
 
 Le modèle a appris en regardant le crénage de **183 familles libres**, crénées par leurs dessinateurs : 708 polices, 2,9 millions de paires. Sur des familles qu'il n'a jamais vues, il fait mieux que tout ce qu'on a pu faire tourner à côté de lui, sans égaler un dessinateur. Les chiffres sont plus bas, avec ce qui a raté.
@@ -822,6 +824,8 @@ Kern Lab est gratuit, pour tout usage, y compris commercial. Une seule condition
 Le texte complet est dans [LICENCE.txt](LICENCE.txt). Une police crénée avec Kern Lab reste à son auteur. Les polices de LaFleurStudio rangées dans ce dépôt gardent chacune leur propre licence. Les familles qui ont servi à l'entraînement sont sous licences libres ; elles ne sont pas redistribuées ici, `telecharge.sh` les reprend à la source.
 
 ## In English
+
+**Kern-Lab Pure Version.** Python, for experienced users and AI agents. It runs from the command line, offline once installed, with no AI service behind it: the trained model ships with the code.
 
 Kern Lab kerns a font on its own. It looks at the drawing of each glyph, asks a model what a good type designer would have put between two glyphs, and writes that kerning into the font file (OTF or TTF, class-based `kern` feature).
 
