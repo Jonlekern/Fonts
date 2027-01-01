@@ -173,12 +173,18 @@ html:not(.paresse) .mot{display:none}
 .testee .essai{display:block}
 @font-palette-values --waggis{font-family:"Essai waggis";override-colors:1 #f4f1ec}
 @font-palette-values --waggis-nuit{font-family:"Essai waggis";override-colors:1 #121110}
-/* le lien vers Kern-Lab, sous l'intro */
-.outil{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 32px;align-items:center;margin-top:clamp(28px,4vw,44px);padding:20px 24px;border:1px solid var(--line);border-radius:16px;font-size:15px;line-height:1.5;color:var(--muted);text-decoration:none;transition:border-color .15s}
-.outil:hover{border-color:var(--ink)}
-.outil svg{width:168px;height:auto;display:block}
-.outil b{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap}
-@media (max-width:760px){.outil{grid-template-columns:minmax(0,1fr)}}
+/* le menu de la barre du haut */
+.menu{position:relative}
+.menu summary{display:flex;align-items:center;gap:10px;height:44px;padding:0 2px 0 14px;margin-right:-2px;font-size:14px;cursor:pointer;list-style:none;user-select:none;-webkit-user-select:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary i{width:16px;height:7px;border:solid currentColor;border-width:1.5px 0;transition:height .15s}
+.menu[open] summary i{height:0;border-width:1.5px 0 0}
+.menu nav{position:absolute;right:0;top:calc(100% + 6px);width:min(340px,calc(100vw - 2*var(--gutter)));padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgb(0 0 0/.14)}
+.menu nav a{display:block;padding:13px 16px;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none}
+.menu nav a:hover{background:var(--surface)}
+.menu nav small{display:block;margin-top:3px;font-size:13px;font-weight:400;line-height:1.45;color:var(--muted)}
+.menu nav svg{width:118px;height:auto;display:block;margin:3px 0 8px}
+.menu :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
 /* étiquettes gardées dans la page (pour un futur filtre), pas affichées */
 .font-card .meta{display:none}
 .encre{color:#141414}
@@ -191,7 +197,14 @@ html:not(.paresse) .mot{display:none}
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="./">LAFLEURSTUDIO</a>
-    <a class="back" style="margin-right:0" href="kern-lab/">Kern-Lab</a>
+    <details class="menu">
+      <summary>Menu<i></i></summary>
+      <nav aria-label="Menu">
+        <a href="#polices">Polices<small>Toutes les polices du studio</small></a>
+        <a href="kern-lab/"><svg viewBox="0 0 6347 730" role="img" aria-label="Kern-Lab"><path fill="var(--ink)" d="M0 730H222V548L292 490L554 730H882L466 349H462L882 0H562L222 282V0H0ZM924 730H1664V572H1146V431H1612V277H1146V158H1646V0H924ZM1706 730H1928V398H2223C2232 398 2240 398 2248 398V730H2528C2496 730 2470 681 2470 620V199C2470 27 2437 0 2223 0H1706ZM1928 240V158H2223C2242 158 2244 162 2244 199C2244 236 2242 240 2223 240ZM2570 730H2792V248L3222 730H3496V0H3274V482L2844 0H2570ZM3556 444H3892V286H3556ZM3952 730H4393.9L4496.6 572H4174V0H3952ZM4444 730H4671L4769 579H5111L5209 730H5468L5370 579L5267 421L4994 0H4918L4645 421ZM4872 421 4940 315 5009 421ZM5510 730H5994C6299 729 6347 695 6347 497C6347 401 6336 343 6289 309C6295 283 6297 251 6297 211C6297 32 6254 1 5979 0H5510ZM5732 572V422H5994C6109 423 6121 433 6121 497C6121 561 6109 571 5994 572ZM5732 264V155H5979C6062 156 6071 164 6071 211C6071 246 6066 260 6029 264C6018 264 6006 264 5994 264Z"/><path fill="var(--accent)" d="M4216 530H4523.9L4868.4 0H4216Z"/></svg><small>L'outil qui crène tes polices, dans ton navigateur. Gratuit.</small></a>
+        <a href="https://github.com/Jonlekern/Fonts">GitHub<small>Les fichiers, les sources et les licences</small></a>
+      </nav>
+    </details>
   </div>
 </header>
 
@@ -203,11 +216,6 @@ html:not(.paresse) .mot{display:none}
       <div class="lede">
         <p><strong>LaFleurStudio ne dessine pas simplement des polices.</strong> Elle collecte, observe et transforme des écritures et des traces du monde réel en typographies numériques.</p>
       </div>
-      <a class="outil" href="kern-lab/">
-        <svg viewBox="0 0 6347 730" role="img" aria-label="Kern-Lab"><path fill="var(--ink)" d="M0 730H222V548L292 490L554 730H882L466 349H462L882 0H562L222 282V0H0ZM924 730H1664V572H1146V431H1612V277H1146V158H1646V0H924ZM1706 730H1928V398H2223C2232 398 2240 398 2248 398V730H2528C2496 730 2470 681 2470 620V199C2470 27 2437 0 2223 0H1706ZM1928 240V158H2223C2242 158 2244 162 2244 199C2244 236 2242 240 2223 240ZM2570 730H2792V248L3222 730H3496V0H3274V482L2844 0H2570ZM3556 444H3892V286H3556ZM3952 730H4393.9L4496.6 572H4174V0H3952ZM4444 730H4671L4769 579H5111L5209 730H5468L5370 579L5267 421L4994 0H4918L4645 421ZM4872 421 4940 315 5009 421ZM5510 730H5994C6299 729 6347 695 6347 497C6347 401 6336 343 6289 309C6295 283 6297 251 6297 211C6297 32 6254 1 5979 0H5510ZM5732 572V422H5994C6109 423 6121 433 6121 497C6121 561 6109 571 5994 572ZM5732 264V155H5979C6062 156 6071 164 6071 211C6071 246 6066 260 6029 264C6018 264 6006 264 5994 264Z"/><path fill="var(--accent)" d="M4216 530H4523.9L4868.4 0H4216Z"/></svg>
-        <span>L'outil du studio, gratuit. Il crène tes polices d'après le dessin de leurs lettres, sans qu'elles quittent ton appareil.</span>
-        <b>Ouvrir Kern-Lab →</b>
-      </a>
     </div>
   </div>
 
@@ -642,6 +650,13 @@ html:not(.paresse) .mot{display:none}
 </footer>
 
 <script>
+/* le menu se ferme quand on choisit, quand on touche ailleurs, ou avec Échap */
+(() => {
+  const m = document.querySelector('.menu');
+  document.addEventListener('pointerdown', (e) => { if (m.open && !m.contains(e.target)) m.open = false; });
+  m.addEventListener('click', (e) => { if (e.target.closest('a')) m.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
+})();
 /* filtre : une famille à la fois ; « Expérimental » et « Кириллица » montrent les polices expérimentales ou qui écrivent le russe, quelle que soit leur famille.
    Sous « Expérimental », une seconde rangée : six sous-catégories (data-sub). Recliquer sur celle qui est active revient à toutes les expérimentales */
 (() => {
