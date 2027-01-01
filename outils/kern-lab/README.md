@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo/logo-sombre.svg">
+  <img src="logo/logo-clair.svg" alt="Kern-Lab" width="520">
+</picture>
+
 # Kern Lab
 
 **Kern-Lab Pure Version.** Python, for experienced users and AI agents.
