@@ -21,6 +21,7 @@ import kern_lab as K
 import oeil
 import styles
 
+ESSAIS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "essai")  # rangées là par la fabrique
 MAISON = "maison"  # la House Recipe, sortie d'une dégustation à l'aveugle
 LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 CYRILLIQUE = "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя"
@@ -101,6 +102,16 @@ def accueille(octets, nom):
     except Exception as raison:
         fiche["refus"] = str(raison) or repr(raison)
     return fiche
+
+
+def essais():
+    """Les polices à goûter quand on n'a rien apporté."""
+    return sorted(os.listdir(ESSAIS))
+
+
+def essai(nom):
+    with open(os.path.join(ESSAIS, os.path.basename(nom)), "rb") as fichier:
+        return fichier.read(), dict(nom=nom)
 
 
 # ---------------------------------------------------------------------------

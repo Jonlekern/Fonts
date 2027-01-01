@@ -116,6 +116,8 @@ async function pose(liste) {
   if (S.m === "batch" && S.vue === "four") batch();
 }
 function range() { P.sort((a, b) => (a.f?.famille || a.nom).localeCompare(b.f?.famille || b.nom) || (a.f?.largeur || 5) - (b.f?.largeur || 5) || !!a.f?.italique - !!b.f?.italique || (a.f?.poids || 0) - (b.f?.poids || 0) || a.nom.localeCompare(b.nom)); cote(); }
+// Ses propres polices arrivent : celles du test laissent la place.
+function apporte(l) { if (!S.marche && P.some((p) => p.essai)) { P = P.filter((p) => !p.essai); S.p = P[0]?.id; S.lot = null; } return pose(l); }
 const titre = (p) => p.f ? `${p.f.famille} ${p.f.style}`.trim() : p.nom;
 const famille = (p) => P.filter((q) => q.f && !q.f.refus && q.f.famille === p.f.famille && q.f.italique === p.f.italique && q.f.largeur === p.f.largeur);
 const mots = (p) => (p.f.signes.includes("Ж") ? MOTS_RU : []).concat(MOTS).filter((m) => [...m].every((c) => p.f.signes.includes(c)));
@@ -178,7 +180,7 @@ function cote() {
   const l = $("#list"), c = $("[aria-current=true]", l); if (c && l.scrollWidth > l.clientWidth) l.scrollLeft = c.parentNode.offsetLeft - l.offsetLeft - 20;
 }
 function vide() {
-  $("#main").innerHTML = `<div class="p"><div class="drop"><h2>What's cooking?</h2><small>Dépose tes OTF et tes TTF ici, ou choisis-les. Tout se calcule dans ton appareil : tes polices ne partent nulle part.</small><button class="go" data-add>Add fonts</button>${SEUL ? "" : `<button class="gh" data-demo>Try with Escapement</button>`}</div></div>${charge.panne ? `<div class="p"><h3>The oven won't start</h3><small style="margin-top:6px">${h(charge.panne)}</small><small style="margin-top:6px">Il faut un navigateur à jour : Chrome, Edge, Firefox, ou Safari 16.4 et plus.</small></div>` : ""}`;
+  $("#main").innerHTML = `<div class="p"><div class="drop"><h2>What's cooking?</h2><small>Dépose tes OTF et tes TTF ici, ou choisis-les. Tout se calcule dans ton appareil : tes polices ne partent nulle part.</small><button class="go" data-add>Add fonts</button><button class="gh" data-test>Test with Overshoot</button><small>Une police du studio, sans son crénage : tu vois tout de suite ce que Kern-Lab en fait.</small></div></div>${charge.panne ? `<div class="p"><h3>The oven won't start</h3><small style="margin-top:6px">${h(charge.panne)}</small><small style="margin-top:6px">Il faut un navigateur à jour : Chrome, Edge, Firefox, ou Safari 16.4 et plus.</small></div>` : ""}`;
   $("#side").innerHTML = emporter();
 }
 let invite = null;
@@ -275,7 +277,7 @@ async function table() {
   <div class="p stack"><div class="tools"><div class="val"><small>${h(q.paire[0])} et ${h(q.paire[1])}, ${chef ? "ta valeur" : "la valeur"}</small><b class="num" id="v"></b></div><div class="rw"><svg class="rule" id="rule" viewBox="0 0 600 58" preserveAspectRatio="none"></svg></div><div class="pm"><button data-d="-5" aria-label="Serrer de 5"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="M2 8h12"/></svg></button><button data-d="5" aria-label="Desserrer de 5"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="2"><path d="M2 8h12M8 2v12"/></svg></button></div></div><small id="note"></small>
   <div class="acts"><button class="go" data-ok>Tastes good</button>${sœurs.length > 1 ? `<button class="gh" data-fam>Serve the whole family</button>` : ""}<button class="gh" data-reset>Start over</button></div><small>${suivent.length && nue(q.paire) === q.paire ? `Les accents suivent : ${h(suivent.join(", "))} bougent pareil.` : "Glisse la lettre dans le mot, la jauge, ou les flèches du clavier."}</small></div>
   ${sœurs.length > 1 ? `<div class="p"><div class="hd" style="margin-bottom:12px"><div><h3>The family</h3><small>La même paire dans ${sœurs.length} graisses. Rien ne bouge ailleurs tant que tu ne sers pas la famille.</small></div></div><div class="fam" id="fam"></div></div>` : ""}${chef ? "" : diner(p)}`;
-  $("#side").innerHTML = `<div class="p"><h3>${chef ? "Where to look" : "To taste"}</h3><small style="margin-bottom:10px">${vues} sur ${liste(p).length} ${chef ? "réglées" : "goûtées"}</small><div class="tick">${liste(p).map((x, i) => `<button data-i="${i}" aria-current="${i === S.i}">${mot(p, x.paire, (k) => val(p, k), { act: 0, marge: 30 }).s}<span>${h(x.paire)}<small>${h(x.pourquoi)}${x.avant != null && x.avant !== x.valeur ? `, avant ${sg(x.avant) || 0}` : ""}</small></span><span class="num ${p.vu[md()][x.paire] ? "done" : ""}">${p.vu[md()][x.paire] ? "Good" : sg(val(p, x.paire))}</span></button>`).join("")}</div></div><div class="p stack"><button class="go" data-prend>Takeaway, télécharger</button><small>${h(p.nom)}${Object.keys(p.ret[md()]).length ? `, avec ${des(Object.keys(p.ret[md()]).length, "retouche")}` : ""}. L'originale reste intacte.</small>${chef ? "" : `<button class="gh" data-vue="four">Back to the oven</button>`}</div>`;
+  $("#side").innerHTML = `<div class="p"><h3>${chef ? "Where to look" : "To taste"}</h3><small style="margin-bottom:10px">${vues} sur ${liste(p).length} ${chef ? "réglées" : "goûtées"}</small><div class="tick">${liste(p).map((x, i) => `<button data-i="${i}" aria-current="${i === S.i}">${mot(p, x.paire, (k) => val(p, k), { act: 0, marge: 30 }).s}<span>${h(x.paire)}<small>${h(x.pourquoi)}${x.avant != null && x.avant !== x.valeur ? `, avant ${sg(x.avant) || 0}` : ""}</small></span><span class="num ${p.vu[md()][x.paire] ? "done" : ""}">${p.vu[md()][x.paire] ? "Good" : sg(val(p, x.paire))}</span></button>`).join("")}</div></div><div class="p stack"><button class="go" data-prend>Takeaway, télécharger</button><small>${h(p.nom)}${Object.keys(p.ret[md()]).length ? `, avec ${des(Object.keys(p.ret[md()]).length, "retouche")}` : ""}. ${p.essai ? `Version d'essai, réduite à l'alphabet. <a href="https://jonlekern.github.io/Fonts/overshoot/">La vraie Overshoot est sur sa page</a>.` : "L'originale reste intacte."}</small>${chef ? "" : `<button class="gh" data-vue="four">Back to the oven</button>`}</div>`;
   vif(); blanc(p, q.paire).then(() => tour === S.tour && vif()); plus(p, tour);
 }
 // les lettres de la famille au complet, pour les dîners
@@ -460,7 +462,15 @@ function rend() {
 const GESTES = {
   add: () => $("#fichiers").click(), m: (v) => { S.m = v; S.i = 0; S.cru = false; if (v === "batch") S.vue = "four"; rend(); scrollTo(0, 0); },
   p: (v) => { S.p = +v; S.i = 0; rend(); }, ote: (v) => { P = P.filter((p) => p.id !== +v); S.lot = null; S.p = P[0]?.id; rend(); },
-  demo: async () => { toast("Je vais chercher Escapement."); try { const n = ["Gotthard", "Albula", "Bernina", "Rigi", "Pilatus"]; await pose(await Promise.all(n.map(async (x) => { const r = await fetch(`../escapement/fonts/otf/Escapement-${x}.otf`); if (!r.ok) throw 0; return new File([await r.arrayBuffer()], `Escapement-${x}.otf`); }))); } catch { toast("Escapement n'est pas joignable sans réseau. Pose une de tes polices."); } },
+  test: async () => {
+    if (!charge.pret) return toast("Le four chauffe, une petite seconde.");
+    const l = await Promise.all((await dis("essais", [], { rang: 0 })).map(async (n) => { const r = await demande("essai", [n], { rang: 0 }); return new File([r.octets], r.reste.nom); }));
+    if (P.length) return;
+    await pose(l);
+    for (const p of P) p.essai = true;
+    S.p = P.find((p) => p.nom.includes("Gale")).id; rend();
+    if (S.m === "batch") cuis(aCuire());
+  },
   sous: (v) => { S.sous = v === "1"; cote(); batch(); }, feu: (v) => { S.bruleurs = borne(S.bruleurs + +v, 1, FEUX); while (S.marche && ouvriers.filter((o) => !o.salle && !o.mort).length < S.bruleurs) embauche(false).catch((e) => toast(e.message)); batch(); distribue(); },
   cuis: () => cuis(aCuire().filter((p) => p.etat !== "cuite")), recuis: () => cuis(aCuire()), cuis1: () => { S.vue = "four"; S.m = "batch"; cuis([ici()]).then(() => { S.vue = "table"; rend(); }); },
   stop: () => { S.stop = true; for (const d of file.splice(0).filter((d) => d.four ? (d.non(new Error("stop")), false) : true)) file.push(d); for (const o of [...ouvriers]) if (o.occupe && o.four && o.pret) eteins(o, "stop"); },
@@ -485,7 +495,7 @@ document.addEventListener("click", (e) => {
   for (const k in b.dataset) if (GESTES[k]) { Promise.resolve(GESTES[k](b.dataset[k])).catch((x) => toast(`Ça a raté : ${x.message}`)); return; }
 });
 document.addEventListener("submit", (e) => { e.preventDefault(); const p = ici(), t = [...new FormData(e.target).get("mot")].filter((c) => p.f.signes.includes(c)).join(""); if (t.length < 2) return toast("Il faut au moins deux signes que la police possède."); const q = t.slice(0, 2); liste(p).push({ paire: q, mot: t, place: 0, pourquoi: "Ton mot" }); S.i = liste(p).length - 1; table(); });
-document.addEventListener("change", (e) => { const d = e.target.dataset; if (e.target.id === "fichiers") { pose(e.target.files); e.target.value = ""; } if ("recette" in d) { S.ordre = ORDRE0(e.target.value); batch(); } if ("sauce" in d) { S.sauce = +e.target.value || null; rend(); } });
+document.addEventListener("change", (e) => { const d = e.target.dataset; if (e.target.id === "fichiers") { apporte([...e.target.files]); e.target.value = ""; } if ("recette" in d) { S.ordre = ORDRE0(e.target.value); batch(); } if ("sauce" in d) { S.sauce = +e.target.value || null; rend(); } });
 document.addEventListener("input", (e) => {
   const k = e.target.dataset.k, p = ici();
   if (k) { S.ordre[k] = k === "plafond" && +e.target.value >= 200 ? null : +e.target.value; $(`[data-o="${k}"]`).textContent = k === "plafond" ? chaud(e.target.value) : e.target.value; goute(p, essai(p, S.mot)); }
@@ -506,8 +516,8 @@ document.addEventListener("keydown", (e) => {
   if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (S.m === "blind" && B && !B.fin && /^[ab]$/i.test(e.key)) return choisit(e.key.toLowerCase());
   if ($("#stage") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); GESTES.d((e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 10 : 1)); }
 });
-for (const x of ["dragover", "dragleave", "drop"]) document.addEventListener(x, (e) => { e.preventDefault(); $(".app").classList.toggle("sur", x === "dragover"); if (x === "drop" && e.dataTransfer.files.length) pose(e.dataTransfer.files); });
-addEventListener("beforeunload", (e) => { if (S.marche || P.some((p) => !p.rendue && (p.etat === "cuite" || Object.keys(p.ret.chef).length))) e.preventDefault(); });
+for (const x of ["dragover", "dragleave", "drop"]) document.addEventListener(x, (e) => { e.preventDefault(); $(".app").classList.toggle("sur", x === "dragover"); if (x === "drop" && e.dataTransfer.files.length) apporte([...e.dataTransfer.files]); });
+addEventListener("beforeunload", (e) => { if (S.marche || P.some((p) => !p.rendue && !p.essai && (p.etat === "cuite" || Object.keys(p.ret.chef).length))) e.preventDefault(); });
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); invite = e; if (!P.length) rend(); });
 
 S.maison = garde.lis("maison"); const H = location.hash.slice(1); if (["recipe", "chef", "blind", "critic"].includes(H)) S.m = H;

@@ -11,6 +11,10 @@ La cuisine de [Kern-Lab](../outils/kern-lab/), avec une salle : on pose ses poli
 
 Il faut un navigateur à jour : Chrome, Edge, Firefox, ou Safari 16.4 et plus.
 
+## Essayer sans apporter de police
+
+Le bouton *Test with Overshoot* pose cinq graisses d'Overshoot et les crène. Ce sont des versions d'essai : l'alphabet seulement, et sans leur crénage, pour qu'on voie ce que Kern-Lab en fait. Elles laissent la place dès qu'on pose ses propres polices. Overshoot garde [sa licence](../overshoot/LICENCE.txt).
+
 ## Les modes
 
 | Mode | Ce qu'il fait |

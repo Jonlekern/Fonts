@@ -297,3 +297,26 @@ def test_tout_se_dit_en_json(pilatus, cuite):
               cuisine.apercu(pilatus, "AV", {"id": "special"}), cuite[1], cuisine.critique(pilatus),
               cuisine.a_gouter(pilatus, cuite[0], ["AVOCAT"]), cuisine.ou_regarder(pilatus, ["AVOCAT"])):
         json.dumps(x, allow_nan=False)
+
+
+# --- la police d'essai -----------------------------------------------------
+def test_la_police_d_essai_arrive_crue_et_se_cuit(tmp_path, monkeypatch):
+    """Overshoot, sans son crénage : sinon on goûterait un plat déjà cuit par Kern-Lab."""
+    import fabrique
+    for nom, octets in fabrique.essais().items():
+        (tmp_path / nom).write_bytes(octets)
+    monkeypatch.setattr(cuisine, "ESSAIS", str(tmp_path))
+    graisses = [cuisine.essai(nom) for nom in cuisine.essais()]
+    assert len(graisses) == 5
+    fiches = [cuisine.accueille(octets, reste["nom"]) for octets, reste in graisses]
+    assert all(f["famille"] == "Overshoot" and f["refus"] is None and f["paires"] == 0 for f in fiches)
+    assert len({f["poids"] for f in fiches}) == 5 and "Gale" in {f["style"] for f in fiches}
+    octets, reste = next(g for g, f in zip(graisses, fiches) if f["style"] == "Gale")
+    cuite, note = cuisine.cuit(octets, reste["nom"], dict(id="special"), None, None)
+    assert note["refus"] is None and cuisine.crenage(cuite, None)["AV"] < -50
+
+
+def test_deux_fabrications_donnent_la_meme_police_d_essai():
+    """Sinon chaque fabrique changerait le paquet, et alourdirait le dépôt pour rien."""
+    import fabrique
+    assert fabrique.essais() == fabrique.essais()

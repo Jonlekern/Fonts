@@ -86,6 +86,7 @@ def outil():
         if style.endswith(".json"):
             fichiers[f"outils/kern-lab/styles/{style}"] = lis(PURE, "styles", style)
     fichiers["cuisine.py"] = lis(ICI, "cuisine.py")
+    fichiers.update({f"essai/{nom}": octets for nom, octets in essais().items()})
     return fichiers
 
 
@@ -107,6 +108,7 @@ def licences():
         + "Pour changer l'un d'eux, GEOS compris : remplacer son fichier, puis lancer source/fabrique.py.\n"]
     ajoute = lambda titre, texte: textes.append(f"{'=' * 78}\n{titre}\n{'=' * 78}\n\n{texte.strip()}\n")  # noqa: E731
     ajoute("Kern Lab", lis(PURE, "LICENCE.txt", mode="r"))
+    ajoute("Overshoot, la police d'essai, réduite à l'alphabet et sans son crénage", lis(DEPOT, "overshoot", "LICENCE.txt", mode="r"))
     for nom in sorted(os.listdir(os.path.join(ICI, "licences"))):
         ajoute(nom.removesuffix(".txt"), lis(ICI, "licences", nom, mode="r"))
     for roue in sorted(nom for nom in MOTEUR if nom.endswith(".whl")):
@@ -123,9 +125,29 @@ def paquet(fichiers):
     return gzip.compress(struct.pack("<I", len(liste)) + liste + b"".join(fichiers.values()), 9, mtime=0)
 
 
+def essais():
+    """Overshoot, la police du bouton « Test » : cinq graisses, l'alphabet, les
+    chiffres et les accents du français. Sans son crénage, qui vient déjà de
+    Kern-Lab : on la goûte crue, puis cuite. Elle garde sa licence."""
+    polices = {}
+    for graisse in ("LightAir", "GentleBreeze", "FreshBreeze", "Gale", "Storm"):
+        fonte = TTFont(os.path.join(DEPOT, "overshoot", "fonts", "otf", f"Overshoot-{graisse}.otf"), recalcTimestamp=False)
+        choix = subset.Options()
+        choix.layout_features, choix.name_IDs, choix.notdef_outline = [], ["*"], True
+        coupe = subset.Subsetter(choix)
+        coupe.populate(text="".join(map(chr, range(32, 127))) + "ÀÂÇÈÉÊËÎÏÔÙÛÜàâçèéêëîïôùûüŒœ’‘“”«»–—…")
+        coupe.subset(fonte)
+        if "GPOS" in fonte:  # vidée de son crénage, mais Kern-Lab croirait à des accents positionnés
+            del fonte["GPOS"]
+        sortie = io.BytesIO()
+        fonte.save(sortie)
+        polices[f"Overshoot-{graisse}.otf"] = sortie.getvalue()
+    return polices
+
+
 def police(graisse):
     """La police de la page, Escapement, réduite aux signes du français."""
-    fonte = TTFont(os.path.join(DEPOT, "escapement", "fonts", "otf", f"Escapement-{graisse}.otf"))
+    fonte = TTFont(os.path.join(DEPOT, "escapement", "fonts", "otf", f"Escapement-{graisse}.otf"), recalcTimestamp=False)
     choix = subset.Options()
     choix.flavor, choix.layout_features = "woff2", ["kern", "tnum", "mark", "ccmp"]
     coupe = subset.Subsetter(choix)

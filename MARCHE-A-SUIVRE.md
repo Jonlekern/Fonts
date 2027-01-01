@@ -110,7 +110,7 @@ Pour une police faite pour écrire le russe (comme ШКВАЛ) :
 Kern-Lab existe en deux : **la version pure** (`outils/kern-lab/`, en Python) et **la page** (`kern-lab/`), qui en embarque une copie exacte. On ne touche pas à la version pure pour arranger la page. Dans l'autre sens, **chaque changement de la version pure demande de refabriquer la page**, sinon elle garde l'ancien crénage sans rien dire.
 
 1. On change ce qu'il faut : la version pure, ou la page dans `kern-lab/source/`. Jamais `kern-lab/index.html` ni les `.bin` : ils sont fabriqués.
-2. `python3 kern-lab/source/fabrique.py` : refait la page, les paquets, les icônes et les licences. La fabrique prend aussi `outils/stay_away.py`, `outils/something_in_the_way.py`, le logo et Escapement : si l'un d'eux change, on relance.
+2. `python3 kern-lab/source/fabrique.py` : refait la page, les paquets, les icônes et les licences. La fabrique prend aussi `outils/stay_away.py`, `outils/something_in_the_way.py`, le logo, Escapement (le texte de la page) et Overshoot (le bouton *Test*) : si l'un d'eux change, on relance.
 3. `python3 -m pytest kern-lab/source/tests -n 4` : le pont entre la page et la version pure.
 4. `python3 kern-lab/source/tests/navigateur/essaie.py` : la vraie page, sur ordi, hors ligne, en fichier unique et à la taille d'un téléphone, puis comparée à la version pure. Pas un seul RATÉ.
 5. On montre à Johnny, puis « Pousse ». On commite tout `kern-lab/`, anciens `.bin` supprimés compris (leur nom change avec leur contenu).
