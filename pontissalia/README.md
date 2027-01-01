@@ -36,7 +36,7 @@ Dans la plupart des logiciels, chaque degré s'affiche comme une police à part 
 
 ## L'herbier
 
-**Pontissalia Herbier** est une deuxième police : une lettre, une plante. Les minuscules et les lettres accentuées donnent la plante de leur capitale. Il n'y a ni chiffres ni ponctuation.
+**Pontissalia Herbier** est une deuxième police : une lettre, une plante. Les minuscules et les lettres accentuées donnent la plante de leur capitale. Il y a aussi le verre et la bouteille de Pontissalia, mais ni chiffres ni ponctuation.
 
 Chaque plante est redessinée d'après une vraie gravure de livre de botanique, avec les règles de Pontissalia : le pied évasé, le poids en bas, un filet de papier entre deux brins. Aucune gravure n'est recopiée.
 

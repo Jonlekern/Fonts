@@ -1,9 +1,11 @@
 """Les contrôles de l'herbier : python3 -m pytest source/tests/test_herbier.py  (sur la police fabriquée)"""
-import os, sys, string
+import os, re, sys, string
 from concurrent.futures import ProcessPoolExecutor
-import pytest, uharfbuzz as hb
+import numpy as np, pytest, uharfbuzz as hb
 from fontTools.ttLib import TTFont
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.svgLib.path import parse_path
 from shapely.geometry import Polygon
 from shapely.affinity import translate
 from shapely.strtree import STRtree
@@ -42,7 +44,21 @@ M = {c: list(getattr(E[c], 'geoms', [E[c]])) for c in L}
 def avance(t): b = hb.Buffer(); b.add_str(t); b.guess_segment_properties(); hb.shape(HB, b); return [p.x_advance/Q for p in b.glyph_positions]
 
 def test_lettres(): assert all(CM[ord(c)] == c == CM[ord(c.lower())] for c in L) and all(CM[ord(a)] == b for a, b in zip('àéîöçñøłßŒÆÉȘẞ', 'AEIOCNOLSOAESS'))
-def test_rien_d_autre(): assert set(F.getGlyphOrder()) <= {'.notdef', 'space', 'uni00A0', 'uni202F', *L} and not any(ord(c) in CM for c in '0123456789.,!?×')
+def test_rien_d_autre(): assert set(F.getGlyphOrder()) <= {'.notdef', 'space', 'uni00A0', 'uni202F', 'verre', 'bouteille', *L} and not any(ord(c) in CM for c in '0123456789.,!?×')
+def test_emoji():
+    """le verre et la bouteille sont dans la police, avec ou sans le signe « en couleur » : le téléphone ne met jamais les siens"""
+    for c, n in (('🍷', 'verre'), ('🍾', 'bouteille')):
+        for v in ('', '\ufe0e', '\ufe0f'):
+            b = hb.Buffer(); b.add_str(c+v); b.guess_segment_properties(); hb.shape(HB, b); assert [F.getGlyphName(i.codepoint) for i in b.glyph_infos] == [n]
+        assert F['glyf'][n].yMin == 0 and F['glyf'][n].yMax > 700*Q
+def test_page_sans_emoji():
+    """sur la page, les deux signes sont des dessins : les seuls caractères sont ceux qu'on copie, invisibles sous leur dessin"""
+    t = open(os.path.join(ICI, '..', '..', 'index.html'), encoding='utf-8').read()
+    for c, n in (('🍷', 'verre'), ('🍾', 'bouteille')):
+        assert t.count(c) == 1 == t.count(f'<b class="copie"><i>{c}\ufe0e</i><svg class="signe"') and t.count(f'<use href="#{n}-700"/>') == 4
+        for s, w in (('45', 300), ('55', 400), ('68', 700), ('74', 900)):
+            P = TTFont(os.path.join(ICI, '..', '..', 'fonts', 'ttf', f'Pontissalia-{s}.ttf')); k = P['head'].unitsPerEm/1000; g = P['glyf'][n]; m = re.search(rf'<symbol id="{n}-{w}" viewBox="(\S+) -1000 (\S+) 1000"><path d="([^"]+)"', t); q = BoundsPen(None); parse_path(m[3], q); x0 = float(m[1]); b = q.bounds
+            assert np.allclose((b[0]-x0, -b[3], b[2]-x0, -b[1], float(m[2])), (g.xMin/k, g.yMin/k, g.xMax/k, g.yMax/k, P['hmtx'][n][0]/k), atol=.6)
 def test_toutes_differentes(): assert len({(len(C[c]), round(E[c].area)) for c in L}) == 26
 @toutes
 def test_debout(c): x0, y0, x1, y1 = E[c].bounds; assert abs(y0) < .3 and 975 < y1 < 1030 and 490 < x1-x0 < 860                # les pieds au sol, toutes à la même hauteur
