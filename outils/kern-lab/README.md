@@ -34,15 +34,15 @@ python3 outils/kern-lab/kern_lab.py --vers essai/ ma-police.otf
 ```
 LastCall-Argon.otf
   glyphes jugés : 273 (dont 0 sans code)
-  habitudes imitées : minutie 50, vigueur 50 : 19 % des paires, ampleur 0.052, 33 % du creux
-  paires crénées : 46863 avant, 12665 après (17.0 % des paires jugées)
-  avant → après : AV -95 → -80  To -95 → -95  Ty -95 → -70  LT -110 → -100  r. -105 → -80  f) 15 → 0  ’a -50 → -30  L’ -15 → -75  F, -105 → -75  Va -65 → -65  Te -95 → -95  P. -105 → -95  y, -100 → -55  Yo -95 → -90  «A -40 → 0
-  la paire la plus serrée : -110
-  garde-fous, apostrophes : 86 paires desserrées
-  garde-fous, collisions : 59 paires desserrées
+  habitudes imitées : minutie 50, vigueur 50 : 19 % des paires, ampleur 0.052, 37 % du creux
+  paires crénées : 46863 avant, 11893 après (16.0 % des paires jugées)
+  avant → après : AV -95 → -90  To -95 → -100  Ty -95 → -65  LT -110 → -100  r. -105 → -75  f) 15 → 0  ’a -50 → -30  L’ -15 → -60  F, -105 → -70  Va -65 → -70  Te -95 → -100  P. -105 → -95  y, -100 → -50  Yo -95 → -95  «A -40 → 0
+  la paire la plus serrée : -115
+  garde-fous, apostrophes : 88 paires desserrées
+  garde-fous, collisions : 54 paires desserrées
   paires écartées parce qu'elles se cognaient : 135, dont 135 à cause d'un accent
   écarts de l'ancien crénage gardés : 32 paires (sans eux, leurs encres se rapprochaient trop)
-  fichier : 129 ko
+  fichier : 126 ko
 ```
 
 Les valeurs sont en millièmes de cadratin : en corps 100, un millième vaut un dixième de point.
@@ -57,7 +57,7 @@ Compter moins d'une minute pour une police de 270 signes, et quelques minutes po
 | `--styles` | Montre les styles connus et s'arrête là. |
 | `--minutie 50` | La part des paires crénées. 50 : réglé comme le maître médian, qui crène 19 % des paires. 75 : comme un maître minutieux. 25 : comme un maître sobre. |
 | `--vigueur 50` | L'ampleur des valeurs, sur la même échelle. |
-| `--profondeur 50` | La part du creux que prend le crénage là où le dessin est creux : sous la barre d'un T, contre un V, après un F. 50 : un tiers du creux, comme le maître médian. 90 : plus de la moitié. Sans ce réglage, la profondeur suit `--vigueur`. |
+| `--profondeur 50` | La part du creux que prend le crénage là où le dessin est creux : sous la barre d'un T, contre un V, après un F. 50 : 37 % du creux, comme le maître médian. 90 : 57 %. Sans ce réglage, la profondeur suit `--vigueur`. |
 | `--plafond 110` | Aucune paire n'est serrée de plus de 110 millièmes. |
 | `--comme-avant` | Reprend les habitudes du crénage que la police porte déjà : sa part de paires crénées, son ampleur, sa profondeur. Ne serre jamais plus que lui, et ne crène jamais plus de paires que lui. |
 | `--comme POLICE` | La même chose, mais la leçon vient d'une autre police : une autre graisse de la même famille, déjà crénée. |
@@ -89,27 +89,27 @@ Cinq styles sont livrés. Ils viennent du crénage des maîtres et de lui seul :
 
 | Style | Les maîtres qu'il imite | Paires crénées | Ampleur | Part du creux |
 | --- | --- | --- | --- | --- |
-| *(sans style)* | le maître médian | 19 % | 0,052 | 33 % |
-| `sobre` | peu de paires, peu de creux (167 polices) | 13 % | 0,052 | 26 % |
-| `minutieux` | beaucoup de paires, de petites valeurs, peu de creux (186) | 29 % | 0,042 | 26 % |
-| `franc` | peu de paires, de grandes valeurs, du fond (186) | 11 % | 0,076 | 45 % |
-| `genereux` | beaucoup de paires, du fond (167) | 32 % | 0,051 | 45 % |
-| `profond` | ceux qui prennent le plus de creux (142) | 19 % | 0,068 | 57 % |
+| *(sans style)* | le maître médian | 19 % | 0,052 | 37 % |
+| `sobre` | peu de paires, peu de creux (169 polices) | 13 % | 0,052 | 29 % |
+| `minutieux` | beaucoup de paires, de petites valeurs, peu de creux (184) | 30 % | 0,042 | 29 % |
+| `franc` | peu de paires, de grandes valeurs, du fond (184) | 10 % | 0,077 | 47 % |
+| `genereux` | beaucoup de paires, du fond (169) | 31 % | 0,051 | 46 % |
+| `profond` | ceux qui prennent le plus de creux (142) | 18 % | 0,071 | 57 % |
 
 ![Kinovar Stroka et Last Call Argon : sans crénage, Kern Lab sans réglage, puis les styles sobre, minutieux, franc, généreux et profond](images/styles.png)
 
 *Deux polices du studio, sur des copies : sans crénage, Kern Lab sans réglage, puis les cinq styles.*
 
-**L'œil rend ces manières en plus sage.** Ses valeurs sont des moyennes : il crène moins de paires que le maître qu'on lui demande d'imiter, et il ne prend qu'une partie du fond qu'on lui demande. Voici ce qu'il rend sur 130 polices de maîtres qu'il n'avait jamais vues, quand on donne le même style à toutes. Ce sont des médianes ; leurs dessinateurs, eux, crènent 18 % des paires et prennent 37 % du creux. Les styles de cette mesure sont tirés des 578 autres polices : à peu de chose près, ceux du tableau du dessus.
+**L'œil rend ces manières en plus sage.** Ses valeurs sont des moyennes : il crène moins de paires que le maître qu'on lui demande d'imiter, et il ne prend qu'une partie du fond qu'on lui demande. Voici ce qu'il rend sur 130 polices de maîtres qu'il n'avait jamais vues, quand on donne le même style à toutes. Ce sont des médianes ; leurs dessinateurs, eux, crènent 18 % des paires et prennent 38 % du creux. Les styles de cette mesure sont tirés des 578 autres polices : à peu de chose près, ceux du tableau du dessus.
 
 | Style | Paires crénées | Ampleur | Part du creux |
 | --- | --- | --- | --- |
-| *(sans style)* | 11 % | 0,064 | 30 % |
-| `sobre` | 7 % | 0,056 | 23 % |
-| `minutieux` | 13 % | 0,062 | 29 % |
-| `franc` | 10 % | 0,067 | 32 % |
-| `genereux` | 20 % | 0,071 | 36 % |
-| `profond` | 15 % | 0,075 | 38 % |
+| *(sans style)* | 10,8 % | 0,064 | 31 % |
+| `sobre` | 7,4 % | 0,055 | 25 % |
+| `minutieux` | 13,5 % | 0,061 | 30 % |
+| `franc` | 8,8 % | 0,065 | 32 % |
+| `genereux` | 19,1 % | 0,072 | 39 % |
+| `profond` | 13,9 % | 0,074 | 39 % |
 
 Les styles se distinguent, dans le bon sens, mais moins que les maîtres entre eux. `sobre` allège. `genereux` et `profond` creusent, et crènent plus de paires. `franc` et `minutieux` restent près du crénage sans réglage.
 
@@ -122,9 +122,9 @@ Les styles se distinguent, dans le bon sens, mais moins que les maîtres entre e
 ```
 {
   "en_bref": "peu de paires, de grandes valeurs, du fond",
-  "part": 0.109,
-  "ampleur": 0.076,
-  "profondeur": 0.449
+  "part": 0.105,
+  "ampleur": 0.077,
+  "profondeur": 0.469
 }
 ```
 
@@ -149,8 +149,8 @@ Les mesures sont dans [Ce que valent les styles](#ce-que-valent-les-styles).
 
 ## Ce qu'il fait, dans l'ordre
 
-1. **Il regarde** (`oeil.py`). Chaque signe est coupé en 38 bandes horizontales, calées sur la police : 8 sous la ligne de base, 16 dans la hauteur d'x, 8 jusqu'à la hauteur des capitales, 6 au-dessus. Dans chaque bande, il note où s'arrête l'encre, à gauche et à droite. Une italique est redressée d'abord. Tout est compté en hauteurs d'x, et les blancs à partir du blanc entre deux fûts de « n » : un Thin et un Black se lisent pareil.
-2. **Il juge** (`modele.py`). Pour chaque paire, 164 nombres décrivent ce que l'œil voit : le blanc bande par bande, les deux flancs, la casse, le contraste et la graisse de la police. S'y ajoute le **creux** de la paire : le blanc qu'elle a en trop par rapport à deux fûts, nul entre deux n, grand sous la barre d'un T. Trois forêts d'arbres de décision répondent à trois questions : « de combien un maître crénerait-il ? », « la crénerait-il ? », « s'il la crène, de combien ? ». Devant un creux, elles ne répondent pas en millièmes mais en parts du creux. Le crénage est la moyenne de la première réponse et du produit des deux autres.
+1. **Il regarde** (`oeil.py`). Chaque signe est coupé en 38 bandes horizontales, calées sur la police : 8 sous la ligne de base, 16 dans la hauteur d'x, 8 jusqu'à la hauteur des capitales, 6 au-dessus. Dans chaque bande, il note où s'arrête l'encre, à gauche et à droite. Une italique est redressée d'abord. Tout est compté en hauteurs d'x, et les blancs à partir de l'approche de la police, lue casse par casse : le blanc entre les fûts de deux « n » pour les minuscules, les chiffres et la ponctuation ; le blanc que les capitales droites (H, I, N, E…) laissent de chaque côté de leurs fûts pour les capitales. Un Thin et un Black se lisent pareil ; une police dont les capitales sont plus lâches ou plus serrées que les minuscules aussi (voir [Le rythme, casse par casse](#le-rythme-casse-par-casse)). Au passage, il prend neuf mesures de la police : quand l'une sort de ce qu'il a vu chez les maîtres, le compte rendu le dit (voir [Quand un dessin sort de ce que l'œil a appris](#quand-un-dessin-sort-de-ce-que-lœil-a-appris)).
+2. **Il juge** (`modele.py`). Pour chaque paire, 164 nombres décrivent ce que l'œil voit : le blanc bande par bande, les deux flancs, la casse, le contraste et la graisse de la police. S'y ajoute le **creux** de la paire : le blanc qu'elle a en trop par rapport à deux fûts, nul entre deux n comme entre deux H, grand sous la barre d'un T. Trois forêts d'arbres de décision répondent à trois questions : « de combien un maître crénerait-il ? », « la crénerait-il ? », « s'il la crène, de combien ? ». Devant un creux, elles ne répondent pas en millièmes mais en parts du creux. Le crénage est la moyenne de la première réponse et du produit des deux autres.
 3. **Il met au propre.** Deux signes au même flanc reçoivent le même crénage (o, c, e). Une lettre accentuée suit sa lettre nue quand l'accent ne change rien au flanc (é suit e ; ï garde son propre jugement, son tréma déborde). Les chiffres tabulaires restent en colonnes. Un rapprochement ne dépasse jamais la moitié de la chasse du plus étroit des deux signes (les quatre cinquièmes quand on imite un dessinateur très profond). Rien sous 12 millièmes, le reste arrondi à 5. Avec `--comme-avant` ou `--comme`, deux bornes de plus, pour chaque sorte de paires (capitale et minuscule, ponctuation et capitale…) : aucune valeur n'est plus serrée que la plus serrée du crénage qu'on imite, et l'on ne crène pas plus de paires que lui. S'il y en a trop, les plus petites valeurs retournent à zéro. Un plafond donné avec `--plafond`, ou porté par le style, borne toutes les paires de la même façon.
 4. **Il passe les deux garde-fous du studio.** `outils/something_in_the_way.py` et `outils/stay_away.py` existaient avant lui : ce sont les règles de LaFleurStudio. Ils mesurent l'encre en deux dimensions et desserrent ce que le crénage a trop rapproché, autour des apostrophes (« l’atelier ») et partout où deux encres se frôlent (« peut-être »). Autour de l'apostrophe, ils sont plus prudents que les maîtres, exprès ; `--sans-garde-fous` les saute.
 5. **Il desserre ce qu'il a lui-même trop rapproché.** Les deux garde-fous ne regardent que les signes qu'on peut taper. Une variante de dessin (`ss01`, `swsh`…) n'a pas de code : l'outil la crène comme les autres, et eux ne la voient pas. Hors de ce dépôt, ils ne sont pas là du tout. L'outil reprend donc la règle de `stay_away.py` pour tous les signes qu'il juge : quand un rapprochement laisse entre deux encres moins d'un cinquième du blanc entre deux n (6 millièmes au moins, 20 au plus), il le desserre, cran par cran, jusqu'au double de cette mesure, sans dépasser le blanc de la police sans crénage. Il n'écarte pas : au pire, la paire revient à zéro. Le compte rendu dit combien de paires sont dans ce cas, et combien avec une variante de dessin.
@@ -188,7 +188,7 @@ Le crénage est lu comme un logiciel le lirait : on compose chaque paire avec Ha
 | Paires crénées par leur dessinateur | 1,4 million (19 %) |
 | Exemples d'entraînement | **2,88 millions** : toutes les paires crénées, et une paire non crénée sur quatre |
 
-Les polices des maîtres ne sont pas dans ce dépôt, et aucune de leurs valeurs non plus : `modele.npz` (0,9 Mo) ne contient que des arbres de décision.
+Les polices des maîtres ne sont pas dans ce dépôt, et aucune de leurs valeurs non plus : `modele.npz` (1,3 Mo) ne contient que des arbres de décision.
 
 L'œil n'a rien appris des polices du studio : aucune n'est dans la liste. Elles n'ont servi qu'à essayer l'outil.
 
@@ -196,8 +196,8 @@ L'œil n'a rien appris des polices du studio : aucune n'est dans la liste. Elles
 
 1. **Chaque police pèse autant qu'une autre**, quel que soit le nombre de paires que son dessinateur a crénées.
 2. **Un zéro n'est pas toujours un jugement.** Quatre polices sur dix n'ont aucun crénage entre une minuscule et une capitale : personne n'a regardé « aT ». On range donc les paires en 16 blocs (minuscule, capitale, chiffre ou ponctuation, pour chacun des deux signes) et, police par police, on ne retient que les blocs que le dessinateur a travaillés.
-3. **Les maîtres n'ont pas les mêmes habitudes.** L'un crène 7 % des paires, l'autre 37 % ; l'un prend un cinquième du creux sous la barre d'un T, l'autre le creux entier. L'œil reçoit ces trois habitudes (la part des paires crénées, l'ampleur moyenne, la part du creux) comme trois réglages. À l'usage, c'est nous qui les choisissons : ce sont `--minutie`, `--vigueur` et `--profondeur`.
-4. **Le creux pour unité.** Devant un creux, les forêts n'apprennent pas des millièmes mais la part du creux que le maître a prise. Chez eux elle ne bouge presque pas : un tiers, que le creux fasse 0,1 ou 0,5 hauteur d'x. C'est ce qui permet à l'œil de créner profond quand le dessin est profond (voir [Les crénages profonds](#les-crénages-profonds)).
+3. **Les maîtres n'ont pas les mêmes habitudes.** L'un crène 7 % des paires, l'autre 37 % ; l'un prend un cinquième du creux sous la barre d'un T, l'autre neuf dixièmes. L'œil reçoit ces trois habitudes (la part des paires crénées, l'ampleur moyenne, la part du creux) comme trois réglages. À l'usage, c'est nous qui les choisissons : ce sont `--minutie`, `--vigueur` et `--profondeur`.
+4. **Le creux pour unité.** Devant un creux, les forêts n'apprennent pas des millièmes mais la part du creux que le maître a prise. Chez eux elle bouge peu : de 30 à 38 %, que le creux fasse 0,15 ou 0,5 hauteur d'x. C'est ce qui permet à l'œil de créner profond quand le dessin est profond (voir [Les crénages profonds](#les-crénages-profonds)).
 
 ### Les essais
 
@@ -222,7 +222,7 @@ Ce qu'on en a tiré :
 - Donner à l'œil **le nom des lettres** ne rapporte presque rien. Il reste donc aveugle aux noms : il juge un alphabet qu'il n'a jamais vu comme les autres, et une lettre mal nommée ne le trompe pas.
 - Des arbres deux ou quatre fois plus gros ne font pas mieux. Le réseau de neurones fait moins bien seul et n'ajoute presque rien aux forêts : on ne l'a pas gardé.
 
-Ces essais ont été faits avant les trois corrections qui suivent, et avant que l'œil apprenne à créner profond. Les mesures définitives sont dans [Ce que ça vaut](#ce-que-ça-vaut).
+Ces essais ont été faits avant les trois corrections qui suivent, avant que l'œil apprenne à créner profond, et avant qu'il lise le rythme casse par casse. Les mesures définitives sont dans [Ce que ça vaut](#ce-que-ça-vaut).
 
 ### Trois erreurs de lecture trouvées en route
 
@@ -244,24 +244,28 @@ On a donc relevé, dans les 708 polices, toutes les paires dont l'encre se touch
 
 | Paire | Polices où elle se touche | Dessinateurs qui l'écartent | La forêt l'écarte |
 | --- | --- | --- | --- |
-| fh | 158 | 24 | 3 |
+| fh | 158 | 24 | 1 |
 | fl | 159 | 25 | 5 |
-| fk | 160 | 25 | 4 |
+| fk | 160 | 25 | 1 |
 | fb | 168 | 27 | 3 |
-| KA | 177 | 12 | 0 |
-| f) | 188 | 140 | 169 |
-| (j | 211 | 142 | 176 |
-| fT | 143 | 74 | 100 |
-| f’ | 129 | 102 | 123 |
-| f? | 122 | 73 | 105 |
+| KA | 177 | 12 | 1 |
+| f) | 188 | 140 | 168 |
+| (j | 211 | 142 | 186 |
+| fT | 143 | 74 | 106 |
+| f’ | 129 | 102 | 121 |
+| f? | 122 | 73 | 99 |
 
-Sur l'ensemble : 55 % des paires qu'elle propose d'écarter l'ont été par le dessinateur, et elle retrouve 31 % de celles qu'il a écartées (68 % et 42 % quand on lui donne ses habitudes). Elle se trompe encore, mais du bon côté : elle laisse les fusions voulues.
+Sur l'ensemble : 57 % des paires qu'elle propose d'écarter l'ont été par le dessinateur, et elle retrouve 31 % de celles qu'il a écartées (68 % et 43 % quand on lui donne ses habitudes). Elle se trompe encore, mais du bon côté : elle laisse les fusions voulues.
+
+**Six forêts plutôt qu'une.** Sur ces paires, les maîtres ne sont pas d'accord entre eux, et une forêt seule tranche les cas limites au hasard de son tirage. On en a entraîné douze, qui ne diffèrent que par ce tirage. Deux d'entre elles ne sont pas du même avis sur 3 % des paires ; une paire sur onze change de camp au moins une fois. « fh », « fl », « fk » et « fb » sont écartés de 4 à 24 fois selon la forêt, et presque jamais là où un dessinateur l'avait fait. La quatrième forêt est donc la moyenne de six : c'est elle que montre le tableau. Deux moyennes de six ne se contredisent plus que sur 1,4 % des paires. Ce qu'elles écartent l'a été par le dessinateur 57 fois sur 100 ; pour une forêt seule, c'est 55 à 57,5 fois selon le tirage. Un cas limite reste un cas limite : une moyenne le tranche toujours pareil, pas forcément bien.
 
 ![Newsreader et DM Serif Display : « fh » reste fondu, « f) », « (j » et « fT » sont écartés](images/se-cognent.png)
 
 *Deux familles jamais vues. « Kaufhaus » et « aufhören » restent fondus ; « f) », « (j » et « fT » sont écartés, comme chez leur dessinateur.*
 
 Quand un maître écarte, il rend à peu près le blanc que l'outil rend. « fT » dans Newsreader, en romain normal et en gras : l'outil calcule qu'il faut +110 et +115 ; le dessinateur a posé +108 et +118. Dans le maigre et l'italique de la même famille, le dessinateur écarte aussi (+80, +104) et l'outil non : la forêt n'y voit qu'un maître sur trois écarter.
+
+**Ce qu'elle écarte encore à tort.** Sur les cinq lots, « fh », « fl », « fk » et « fb » se touchent 645 fois. La moyenne de six forêts les écarte 10 fois, jamais là où le dessinateur l'avait fait ; la forêt seule qu'on avait d'abord gardée, 21 fois. Ces dix fois sont toutes dans le premier lot, dans cinq familles à empattements (Crimson Text, DM Serif Display, DM Serif Text, Newsreader, Rosario), pour un avis de 0,51 à 0,67 quand le seuil est à 0,5. Dans DM Serif Display, « fl » reçoit +85 : « Kaufleute » y serait coupé en deux. Dans le gras de Newsreader, « fl » et « fb » reçoivent +120.
 
 **Les accents qui cognent.** Pour eux, la forêt ne suffit pas. Les maîtres n'ont été lus qu'avec les accents du français, de l'allemand et de l'espagnol : elle ne sait rien de ľ, ď, ť ou ī. Et sur les accents qu'elle connaît, elle a surtout vu des paires qui n'existent dans aucun mot (« ïY », « ïV »), que les maîtres laissent se toucher. Or dans une police dont un accent dépasse, ce sont de vrais mots qui se cognent : « veľký », « loďka », « île », « Rīga ». D'où une seconde règle, toute géométrique : si les deux lettres ne se toucheraient pas sans leurs accents, c'est l'accent qui cogne, et on écarte toujours.
 
@@ -273,37 +277,103 @@ Le premier œil plafonnait. Sous un T, un V, un F ou un Г, il s'arrêtait vers 
 
 - **Une retenue mal comptée.** Pour qu'aucune police ne pèse plus qu'une autre, chaque police pesait 1 en tout, donc chaque paire presque rien. Or la retenue qui empêche les arbres d'apprendre par cœur se compte dans la même monnaie. Face à des poids si petits, elle étouffait tout ce qui ne concerne que quelques polices, les crénages profonds en premier. Les poids sont maintenant ramenés à 1 en moyenne par paire ; chaque police pèse toujours autant qu'une autre.
 - **Des millièmes là où il fallait des parts.** C'est le quatrième choix, plus haut : devant un creux, les forêts répondent en parts du creux. Le creux lui-même est mesuré bande par bande ; un creux très profond ne compte pas tout entier, chaque bande est plafonnée, comme dans HT Letterspacer.
-- **Une troisième habitude.** L'ampleur moyenne d'un crénage ne dit pas jusqu'où son dessinateur descend dans un creux. La profondeur le dit : la part du creux qu'il prend, mesurée sur ses paires crénées. Un tiers pour le maître médian, plus de la moitié pour un maître sur dix.
+- **Une troisième habitude.** L'ampleur moyenne d'un crénage ne dit pas jusqu'où son dessinateur descend dans un creux. La profondeur le dit : la part du creux qu'il prend, mesurée sur ses paires crénées. 37 % pour le maître médian, 57 % et plus pour un maître sur dix.
 
 Le témoin : deux polices du studio aux crénages profonds, crénées à pleine vigueur (`--vigueur 100`), sans rien garder de leur crénage et sans les garde-fous. On voulait que l'outil passe sous −150 là où le dessinateur est entre −180 et −280.
 
-| Paire | Son dessinateur | Le premier œil | L'œil d'aujourd'hui |
-| --- | --- | --- | --- |
-| Nexum Hairline, « Ve » | −280 | −80 | −210 |
-| « VA » | −240 | −85 | −235 |
-| « Vo » | −280 | −85 | −195 |
-| « Ty » | −220 | −80 | −145 |
-| « Te » | −210 | −75 | −145 |
-| « F. » | −220 | −85 | −150 |
-| Kinovar Stroka, « Гу » | −238 | −85 | −215 |
-| « Гд » | −254 | −95 | −275 |
-| « Го » | −197 | −100 | −240 |
-| « ГА » | −205 | −100 | −220 |
+| Paire | Son dessinateur | Le premier œil | Le deuxième œil | L'œil d'aujourd'hui |
+| --- | --- | --- | --- | --- |
+| Nexum Hairline, « Ve » | −280 | −80 | −210 | −185 |
+| « VA » | −240 | −85 | −235 | −200 |
+| « Vo » | −280 | −85 | −195 | −175 |
+| « Ty » | −220 | −80 | −145 | −110 |
+| « Te » | −210 | −75 | −145 | −100 |
+| « F. » | −220 | −85 | −150 | −90 |
+| Kinovar Stroka, « Гу » | −238 | −85 | −215 | −230 |
+| « Гд » | −254 | −95 | −275 | −305 |
+| « Го » | −197 | −100 | −240 | −245 |
+| « ГА » | −205 | −100 | −220 | −225 |
 
-Huit paires sur dix passent la barre ; « Ty » et « Te » s'arrêtent à −145. Sous la barre du T de Nexum, l'œil ne va pas aussi loin que son dessinateur.
+Avec le deuxième œil, huit paires sur dix passaient la barre ; « Ty » et « Te » s'arrêtaient à −145. Avec l'œil d'aujourd'hui, sept. Dans Kinovar, il va un peu plus loin, jusqu'à dépasser son dessinateur (« Гд » à −305 pour −254). Dans Nexum, il recule : sous la barre du T et après le F, il s'arrête entre −90 et −110. Il lit maintenant l'approche des capitales sur elles-mêmes, et celles de Nexum sont lâches : compté depuis leur approche, le creux est plus petit (voir [Le rythme, casse par casse](#le-rythme-casse-par-casse)).
 
 ![Nexum Hairline et Kinovar Stroka : sans crénage, leur dessinateur, le premier œil poussé au maximum, Kern Lab sans réglage, avec --profondeur 100, avec --comme-avant](images/crenages-profonds.png)
 
 *Deux polices du studio. Le premier œil, même poussé au maximum, laissait le trou sous le V et sous le Г. Sans réglage, Kern Lab reste le maître médian ; la profondeur vient avec `--profondeur`, `--vigueur` ou `--comme-avant`.*
 
-**Un effet de bord : l'œil s'est mis à écarter.** Libéré de sa retenue, il proposait de lui-même d'écarter d'au moins 12 millièmes 2 020 paires dans 97 polices jamais vues sur 130, contre 77 paires dans 16 polices pour le premier œil. Beaucoup étaient des demi-mesures, +18 ou +25, et elles rouvraient « fh », « fl », « fk » et « fb » dans une vingtaine de polices, là où 2 dessinateurs seulement écartent. D'où la règle de l'étape 5 : là où deux encres se touchent sans crénage, la quatrième forêt décide seule. « fh » n'est plus écarté que dans 2 polices sur 105, « fl » dans 4, « fk » dans 3, « fb » dans 2.
+**Un effet de bord : l'œil s'est mis à écarter.** Libéré de sa retenue, il proposait de lui-même d'écarter d'au moins 12 millièmes 2 020 paires dans 97 polices jamais vues sur 130, contre 77 paires dans 16 polices pour le premier œil. Beaucoup étaient des demi-mesures, +18 ou +25, et elles rouvraient « fh », « fl », « fk » et « fb » dans une vingtaine de polices, là où 2 dessinateurs seulement écartent. D'où la règle de l'étape 6 : là où deux encres se touchent sans crénage, la quatrième forêt décide seule. Avec le deuxième œil, « fh » n'était plus écarté que dans 2 polices sur 105, « fl » dans 4, « fk » dans 3, « fb » dans 2 ; avec l'œil d'aujourd'hui et sa moyenne de six forêts, dans 1, 5, 1 et 3.
 
 Ce qu'on a essayé et laissé :
 
 - **Mesurer la profondeur sur les seuls grands creux, ou donner à l'œil deux profondeurs** (petits creux, grands creux). Sur un lot jamais vu, aucune des deux variantes ne gagne nettement : à l'aveugle, 5,43 avec une seule profondeur, puis 5,29 et 5,40 ; avec les habitudes connues, 4,45, puis 4,53 et 4,42. Et sur cinq polices du studio, la seconde faisait moins bien. On a gardé le plus simple.
-- **Ne garder que les écarts francs**, 30 millièmes ou plus, partout. Sur les cinq lots, l'erreur ne bouge pas à l'aveugle (4,88) et monte d'un centième avec les habitudes connues (4,25 à 4,26). La règle plus étroite de l'étape 5 fait le même travail sans rien coûter.
-- **Laisser l'œil rapprocher de plus d'une demi-chasse pour tout le monde.** Quand il veut le faire sur des polices jamais vues, leur dessinateur s'était arrêté à la moitié : la borne reste. Elle ne se desserre que pour imiter les dessinateurs les plus profonds, là où elle éloignait d'eux (761 paires, l'erreur y passe de 18,6 à 17,6).
-- **En imitation, grossir le jugement jusqu'à créner autant de paires que le dessinateur.** Même quand il connaît ses habitudes, l'œil crène moins de paires qu'un dessinateur minutieux : chez les 30 maîtres qui crènent plus d'une paire sur deux (69 % en médiane), il en crène 23 %. Ses valeurs sont des moyennes, et les petites tombent sous le seuil de 12 millièmes. On a essayé de les grossir, police par police, jusqu'à retrouver le compte du dessinateur. L'erreur monte : de 4,03 à 4,16 en ne visant que la moitié de son compte, à 5,07 en visant le compte entier ; et chez ces 30 maîtres, de 10,0 à 10,9 puis 11,9. L'œil ne sait pas lesquelles de ces petites paires le dessinateur a crénées : en créner davantage ajoute plus de fausses que de vraies.
+- **Ne garder que les écarts francs**, 30 millièmes ou plus, partout. Sur les cinq lots, l'erreur ne bouge pas à l'aveugle (4,88) et monte d'un centième avec les habitudes connues (4,25 à 4,26). La règle plus étroite de l'étape 6 fait le même travail sans rien coûter.
+- **Laisser l'œil rapprocher de plus d'une demi-chasse pour tout le monde.** Quand il veut le faire sur des polices jamais vues, leur dessinateur s'était arrêté à la moitié : la borne reste. Elle ne se desserre que pour imiter les dessinateurs les plus profonds, là où elle éloignait d'eux (673 paires dans 102 polices, l'erreur y passe de 18,9 à 18,1).
+- **En imitation, grossir le jugement jusqu'à créner autant de paires que le dessinateur.** Même quand il connaît ses habitudes, l'œil crène moins de paires qu'un dessinateur minutieux : chez les 30 maîtres qui crènent plus d'une paire sur deux (69 % en médiane), il en crène 24 %. Ses valeurs sont des moyennes, et les petites tombent sous le seuil de 12 millièmes. On a essayé de les grossir, police par police, jusqu'à retrouver le compte du dessinateur. L'erreur monte : de 4,03 à 4,19 en ne visant que la moitié de son compte, à 5,06 en visant le compte entier ; et chez ces 30 maîtres, de 10,01 à 10,95 puis 12,16. L'œil ne sait pas lesquelles de ces petites paires le dessinateur a crénées : en créner davantage ajoute plus de fausses que de vraies.
+
+### Le rythme, casse par casse
+
+Un crénage se compte depuis l'approche. Le deuxième œil, celui des crénages profonds, comptait tous les blancs depuis un seul repère : le blanc entre les fûts de deux n. Pour les minuscules, c'est le bon. Pour les capitales, il ne l'est que si elles ont le rythme des minuscules. Deux familles du studio ont montré que ce n'est pas toujours vrai.
+
+- **Des capitales plus lâches que les minuscules.** Dans Nexum, d'un fût à l'autre, deux H sont deux fois plus loin que deux n. Vu depuis le n, tout l'espace entre deux capitales passait pour un creux : du Bold au Black, l'œil rapprochait les trois quarts des paires de fûts, ou plus (« HH » à −15, à −30).
+- **Des capitales plus serrées.** Dans les italiques de Contrepied, le même rapport tombe entre 0,55 et 0,71. Vu depuis le n, le creux de « TA » devenait négatif, et l'œil ne posait presque rien : « AT », « TA » et « LT » à 0.
+
+Chez les maîtres, ce rapport va de 0,79 à 1,78 (1,18 en médiane). Les deux familles sont dehors, et rien ne le signalait.
+
+**Le banc.** Pour retrouver ce défaut chez les maîtres, on a déplacé leurs capitales. Même dessin, mêmes paires, même crénage du dessinateur ; mais toutes les capitales sont écartées, de chaque côté, de la moitié du blanc entre deux n, ou resserrées d'un quart. Un crénage se compte depuis l'approche : le bon crénage n'a pas bougé, et un œil juste doit rendre le même. Sur les 130 polices du premier lot, que l'œil n'a jamais vues, à l'aveugle (`entrainement/banc.py rythme`) :
+
+| Erreur | Telles quelles | Capitales écartées | Capitales resserrées |
+| --- | --- | --- | --- |
+| Aucun crénage | 6,03 | 6,03 | 6,03 |
+| Le deuxième œil | 4,76 | 14,64 | 5,12 |
+| **L'œil d'aujourd'hui** | **4,74** | **4,74** | **4,74** |
+
+Devant des capitales écartées, le deuxième œil rapprochait toutes les paires de capitales. Entre deux capitales, son erreur passait de 3,9 à 50,7 : bien pire que de ne rien créner. L'œil d'aujourd'hui rend le même crénage dans les trois cas.
+
+**La correction.** L'œil lit l'approche de chaque casse sur elle-même. Pour les minuscules, les chiffres et la ponctuation, c'est toujours le n. Pour les capitales, ce sont celles dont un flanc est un fût droit : B, D, E, F, H, I, K, L, M, N, P, R à gauche, H, I, M, N à droite, et leurs pareilles en cyrillique. Il mesure le blanc de chaque flanc sur toute sa hauteur et garde la médiane. Le blanc d'une paire se compte ensuite depuis l'approche de droite de la casse du premier signe et l'approche de gauche de la casse du second. Entre deux H, le creux est nul, comme entre deux n.
+
+Deux autres lectures ont été essayées sur ce banc, avant de réentraîner :
+
+- **Le H seul, lu au milieu de la hauteur d'x**, comme le n : 4,79, et 6,07 entre une capitale et une minuscule, contre 5,91 pour le deuxième œil. Moins bien.
+- **L'approche qui annule le creux d'une capitale droite contre un n** : 4,71, la meilleure des trois. Mais elle dépend du n : un empattement de sortie sur le n déplace toutes les capitales. C'est le cas des italiques de Contrepied, où elle resserrait jusqu'aux fûts.
+
+La lecture retenue donnait 4,72 avant de réentraîner, 4,74 après.
+
+**Ce que ça change chez les maîtres.** Peu, en moyenne : sur les cinq lots, l'erreur à l'aveugle passe de 4,88 à 4,84. Chez eux, les capitales ont presque toujours le rythme des minuscules. Le gain est aux deux bouts, là où elles ne l'ont pas. Voici l'erreur à l'aveugle, du deuxième œil puis de l'œil d'aujourd'hui, selon le blanc que laissent deux capitales droites, rapporté à celui de deux n (comme l'œil d'aujourd'hui les lit) :
+
+| Rapport | Polices | Entre deux capitales | Capitale puis minuscule |
+| --- | --- | --- | --- |
+| moins de 0,95 | 89 | 5,52 → 5,12 | 7,41 → 7,29 |
+| 0,95 à 1,10 | 216 | 4,39 → 4,35 | 5,93 → 5,95 |
+| 1,10 à 1,25 | 307 | 3,18 → 3,17 | 4,95 → 4,98 |
+| 1,25 à 1,5 | 89 | 3,73 → 3,36 | 6,08 → 6,00 |
+| 1,5 et plus | 7 | 3,78 → 2,09 | 5,04 → 4,82 |
+
+**Ce que ça coûte.** Quand les capitales sont plus lâches que les minuscules, le creux sous un T ou contre un V est plus petit compté depuis leur approche que compté depuis le n. Sans réglage, l'œil y serre donc moins. Dans les sept polices de maîtres de la dernière ligne, là où leur dessinateur serre de 60 millièmes ou plus une capitale contre une minuscule (370 paires, −84 en moyenne), le deuxième œil posait −73, l'œil d'aujourd'hui −62. Quand il connaît les habitudes du dessinateur, la différence disparaît (−63 pour les deux). Dans Nexum, on le voit sur le témoin des [crénages profonds](#les-crénages-profonds) : sous le T et après le F, l'œil d'aujourd'hui reste plus court que le deuxième.
+
+### Quand un dessin sort de ce que l'œil a appris
+
+L'œil juge d'après 708 polices. Devant un dessin qui ne ressemble à aucune, il répondait quand même, sans prévenir. Maintenant il prévient.
+
+Sur chaque police, il prend neuf mesures : la hauteur des capitales, le blanc entre deux n, la graisse du fût, la chasse du n, la chasse du o, le contraste (le délié du o sur son plein), l'empattement, la pente, et ce que deux capitales droites laissent de blanc en plus, ou en moins, que deux n. Le modèle garde, pour chacune, la plus petite et la plus grande valeur rencontrées chez les maîtres. Quand une mesure en sort, le compte rendu le dit :
+
+```
+  hors de ce que l'œil a appris : contraste 1.09 (chez les maîtres : de 0.06 à 1.07). Résultat à relire de près.
+```
+
+L'outil crène quand même. L'alarme ne bloque rien : elle dit où regarder.
+
+**Ce qu'elle vaut.** Chaque police des maîtres a été confrontée à des bornes prises sur les quatre lots où elle n'est pas, et jugée à l'aveugle par un œil qui ne l'a jamais vue.
+
+| | Polices | Erreur | Ce qu'il reste de l'erreur sans crénage |
+| --- | --- | --- | --- |
+| Dans les bornes | 665 | 4,52 | 80 % |
+| Une mesure au moins hors des bornes | 43 | 5,89 | 94 % |
+| Deux mesures au moins | 12 | 7,38 | 100 % |
+
+Dans les bornes, l'œil enlève un cinquième de l'erreur qu'il y aurait sans crénage. Quand deux mesures sortent, il n'enlève plus rien.
+
+**Sur les polices du studio.** Sur des copies des 104 polices de [l'essai en grand](#lessai-en-grand), 39 déclenchent l'alarme. Les 18 de Contrepied : son contraste est inversé, le délié du o y est une fois et demie plus épais que son plein, et dans les neuf italiques les capitales sont plus serrées, face aux minuscules, que chez aucun maître. Les 5 de Toteninsel, dont les lettres sont pliées dans un ruban : l'œil y mesure une pente à l'envers, de 11 à 25°. Les 6 de Masswerk et 3 Nexum maigres, pour un contraste juste au-dessus de la borne. 5 autres Nexum, du Medium au Black, parce que leur n se resserre sur la ligne de base au lieu de s'y élargir. 2 Psalter sur 5, pour un o plus étroit que chez aucun maître. Aucune dans Doublure, Echoppe, Fe3C, Kinovar, Last Call, Overshoot et Shkval.
+
+**Ses limites.** Les bornes sont prises mesure par mesure : une police peut tenir dans les neuf et ne ressembler à aucun maître. Echoppe est dans ce cas : une gothique brisée, qui porte un outil à gauche de chaque capitale, passe sans alarme. Et une mesure qui sort ne dit pas que le crénage est raté : elle dit que rien ne permet de le savoir.
 
 ## Ce que ça vaut
 
@@ -313,7 +383,7 @@ Les familles sont réparties en cinq lots. Les familles sœurs (Roboto, Roboto S
 
 « À l'aveugle » : l'œil ne sait rien du dessinateur, il est réglé comme le maître médian. C'est le réglage par défaut de l'outil. « Habitudes connues » : on lui dit quelle part des paires ce dessinateur crène, de combien, et quelle part du creux il prend ; c'est ce que lit `--comme-avant`.
 
-D'un lot à l'autre, à l'aveugle, l'accord va de 0,63 à 0,70 et l'erreur de 4,5 à 5,4.
+D'un lot à l'autre, à l'aveugle, l'accord va de 0,64 à 0,70 et l'erreur de 4,5 à 5,3.
 
 ### Le banc
 
@@ -326,8 +396,8 @@ Tout le monde est jugé sur les mêmes paires, contre le crénage du dessinateur
 | FontForge, calibré, rapprochements seuls | 0,475 | 0,532 | 27,56 | 45,80 | 15,04 | 33,3 % | 20,0 % |
 | FontForge, au mieux | 0,402 | 0,294 | 5,69 | 23,15 | 3,08 | 0,5 % | 83,9 % |
 | Consensus des lettres | 0,630 | 0,695 | 5,12 | 17,52 | 2,85 | 5,2 % | 43,3 % |
-| **Kern Lab, à l'aveugle** | **0,659** | **0,716** | **4,88** | **16,79** | **2,70** | 4,6 % | 42,4 % |
-| Kern Lab, habitudes connues | 0,751 | 0,733 | 4,25 | 14,77 | 2,47 | 4,1 % | 33,1 % |
+| **Kern Lab, à l'aveugle** | **0,662** | **0,718** | **4,84** | **16,81** | **2,70** | 4,4 % | 43,0 % |
+| Kern Lab, habitudes connues | 0,750 | 0,734 | 4,26 | 14,82 | 2,50 | 4,0 % | 33,2 % |
 
 - **Accord par police** : la corrélation calculée dans chaque police, puis la médiane. **Texte courant** : chaque paire pèse selon sa fréquence dans huit langues (français, anglais, allemand, espagnol, italien, portugais, néerlandais, russe).
 - **Crénées à tort** : la part des paires laissées à zéro par le dessinateur que l'on crène quand même. **Oubliées** : la part des paires qu'il a crénées d'au moins 20 millièmes et qu'on laisse à zéro.
@@ -338,9 +408,9 @@ Ce qu'on y lit :
 
 - Le crénage automatique de FontForge éloigne des dessinateurs au lieu d'en rapprocher : il crène presque tout.
 - Le consensus des lettres fait déjà les quatre cinquièmes du chemin. Les maîtres crènent d'abord des lettres (AV, To, Ty) ; il n'y a pas de miracle à attendre du dessin seul. L'œil fait mieux sans connaître le nom d'aucune lettre, et lui sait juger une variante, un signe sans nom, un alphabet qu'il n'a jamais vu.
-- L'œil est prudent. À l'aveugle, il laisse à zéro 42 % des paires qu'un maître a crénées d'au moins 20 millièmes, et n'en crène à tort que 5 %. `--minutie` déplace ce curseur.
-- Connaître les habitudes du dessinateur fait encore gagner : l'erreur passe de 4,88 à 4,25.
-- Le premier œil, celui d'avant [les crénages profonds](#les-crénages-profonds), était à 4,90 à l'aveugle et 4,48 avec les habitudes connues. Créner plus profond n'a rien coûté ailleurs.
+- L'œil est prudent. À l'aveugle, il laisse à zéro 43 % des paires qu'un maître a crénées d'au moins 20 millièmes, et n'en crène à tort que 4 %. `--minutie` déplace ce curseur.
+- Connaître les habitudes du dessinateur fait encore gagner : l'erreur passe de 4,84 à 4,26.
+- Le premier œil, celui d'avant [les crénages profonds](#les-crénages-profonds), était à 4,90 à l'aveugle et 4,48 avec les habitudes connues. Le deuxième, celui d'avant [le rythme casse par casse](#le-rythme-casse-par-casse), à 4,88 et 4,25. Créner plus profond n'a rien coûté ailleurs. Lire le rythme casse par casse change peu la moyenne : chez les maîtres, les capitales ont presque toujours le rythme des minuscules. Le gain est là où elles ne l'ont pas.
 
 Et sur les crénages profonds eux-mêmes, 120 millièmes ou plus. Deux questions, chaque police comptant pour une dès qu'elle a vingt paires dans le cas. Là où le dessinateur serre autant, que propose-t-on ? Et là où l'on propose de serrer autant, qu'avait-il posé ?
 
@@ -348,45 +418,45 @@ Et sur les crénages profonds eux-mêmes, 120 millièmes ou plus. Deux questions
 | --- | --- | --- |
 | FontForge, calibré | −178 | −35 (on propose −171) |
 | Consensus des lettres | −51 | on ne le propose nulle part |
-| Kern Lab, à l'aveugle | −60 | −122 (on propose −128, dans 8 polices) |
-| Kern Lab, habitudes connues | −74 | −145 (on propose −130, dans 34 polices) |
+| Kern Lab, à l'aveugle | −60 | −121 (on propose −129, dans 5 polices) |
+| Kern Lab, habitudes connues | −74 | −141 (on propose −131, dans 30 polices) |
 
 - FontForge serre profond partout, y compris là où le dessinateur n'avait presque rien mis.
 - Kern Lab reste en deçà : sur les paires les plus serrées d'un maître, il propose la moitié de ce que le maître a posé. Mais quand il propose un crénage profond, le dessinateur en avait posé un aussi. Il va profond à bon escient, pas assez souvent.
 
 ### L'outil entier
 
-L'œil seul ne fait pas tout : l'outil met au propre, écarte ce qui se cogne, passe les garde-fous. On a mesuré chaque étape sur les 130 polices du premier lot, avec un œil qui ne les a jamais vues. Ici toutes les paires des blocs travaillés comptent, pas un échantillon, et la dernière ligne est le vrai programme, lancé sur une copie de chaque fichier, avec `--table-rase` : la copie porte le crénage de son maître, et l'étape 6 en soufflerait une partie à l'outil.
+L'œil seul ne fait pas tout : l'outil met au propre, écarte ce qui se cogne, passe les garde-fous. On a mesuré chaque étape sur les 130 polices du premier lot, avec un œil qui ne les a jamais vues. Ici toutes les paires des blocs travaillés comptent, pas un échantillon, et la dernière ligne est le vrai programme, lancé sur une copie de chaque fichier, avec `--table-rase` : la copie porte le crénage de son maître, et l'étape 7 en soufflerait une partie à l'outil.
 
 | Étape, à l'aveugle (130 polices) | Erreur | Erreur sur les paires crénées | Accord par police |
 | --- | --- | --- | --- |
 | Aucun crénage | 5,86 | 29,53 |  |
-| 1. Le jugement seul | 4,65 | 17,58 | 0,715 |
-| 2. + la mise au propre | 4,64 | 17,46 | 0,713 |
-| 3. + ce que la forêt dit d'écarter | 4,64 | 17,43 | 0,712 |
-| 4. + les accents qui cognent | 4,67 | 17,45 | 0,712 |
+| 1. Le jugement seul | 4,62 | 17,60 | 0,709 |
+| 2. + la mise au propre | 4,61 | 17,47 | 0,707 |
+| 3. + ce que la forêt dit d'écarter | 4,61 | 17,45 | 0,706 |
+| 4. + les accents qui cognent | 4,64 | 17,47 | 0,706 |
 
 | Sur les 126 polices que le programme a crénées | Erreur | Erreur sur les paires crénées | Accord par police |
 | --- | --- | --- | --- |
 | Aucun crénage | 5,70 | 29,69 |  |
-| L'étape 4 | 4,55 | 17,42 | 0,710 |
-| Le vrai programme, sans les garde-fous | 4,55 | 17,44 | 0,709 |
-| **Le vrai programme, garde-fous compris** | **4,57** | **17,66** | **0,702** |
+| L'étape 4 | 4,53 | 17,46 | 0,703 |
+| Le vrai programme, sans les garde-fous | 4,53 | 17,49 | 0,702 |
+| **Le vrai programme, garde-fous compris** | **4,55** | **17,72** | **0,695** |
 
 | Avec les habitudes du dessinateur (130 polices) | Erreur | Erreur sur les paires crénées | Accord par police |
 | --- | --- | --- | --- |
-| 2. Le jugement mis au propre | 4,22 | 17,24 | 0,713 |
-| Le même, jamais plus serré ni plus de paires que le dessinateur (`--comme-avant`) | 3,97 | 17,60 | 0,744 |
+| 2. Le jugement mis au propre | 4,22 | 17,27 | 0,713 |
+| Le même, jamais plus serré ni plus de paires que le dessinateur (`--comme-avant`) | 3,98 | 17,62 | 0,748 |
 
 Ce qu'on y lit :
 
 - **Ce qui est écrit dans le fichier est bien ce qui a été mesuré.** Le vrai programme, sans les garde-fous, retombe sur l'étape 4 à un cheveu près. Il a créné 126 polices sur 130 et refusé les 4 autres (leur crénage n'est pas fait de simples paires) ; aucune ne l'a fait planter, et il a relu chaque fichier à l'identique.
 - **La mise au propre rapproche un peu des maîtres.**
-- **La forêt de ce qui se cogne ne coûte rien.** Elle écarte 1 073 paires dans 86 polices ; leur dessinateur les avait écartées lui aussi 65 fois sur 100 (74 quand elle connaît ses habitudes), de 65 millièmes en médiane, contre 55 pour l'outil. L'erreur sur les paires crénées baisse un peu, l'accord par police ne bouge presque pas.
-- **La règle des accents et les garde-fous ne rapprochent pas des maîtres, et ce n'est pas leur but.** La règle des accents écarte 1 570 paires dans 101 polices ; leur dessinateur n'en avait écarté que 24 %, et presque toutes n'existent dans aucun mot (« ïY », « ïV »). Les garde-fous desserrent 112 paires par police autour des apostrophes (la médiane), là où les maîtres rapprochent davantage (« L’ », « ’s »). La première coûte 0,03 millième d'erreur, les seconds 0,007 d'accord par police.
-- **Desserrer ce que l'outil a lui-même trop rapproché ne coûte rien.** C'est l'étape 5 de l'outil, ajoutée après coup. Avant elle, le vrai programme faisait 4,55 sans les garde-fous et 4,57 avec ; après, les mêmes erreurs, et celle des paires crénées ne bouge que d'un centième (17,43 puis 17,44 ; 17,67 puis 17,66).
-- **Le plafond de `--comme-avant` rapproche du dessinateur.** Sur les cinq lots, l'œil qui connaît les habitudes d'un dessinateur serre plus que sa valeur la plus serrée, sorte de paires par sorte de paires, sur 12 000 paires dans 530 polices sur 708. Borné là, il se trompe deux fois moins sur ces paires : 17,7 millièmes d'erreur, puis 9,3.
-- **Son compte de paires aussi, avec un prix.** La part de paires qu'on donne à l'œil est une moyenne sur toute la police : elle ne dit pas que ce dessinateur n'a presque rien créné entre un chiffre et une capitale. Sur les cinq lots, l'œil qui connaît les habitudes crène plus de paires que le dessinateur, dans une sorte de paires ou l'autre, pour 562 polices sur 708. Ramené à son compte, les plus petites valeurs remises à zéro, il crène à tort 2,5 % des paires que le dessinateur avait laissées, contre 4,0 %, et l'erreur passe de 4,22 à 4,03. Le prix : il oublie un peu plus de paires que le dessinateur avait crénées (35 % contre 33 %), et l'erreur sur ces paires monte de 14,7 à 14,9.
+- **La forêt de ce qui se cogne ne coûte rien.** Elle écarte 1 061 paires dans 82 polices ; leur dessinateur les avait écartées lui aussi 67 fois sur 100 (74 quand elle connaît ses habitudes), de 65 millièmes en médiane, contre 60 pour l'outil. L'erreur sur les paires crénées baisse un peu, l'accord par police ne bouge presque pas.
+- **La règle des accents et les garde-fous ne rapprochent pas des maîtres, et ce n'est pas leur but.** La règle des accents écarte 1 570 paires dans 101 polices ; leur dessinateur n'en avait écarté que 24 %, et presque toutes n'existent dans aucun mot (« ïY », « ïV »). Les garde-fous desserrent 118 paires par police autour des apostrophes (la médiane), là où les maîtres rapprochent davantage (« L’ », « ’s »). La première coûte 0,03 millième d'erreur, les seconds 0,007 d'accord par police.
+- **Desserrer ce que l'outil a lui-même trop rapproché ne coûte rien.** C'est l'étape 5 de l'outil, ajoutée après coup, et mesurée alors avec le deuxième œil. Avant elle, le vrai programme faisait 4,55 sans les garde-fous et 4,57 avec ; après, les mêmes erreurs, et celle des paires crénées ne bougeait que d'un centième (17,43 puis 17,44 ; 17,67 puis 17,66).
+- **Le plafond de `--comme-avant` rapproche du dessinateur.** Sur les cinq lots, l'œil qui connaît les habitudes d'un dessinateur serre plus que sa valeur la plus serrée, sorte de paires par sorte de paires, sur 11 500 paires dans 516 polices sur 708. Borné là, il se trompe deux fois moins sur ces paires : 17,5 millièmes d'erreur, puis 9,2.
+- **Son compte de paires aussi, avec un prix.** La part de paires qu'on donne à l'œil est une moyenne sur toute la police : elle ne dit pas que ce dessinateur n'a presque rien créné entre un chiffre et une capitale. Sur les cinq lots, l'œil qui connaît les habitudes crène plus de paires que le dessinateur, dans une sorte de paires ou l'autre, pour 566 polices sur 708. Ramené à son compte, les plus petites valeurs remises à zéro, il crène à tort 2,5 % des paires que le dessinateur avait laissées, contre 4,0 %, et l'erreur passe de 4,22 à 4,03. Le prix : il oublie un peu plus de paires que le dessinateur avait crénées (35 % contre 33 %), et l'erreur sur ces paires monte de 14,8 à 15,0.
 
 Autrement dit : pour coller le plus possible aux maîtres, il faudrait s'arrêter à l'étape 3. On va plus loin parce qu'une encre qui touche l'encre voisine est une faute, même quand la moyenne des maîtres la laisse passer.
 
@@ -394,50 +464,50 @@ Autrement dit : pour coller le plus possible aux maîtres, il faudrait s'arrête
 
 Tout ce qui suit est mesuré chez les maîtres : 130 polices que l'œil n'avait jamais vues, et des styles tirés des 578 autres. Aucune police du studio n'y entre.
 
-**Un style bien choisi fait la moitié du chemin.** On range chaque police jamais vue dans la famille de son dessinateur, et on lui donne le style de cette famille.
+**Un style bien choisi fait près des deux tiers du chemin.** On range chaque police jamais vue dans la famille de son dessinateur, et on lui donne le style de cette famille.
 
 | | Erreur |
 | --- | --- |
-| Sans réglage | 4,76 |
-| Le style de sa famille | 4,55 |
-| Les habitudes mêmes de son dessinateur | 4,35 |
+| Sans réglage | 4,74 |
+| Le style de sa famille | 4,50 |
+| Les habitudes mêmes de son dessinateur | 4,36 |
 
 **Mal choisi, il coûte.** Le même style donné aux 130 polices, quelle que soit leur famille :
 
-| Style | Chez les maîtres de sa famille : sans réglage, puis avec le style | Donné à toutes (sans réglage : 4,76) |
+| Style | Chez les maîtres de sa famille : sans réglage, puis avec le style | Donné à toutes (sans réglage : 4,74) |
 | --- | --- | --- |
-| `sobre` | 3,29 → 3,40 (25 polices) | 4,99 |
-| `minutieux` | 4,70 → 4,65 (27) | 4,86 |
-| `franc` | 3,93 → 3,77 (42) | 4,81 |
-| `genereux` | 6,76 → 6,13 (36) | 5,67 |
-| `profond` | 6,18 → 6,02 (39) | 5,16 |
+| `sobre` | 3,39 → 3,58 (31 polices) | 4,96 |
+| `minutieux` | 4,65 → 4,54 (30) | 4,83 |
+| `franc` | 3,76 → 3,54 (36) | 4,77 |
+| `genereux` | 7,07 → 6,28 (33) | 5,51 |
+| `profond` | 6,02 → 5,85 (43) | 5,00 |
 
 Ce qu'on y lit :
 
 - Le gain vient surtout de `genereux`. Les maîtres qui crènent beaucoup de paires et qui creusent sont ceux que le réglage médian sert le plus mal.
-- `sobre` ne gagne rien, même chez les maîtres sobres. Sans réglage, l'œil crène déjà peu de paires ; avec ce style, il oublie 44 % des paires que ces maîtres avaient crénées, contre 26 %.
+- `sobre` ne gagne rien, même chez les maîtres sobres. Sans réglage, l'œil crène déjà peu de paires ; avec ce style, il oublie 43 % des paires que ces maîtres avaient crénées, contre 28 %.
 - Aucun style donné à tout le monde ne fait mieux que pas de style. L'erreur dit à quelle distance on tombe du dessinateur d'une police. Qui choisit un style décide d'une manière : c'est une autre question, et elle se juge à l'œil.
 
 **Créner comme une autre police** (`--comme`), sur les 127 polices jamais vues qui ont une sœur dans leur famille. La sœur de référence : dans la même famille, la police droite dont la graisse est la plus proche du normal.
 
 | | Erreur |
 | --- | --- |
-| Sans réglage | 4,79 |
+| Sans réglage | 4,76 |
 | Les habitudes de la sœur | 4,46 |
 | + son plafond | 4,42 |
 | + son compte de paires (`--comme`) | 4,25 |
 | Les habitudes, le plafond et le compte de la police elle-même (`--comme-avant`) | 4,13 |
 
-Une sœur renseigne presque aussi bien que la police elle-même. Une famille cousine, non : avec les habitudes d'une police de la famille d'à côté (Alegreya et Alegreya Sans, Source Sans et Source Serif…), l'erreur monte à 6,25, contre 5,19 sans réglage (55 polices). D'une famille à l'autre, les habitudes changent, même sous un nom voisin : `--comme` est fait pour une même famille.
+Une sœur renseigne presque aussi bien que la police elle-même. Une famille cousine, non : avec les habitudes d'une police de la famille d'à côté (Alegreya et Alegreya Sans, Source Sans et Source Serif…), l'erreur monte à 5,83, contre 5,20 sans réglage (55 polices). D'une famille à l'autre, les habitudes changent, même sous un nom voisin : `--comme` est fait pour une même famille.
 
 Si la référence a été crénée par Kern Lab, mieux vaut redonner le même `--style` aux autres graisses : relevées sur un crénage de l'œil, les habitudes sont déjà plus sages que celles qu'on lui avait demandées.
 
 Ce qu'on a essayé et laissé :
 
-- **Deviner le style d'après le dessin** : les huit mesures que l'œil prend sur la police, sa graisse, son genre. De trois façons, l'erreur va de 4,71 à 4,78, pour 4,76 sans réglage. Les habitudes d'un dessinateur ne se lisent pas dans son dessin, à une exception près : la profondeur suit les empattements. Les polices à empattements prennent la moitié du creux, les linéales moins d'un tiers.
-- **Un style par genre** (linéale, empattements, titrage) : 4,68.
-- **Un seul curseur**, l'ampleur et la profondeur au même rang, comme `--vigueur` : 4,95 à 5,03 avec trois, cinq ou dix crans bien choisis, pire que sans réglage. Des trois habitudes, c'est la part de paires qui renseigne le plus : la connaître seule mène à 4,57, la profondeur seule à 4,69, l'ampleur seule à 4,78. Ce curseur ne la règle pas.
-- **Plus de familles.** Quatre, cinq ou six familles trouvées par k-moyennes donnent 4,54 à 4,55, comme les quatre retenues ; huit et douze, 4,48 et 4,46. On a gardé quatre familles qui se disent en une phrase, et `profond` en plus.
+- **Deviner le style d'après le dessin** : les huit mesures que l'œil prend sur la police, sa graisse, son genre. De trois façons, l'erreur va de 4,70 à 4,74, pour 4,74 sans réglage. Les habitudes d'un dessinateur ne se lisent pas dans son dessin, à une exception près : la profondeur suit les empattements. Les polices à empattements prennent la moitié du creux, les linéales un tiers.
+- **Un style par genre** (linéale, empattements, titrage) : 4,67.
+- **Un seul curseur**, l'ampleur et la profondeur au même rang, comme `--vigueur` : 4,87 à 4,93 avec trois, cinq ou dix crans bien choisis, pire que sans réglage. Des trois habitudes, c'est la part de paires qui renseigne le plus : la connaître seule mène à 4,49, la profondeur seule à 4,69, l'ampleur seule à 4,76. Ce curseur ne la règle pas.
+- **Plus de familles.** Quatre, cinq ou six familles trouvées par k-moyennes donnent 4,46 à 4,53, comme les quatre retenues (4,50) ; huit et douze, 4,40 et 4,42. On a gardé quatre familles qui se disent en une phrase, et `profond` en plus.
 
 ### Les contrôles
 
@@ -448,11 +518,21 @@ Ce qu'on a essayé et laissé :
 - les accents flottants se posent au même endroit qu'avant ;
 - le fichier passe le contrôle OpenType des navigateurs (`ots`).
 
-Les 104 polices du studio de [l'essai en grand](#lessai-en-grand) passent les quatre contrôles sans un écart, crénées sans réglage comme avec `--comme-avant`. Un second passage de l'outil sans réglage n'y change plus une paire. Cinq d'entre elles, quatre latines et une cyrillique, les passent aussi avec `--vigueur 90`, `--vigueur 100` et `--profondeur 100`, puis dans chacun des cinq styles, où un second passage ne change pas non plus une paire. Deux les passent avec `--style profond --plafond 110`, et les trois polices de Kinovar avec `--comme`.
+Avec l'œil d'aujourd'hui, des copies des 104 polices du studio de [l'essai en grand](#lessai-en-grand) passent les quatre contrôles sans un écart, crénées sans réglage, avec `--style profond`, avec `--style profond --profondeur 100` et avec `--comme-avant`. Aucune paire rapprochée n'y finit sous l'alerte du studio. Dans les trois premiers réglages, un second passage de l'outil n'y change pas une paire. Deux de ces polices, une latine et une cyrillique, passent aussi les quatre contrôles dans chacun des cinq styles, et deux avec `--profondeur 100` seul, puis à pleine vigueur sans rien garder (`--vigueur 100 --table-rase --sans-garde-fous`).
 
-Les 65 polices recrénées depuis (voir [Le choix d'un réglage, en lecture masquée](#le-choix-dun-réglage-en-lecture-masquée)) passent les quatre contrôles dans l'état où elles sont livrées, sans un écart. Un second passage de l'outil, au même réglage, n'y change pas une paire. Aucune paire rapprochée n'y finit sous l'alerte du studio. Leur crénage est, à la paire près, celui des rangées de la lecture masquée, et leurs WOFF2 portent le même.
+Avec le deuxième œil, on avait vérifié de même les 104 sans réglage et avec `--comme-avant`, cinq d'entre elles avec `--vigueur 90`, `--vigueur 100` et `--profondeur 100`, puis dans chacun des cinq styles, deux avec `--style profond --plafond 110`, et les trois polices de Kinovar avec `--comme`. Quand les styles ont été ajoutés, l'outil sans style ni plafond écrivait le même crénage qu'avant, à la paire près, sur ces cinq polices.
 
-Les styles ont leurs propres essais, `tests/test_styles.py` : 51 vérifications sur le programme lui-même (un style mal écrit est refusé en disant pourquoi, le plafond tient dans le fichier écrit, créner comme soi-même revient à `--comme-avant`…). L'étape 5 a les siens, `tests/test_trop_pres.py` : 5 vérifications (une variante de dessin n'est plus collée à sa voisine, rien n'est collé non plus sans les garde-fous du studio, une paire trop rapprochée est desserrée et elle seule, l'essai annonce ce que le fichier portera, le compte rendu le dit). Le tout se lance avec `python3 -m pytest outils/kern-lab/tests` ; 24 de ces 56 vérifications font tourner l'outil sur une police du dépôt, et sont sautées si l'on n'a pris que le dossier des outils. Sans style ni plafond, l'outil écrit le même crénage qu'avant, à la paire près, sur ces cinq polices.
+Les 65 polices recrénées avec le deuxième œil (voir [Le choix d'un réglage, en lecture masquée](#le-choix-dun-réglage-en-lecture-masquée)) passent les quatre contrôles dans l'état où elles sont livrées, sans un écart. Un second passage de l'outil d'alors, au même réglage, n'y changeait pas une paire. Aucune paire rapprochée n'y finit sous l'alerte du studio. Leur crénage est, à la paire près, celui des rangées de la lecture masquée, et leurs WOFF2 portent le même.
+
+L'outil a ses propres essais, 91 vérifications dans `tests/` :
+
+- `test_styles.py`, 52 : un style mal écrit est refusé en disant pourquoi, le plafond tient dans le fichier écrit, créner comme soi-même revient à `--comme-avant`…
+- `test_trop_pres.py`, 5, pour l'étape 5 : une variante de dessin n'est plus collée à sa voisine, rien n'est collé non plus sans les garde-fous du studio, une paire trop rapprochée est desserrée et elle seule, l'essai annonce ce que le fichier portera, le compte rendu le dit.
+- `test_rythme.py`, 15 : entre deux capitales droites il n'y a pas de creux, écarter toutes les capitales ne change rien à ce que l'œil voit ni au crénage qu'il juge, le trait de sortie du n ne déplace pas les capitales, des rivets sur les fûts ne passent pas pour les fûts…
+- `test_alarme.py`, 15 : une mesure hors des bornes est signalée avec ses bornes, une mesure sur la borne ne l'est pas, le modèle livré connaît ses bornes, le compte rendu ne dit rien d'un dessin connu…
+- `test_cogne.py`, 4 : la moyenne de plusieurs forêts rend la moyenne de leurs avis, et l'avis de l'entraînement est celui du modèle rangé.
+
+Le tout se lance avec `python3 -m pytest outils/kern-lab/tests`. 24 de ces vérifications font tourner l'outil sur une police du dépôt, et sont sautées si l'on n'a pris que le dossier des outils ; les autres fabriquent leurs propres petites polices. Les quatre de `test_cogne.py` sont sautées sans LightGBM, qui ne sert qu'à l'entraînement.
 
 Avec le premier œil, on avait aussi lancé l'outil sur onze polices du studio choisies parce qu'elles sortent de la norme. Huit passent les quatre contrôles : une manuscrite, une police de 1 168 glyphes faite de ligatures, une italique à 23° que son fichier déclare droite, une police de 744 glyphes. Trois sont refusées, comme il se doit : une chasse fixe, une variable, une gothique.
 
@@ -464,10 +544,10 @@ On a passé Kern Lab, sans réglage, sur 104 polices de douze familles du studio
 
 Deux choses avaient fait reculer. L'outil a été repris pour chacune.
 
-- **Les écarts positifs.** Echoppe, une gothique, tient ses minuscules séparées par du crénage positif. Kern Lab l'effaçait, et 5 406 paires de lettres et de chiffres se retrouvaient collées, comme dans la police sans crénage. En tout, 28 522 paires se recollaient dans 53 polices sur 104 (« gj », « AA », « cf » en italique). Rien ne le signalait : la forêt de ce qui se cogne laisse les fusions que les maîtres laissent, et les garde-fous ne regardent que les paires rapprochées. L'étape 6 est née de là. Repassé sur les 104 polices, l'outil d'aujourd'hui laisse plus près 602 894 paires que l'ancien crénage écartait : pas une ne se touche. Dans Echoppe, 22 917 écarts sont repris.
+- **Les écarts positifs.** Echoppe, une gothique, tient ses minuscules séparées par du crénage positif. Kern Lab l'effaçait, et 5 406 paires de lettres et de chiffres se retrouvaient collées, comme dans la police sans crénage. En tout, 28 522 paires se recollaient dans 53 polices sur 104 (« gj », « AA », « cf » en italique). Rien ne le signalait : la forêt de ce qui se cogne laisse les fusions que les maîtres laissent, et les garde-fous ne regardent que les paires rapprochées. L'étape 7 est née de là. Repassé sur les 104 polices avec le deuxième œil, l'outil laissait plus près 602 894 paires que l'ancien crénage écartait : pas une ne se touchait. Dans Echoppe, 22 917 écarts étaient repris.
 - **Les crénages profonds.** Sous un T, un V, un F ou un Г, ces familles descendent à −150, −250 millièmes. Le premier œil s'arrêtait vers −100 avec tous ses réglages, et le trou sous la barre se rouvrait. C'est ce qui a mené à [refaire l'entraînement](#les-crénages-profonds).
 
-On a donc refait l'essai avec l'œil d'aujourd'hui, sur des copies. Trois d'entre elles d'abord, paire par paire.
+On a donc refait l'essai avec le deuxième œil, celui des crénages profonds, sur des copies. Trois d'entre elles d'abord, paire par paire ; les quatre dernières colonnes sont les siennes.
 
 | | Son dessinateur | Premier œil, sans réglage | Premier œil, `--comme-avant` | Sans réglage | `--vigueur 100` | `--profondeur 100` | `--comme-avant` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -486,20 +566,22 @@ Puis les 104 : l'écart moyen avec leur crénage d'avant, sur les paires de lett
 | --- | --- | --- | --- |
 | Aucun crénage | 21,0 | 38,8 | 0 |
 | Premier œil, sans réglage | 17,9 | 31,0 | −57 |
-| Sans réglage | 17,6 | 30,5 | −75 |
+| Deuxième œil, sans réglage | 17,6 | 30,5 | −75 |
 | Premier œil, `--comme-avant` | 15,8 | 24,5 | −81 |
-| `--comme-avant` | 14,5 | 23,5 | −105 |
+| Deuxième œil, `--comme-avant` | 14,5 | 23,5 | −105 |
 
 Ce qu'on y lit :
 
 - **Sans réglage, l'outil reste le maître médian.** Il ne rend pas les crénages profonds de ces familles : −75 là où elles sont à −136. Et il ne sait pas où leur dessinateur s'arrête : Overshoot Calm, une police large tenue à −110, reçoit −140 sous son T.
 - **`--vigueur` et `--profondeur` vont profond, mais partout.** Ils referment le trou sous le V de Nexum et sous le Г de Kinovar, et ils poussent toute la police avec : « To » à −255 dans Overshoot, où la paire la plus serrée descend à −375.
-- **`--comme-avant` s'arrête où le dessinateur s'arrêtait.** Overshoot reste à −110. Face au premier œil, sur toutes les paires, il est plus près du crénage d'avant dans neuf familles sur douze, à égalité dans une, plus loin dans deux : Contrepied, d'un cheveu (17,1 puis 17,3), et Echoppe (8,8 puis 11,2). Le dessinateur d'Echoppe crène quatre paires sur cinq, de peu. Là où il rapproche de 25 millièmes en moyenne, l'œil d'aujourd'hui en propose 11, sous son seuil : il ne rapproche plus que 31 % de ces paires, le premier œil en rapprochait 78 %.
+- **`--comme-avant` s'arrête où le dessinateur s'arrêtait.** Overshoot reste à −110. Face au premier œil, sur toutes les paires, il est plus près du crénage d'avant dans neuf familles sur douze, à égalité dans une, plus loin dans deux : Contrepied, d'un cheveu (17,1 puis 17,3), et Echoppe (8,8 puis 11,2). Le dessinateur d'Echoppe crène quatre paires sur cinq, de peu. Là où il rapproche de 25 millièmes en moyenne, le deuxième œil en propose 11, sous son seuil : il ne rapproche plus que 31 % de ces paires, le premier œil en rapprochait 78 %.
 - **Sous la barre du T de Nexum, on reste court**, même en imitation : −150 pour −220.
 
 Ce qu'on en retient : sans réglage, Kern Lab sert une police sans crénage, ou mal crénée. Face à un crénage en place, le mieux qu'il fasse en l'imitant est de couvrir un tiers du chemin qui sépare l'absence de crénage de ce crénage (21,0 puis 14,5). Mais cet écart ne dit pas lequel des deux il fallait suivre. Pour ça, il a fallu regarder.
 
 ### Le choix d'un réglage, en lecture masquée
+
+Ce choix a été fait avec le deuxième œil : c'est son crénage que portent aujourd'hui les polices recrénées. Ce que l'œil d'aujourd'hui y changerait est dit [plus bas](#lœil-daujourdhui-sur-les-mêmes-polices).
 
 On a regardé sans savoir ce qu'on regardait. C'est une lecture masquée : celui qui lit ne sait pas quelle rangée porte quel crénage. (Plus haut, « à l'aveugle » veut dire autre chose : l'outil sans réglage, qui ne sait rien du dessinateur.)
 
@@ -528,7 +610,7 @@ Last Call et Psalter portaient déjà le crénage de Kern Lab sans réglage, dep
 **Ce que les mesures ont ajouté.**
 
 - **Trop près.** Parmi les paires qu'un crénage rapproche, on compte celles qui finissent sous la cible du studio (le double de son alerte). Chez les 114 polices de maîtres qui prennent 48 % du creux ou plus, la médiane est à 1,5 %, et neuf sur dix restent sous 7,1 %. Avec `profond` poussé, Psalter est à 14 %, Shkval à 12 %, Overshoot à 8 % ; avec `profond`, à 3,7 %, 6,6 % et 4,6 % (au plus 8,7 %, 9,8 % et 8,5 % dans une police). Ces trois familles reçoivent donc `profond`. Last Call (0,4 %), Contrepied et Nexum (0 %) supportent `profond` poussé. Le crénage en place de Contrepied, d'Overshoot et de Shkval était à 11 %, 11 % et 9 % : les lectures y voyaient des lettres se frôler.
-- **Là où l'œil ne voit pas.** Dans les italiques de Contrepied, chaque minuscule porte un long empattement de sortie, d'un seul côté. Le repère de l'œil, le blanc entre les fûts de deux n, y vaut 215 à 376 millièmes : 1,4 à 1,8 fois l'écart entre les fûts de deux H. Dans les polices recrénées, ce rapport va de 0,86 à 1,15, sauf dans Nexum (0,5). Compté depuis ce repère, le creux de « TA » devient négatif (−15 millièmes en Dribble italique), alors qu'au plus près les deux lettres sont à 144 millièmes l'une de l'autre, et deux n à 87. L'outil n'y pose donc presque rien : « AT », « TA » et « LT » à 0, là où le crénage en place est à −75 et −80. En Passe italique, les lectures préfèrent ce crénage très court (« TA » à 0, « LT » à −25 pour −85) à un crénage en place où « TD » se touche ou presque ; ce n'est pas pour autant un crénage réussi. Les neuf italiques gardent le leur, Passe comprise, malgré la règle.
+- **Là où l'œil ne voit pas.** Dans les italiques de Contrepied, chaque minuscule porte un long empattement de sortie, d'un seul côté. Le repère du deuxième œil, le blanc entre les fûts de deux n, y vaut 215 à 376 millièmes : 1,4 à 1,8 fois l'écart entre les fûts de deux H. Dans les polices recrénées, ce rapport va de 0,86 à 1,15, sauf dans Nexum (0,5). Compté depuis ce repère, le creux de « TA » devient négatif (−15 millièmes en Dribble italique), alors qu'au plus près les deux lettres sont à 144 millièmes l'une de l'autre, et deux n à 87. L'outil n'y pose donc presque rien : « AT », « TA » et « LT » à 0, là où le crénage en place est à −75 et −80. En Passe italique, les lectures préfèrent ce crénage très court (« TA » à 0, « LT » à −25 pour −85) à un crénage en place où « TD » se touche ou presque ; ce n'est pas pour autant un crénage réussi. Les neuf italiques gardent le leur, Passe comprise, malgré la règle. C'est ce défaut de lecture qu'on a corrigé depuis : voir [Le rythme, casse par casse](#le-rythme-casse-par-casse).
 
 **Ce qui a été fait.** 65 polices recrénées, 39 laissées.
 
@@ -547,15 +629,59 @@ Gardent leur crénage : Fe3C, Toteninsel, Masswerk, Kinovar, Doublure et Echoppe
 
 - Il reste plus court que le crénage en place sous le T et le V de Nexum devant une minuscule : en Bold, « Ve » à −200 pour −260, « Ty » à −130 pour −180. C'est ce qui fait gagner le crénage en place sur la première ligne, en Regular et en Medium.
 - En revanche il égalise les capitales, que ce crénage laissait flotter : en Nexum Black, « TA » passe de −20 à −155, « LT » de 0 à −135, « HA » de 0 à −120.
-- Dans Nexum, les fûts des capitales sont loin du bord, derrière des pointes. L'œil y voit du blanc à reprendre entre presque toutes les capitales, fûts compris : du Bold au Black, 74 à 89 % des paires de fûts sont rapprochées, de 26 à 33 millièmes en moyenne (« HH » −15 en Bold, −30 en Black). Les lectures l'ont préféré. Chez les maîtres, c'est rare : 82 % des polices ne crènent aucune paire de fûts de capitales, et 6 sur 559 en crènent autant. Ce que l'outil fait là tient de l'approche plus que du crénage.
+- Dans Nexum, les fûts des capitales sont loin du bord, derrière des pointes. Le deuxième œil y voyait du blanc à reprendre entre presque toutes les capitales, fûts compris. Prenons les 48 paires où un fût fait face à un fût : H, I, M ou N, puis B, D, E, F, H, I, K, L, M, N, P ou R. Du Bold au Black, il en rapproche 77 à 94 %, de 28 à 33 millièmes en moyenne (« HH » −15 en Bold, −30 en Black). Les lectures l'ont préféré. Chez les maîtres, c'est rare : sur les 580 polices latines où le dessinateur a créné des capitales entre elles, 91 % ne rapprochent aucune de ces paires ; deux seulement en rapprochent plus de la moitié de 12 millièmes ou plus (Gloock, et l'italique de Sorts Mill Goudy), aucune les trois quarts. Ce que l'outil a fait là tient de l'approche plus que du crénage. L'œil d'aujourd'hui ne le fait presque plus : voir [L'œil d'aujourd'hui sur les mêmes polices](#lœil-daujourdhui-sur-les-mêmes-polices).
+
+### L'œil d'aujourd'hui sur les mêmes polices
+
+Les polices du studio n'ont pas été recrénées avec l'œil d'aujourd'hui. Les 65 portent le crénage du deuxième œil, les 39 autres le leur. On a passé l'œil d'aujourd'hui sur des copies des 104, aux trois réglages de la lecture masquée (sans réglage, `profond`, `profond` poussé), pour mesurer ce qu'il y changerait. Les contrôles de ces copies sont [plus haut](#les-contrôles). Aucune lecture masquée n'a été refaite : ce qui suit dit ce qui bouge, pas lequel des deux crénages est le meilleur.
+
+**Dans les 65 recrénées**, au réglage où chacune est livrée :
+
+| Famille | Paires dont la valeur change | Écart moyen entre deux lettres | Ce qui bouge |
+| --- | --- | --- | --- |
+| Psalter (5) | 4 % | 0,3 à 0,4 | presque rien : « LT » de −35 à −55 en Lauds, des pas de 5 ou 10 ailleurs |
+| Contrepied, romains (6) | 11 à 13 % | 1,1 à 1,9 | les capitales se serrent : en Frappe, « AT » de −35 à −55, « PA » de −85 à −125 |
+| Shkval (18) | 13 à 17 % | 1,7 à 2,2 | les mêmes mouvements que dans Overshoot |
+| Last Call (14) | 16 à 22 % | 1,4 à 2,7 | des pas de 5 ou 10 ; « L’ » se desserre (−115 puis −90 en Argon) |
+| Overshoot (18) | 17 à 19 % | 1,6 à 2,3 | un peu moins profond : en Calm, « LT » de −195 à −165, « F. » de −140 à −120 |
+| Nexum, du Bold au Black (4) | 48 à 51 % | 15,2 à 17,9 | une paire sur deux, dans toutes les casses : voir plus bas |
+
+L'écart est en millièmes de cadratin. Dans cinq familles, l'œil d'aujourd'hui rend à peu près le crénage livré : deux millièmes d'écart en moyenne, quelques paires qui bougent de 20 à 40. Dans Nexum, non. Douze de ces 65 polices déclenchent l'alarme : les six romains de Contrepied, les quatre Nexum et deux Psalter (voir [Quand un dessin sort de ce que l'œil a appris](#quand-un-dessin-sort-de-ce-que-lœil-a-appris)).
+
+**Nexum, du Bold au Black.** C'est là que le deuxième œil, poussé, en faisait le plus. Le crénage livré crène plus de deux paires de lettres sur trois, quelle que soit la casse, jusqu'aux plus ordinaires : « HH » de −15 à −30, « nn » à −15 ou −20, « Hn » autour de −60. Il reprend l'approche autant que le crénage. L'œil d'aujourd'hui en crène une sur trois ou moins, laisse « HH », « nn » et « Hn » à 0, et pose moitié moins de paires en tout (20 000 pour 43 000). Des 48 paires où un fût fait face à un fût, il en rapproche 9 ou 10, contre 37 à 45 pour le crénage livré et 1 à 4 pour le crénage d'origine. La moitié ou plus sont devant un D ou un L, dont le fût est en retrait derrière une pointe : « HD » et « HL » vont de −30 en Bold à −80 en Black. Les autres restent entre −10 et −30.
+
+| Paire, du Bold au Black | Le crénage d'origine | Le crénage livré (deuxième œil) | L'œil d'aujourd'hui |
+| --- | --- | --- | --- |
+| « HH » | 0 | −15 à −30 | 0 |
+| « HA » | 0 | −105 à −120 | −30 à −75 |
+| « TA » | −20 à −60 | −150 à −155 | −95 à −105 |
+| « VA » | −190 à −220 | −235 à −240 | −225 à −240 |
+| « To » | −90 à −130 | −120 à −125 | −75 à −80 |
+| « Ty » | −140 à −180 | −110 à −130 | −65 à −70 |
+| « Ve » | −240 à −260 | −200 à −205 | −160 à −170 |
+
+Entre deux capitales, l'œil d'aujourd'hui revient vers le crénage d'origine. Devant une minuscule, il s'en éloigne : « Ty » et « Ve » sont plus courts que dans le crénage livré, lui-même plus court que l'origine. Les quatre graisses déclenchent l'alarme.
+
+**Dans les 39 laissées**, avec `profond` poussé, à côté du crénage qu'elles portent :
+
+- **Les neuf italiques de Contrepied.** Le deuxième œil n'y posait presque rien. Celui d'aujourd'hui les crène : « AT » entre −45 et −70, là où le crénage en place est entre −65 et −75 et où le deuxième œil restait entre 0 et −30. Il serre aussi là où le crénage en place laisse ouvert : « To » entre −45 et −90 (en place : de +20 à −25), « Ve » entre −75 et −100 (en place : de +15 à −15). Mais les neuf déclenchent l'alarme, pour leur contraste inversé et pour des capitales plus serrées que chez aucun maître. Elles gardent leur crénage.
+- **Nexum, du Hairline au Medium.** Les fûts ne sont plus rapprochés : 2 à 10 % des paires, contre 92 à 96 % pour le deuxième œil (leur dessinateur : 15 à 44 %). Sous le T, l'œil reste loin du dessinateur, et plus loin que le deuxième : « To » entre −75 et −85 pour −150 à −180, « Ty » entre −80 et −105 pour −190 à −220. Quatre des cinq déclenchent l'alarme.
+- **Echoppe.** Son dessinateur rapproche lui-même 58 % des paires de fûts. Le deuxième œil le suivait sans le savoir (62 %) ; celui d'aujourd'hui n'y touche plus (4 %), et s'éloigne de son crénage : l'écart moyen passe de 10,3 à 13,7 millièmes. Aucune alarme ne le dit.
+- **Toteninsel.** En Black, l'œil d'aujourd'hui rapproche 98 % des paires de fûts (35 % dans le crénage en place) et tombe plus loin de ce crénage que l'absence de crénage : 26,1 millièmes d'écart, pour 20,1 sans rien créner et 18,2 avec le deuxième œil. Ici l'alarme sonne, dans les cinq graisses.
+- **Ailleurs, peu de chose.** Masswerk, où l'alarme sonne aussi, est un peu plus loin de son crénage (de 8,5 à 9,6 millièmes d'écart, puis de 9,5 à 10,1). Kinovar, Doublure et les trois romains de Contrepied sont un peu plus près, Fe3C à peu près à la même distance.
+
+Rien n'a été recréné d'après ces mesures. Pour les quatre Nexum du Bold au Black, la question est ouverte : leur crénage porte ce que l'œil d'aujourd'hui ne ferait plus, et c'est pourtant lui que les lectures avaient préféré. Elle se tranche à la loupe.
 
 ### Ce qu'on ne peut pas dire
 
 - **« Le meilleur du marché »** ne se prouve pas ici. Kern On et iKern, les deux références, ne se lancent pas sur cette machine : on n'a pas pu les mesurer. Ce qui est mesuré, c'est l'accord avec les dessinateurs de 183 familles, sur des familles jamais vues, face à ce qu'on a pu faire tourner à côté.
 - L'accord avec un maître n'est pas la vérité. Deux maîtres ne crènent pas pareil, et un maître laisse parfois une collision qu'il n'a pas regardée.
-- À l'aveugle, l'outil a l'ampleur du maître médian. Sous un T, il prend un tiers du creux, là où un titrage en prend la moitié ou plus : sans réglage, il ne rend pas les crénages profonds d'un titrage. `--vigueur`, `--profondeur` et `--comme-avant` y mènent (voir [L'essai en grand](#lessai-en-grand)), mais les deux premiers poussent toute la police sans savoir où son dessinateur se serait arrêté. Une police qui porte déjà un bon crénage : mieux vaut le lui laisser, et on ne sait qu'il est bon qu'en regardant (voir [Le choix d'un réglage, en lecture masquée](#le-choix-dun-réglage-en-lecture-masquée)).
+- À l'aveugle, l'outil a l'ampleur du maître médian. Sous un T, il prend 37 % du creux, là où un titrage en prend la moitié ou plus : sans réglage, il ne rend pas les crénages profonds d'un titrage. `--vigueur`, `--profondeur` et `--comme-avant` y mènent (voir [L'essai en grand](#lessai-en-grand)), mais les deux premiers poussent toute la police sans savoir où son dessinateur se serait arrêté. Une police qui porte déjà un bon crénage : mieux vaut le lui laisser, et on ne sait qu'il est bon qu'en regardant (voir [Le choix d'un réglage, en lecture masquée](#le-choix-dun-réglage-en-lecture-masquée)).
 - La lecture masquée est faite par une IA, pas par des typographes. Trois lectures qui tombent d'accord ne sont pas trois avis : c'est le même regard, trois fois. Elle dit où regarder ; le dernier mot reste à celui qui dessine la police.
-- L'œil compte tout depuis le blanc entre deux n. Quand ce blanc ne donne pas le rythme de la police, il se trompe, et l'outil ne le signale pas. Dans une italique dont les minuscules portent un long empattement de sortie, il ne voit plus les creux et ne pose presque rien (les italiques de Contrepied). Dans un dessin dont les capitales tiennent leurs fûts loin du bord, il rapproche jusqu'aux paires de fûts (Nexum).
+- L'œil lit l'approche sur deux repères : le n pour les minuscules, les capitales droites pour les capitales. Là où ces repères ne sont pas de simples fûts, il se trompe. Dans Toteninsel, dont les lettres sont pliées dans un ruban, il rapproche presque toutes les paires de fûts du Black : l'alarme le signale. Dans Echoppe, une gothique brisée, il s'éloigne du crénage de son dessinateur, et aucune alarme ne le dit. L'alarme ne regarde que neuf mesures, une par une.
+- Lire les capitales sur elles-mêmes a un prix. Dans un dessin aux capitales lâches, l'œil serre moins sous un T qu'avant : dans Nexum Hairline, à pleine vigueur, « Ty » s'arrête à −110 au lieu de −145, pour −220 chez son dessinateur.
+- La forêt de ce qui se cogne tranche mal les cas limites. Sur des familles jamais vues, elle écarte encore « fl » dans DM Serif Display et dans le gras de Newsreader, là où leur dessinateur le laisse fondu.
+- Les polices du studio portent le crénage du deuxième œil, ou le leur. Ce que l'œil d'aujourd'hui y changerait est mesuré, pas regardé (voir [L'œil d'aujourd'hui sur les mêmes polices](#lœil-daujourdhui-sur-les-mêmes-polices)).
 - L'œil a appris le **latin et le cyrillique**. Il juge un autre alphabet d'après ses formes, sans l'avoir jamais vu : à regarder de près.
 - Il a appris sur des polices de texte et de titrage. Une manuscrite, une police à pochoir, un dessin modulaire passent dans l'outil sans rien casser (voir les contrôles), mais son jugement n'y a pas été mesuré.
 - Aucun style n'est le bon pour une police donnée. L'outil ne le devine pas, et les mesures ne le disent pas : elles comptent la distance à un dessinateur, pas la qualité d'un crénage.
@@ -574,10 +700,11 @@ python3 entrainement/entraine.py final TRAVAIL      # l'œil définitif → mode
 python3 entrainement/entraine.py styles TRAVAIL     # les cinq styles → styles/
 python3 entrainement/entraine.py epreuve TRAVAIL    # les cinq passes
 python3 entrainement/entraine.py rapport TRAVAIL    # le bilan des cinq passes, recompté sans rien réentraîner
-python3 entrainement/cogne.py TRAVAIL               # la forêt de ce qui se cogne, ajoutée à modele.npz
+python3 entrainement/cogne.py TRAVAIL               # la forêt de ce qui se cogne (six forêts), ajoutée à modele.npz
 python3 entrainement/banc.py fontforge TRAVAIL      # le crénage automatique de FontForge
 python3 entrainement/banc.py juge TRAVAIL           # le tableau du banc
 python3 entrainement/banc.py outil TRAVAIL          # l'outil entier sur des polices jamais vues
+python3 entrainement/banc.py rythme TRAVAIL         # les capitales déplacées : le même crénage, quelle que soit l'approche
 ```
 
 ## Les fichiers
@@ -593,7 +720,11 @@ styles/                Les cinq styles tirés des maîtres
 nouveau_style.py       Fabrique un style d'après des polices déjà crénées
 controle.py            Les quatre contrôles d'une police crénée
 tests/test_styles.py   Les essais des styles (pytest)
-tests/test_trop_pres.py  Les essais de l'étape 5 : rien n'est collé par le crénage (pytest)
+tests/test_trop_pres.py  Les essais de l'étape 5 : rien n'est collé par le crénage
+tests/test_rythme.py   Les essais du rythme : chaque casse lue sur elle-même
+tests/test_alarme.py   Les essais de l'alarme : ce qui sort de ce que l'œil a appris
+tests/test_cogne.py    Les essais de la forêt de ce qui se cogne (il y faut LightGBM)
+tests/polices_d_essai.py  Les petites polices fabriquées pour ces essais
 requirements.txt       Les modules à installer
 LICENCE.txt            Gratuit, crédit demandé
 images/                Les images de cette page
@@ -643,6 +774,12 @@ python3 outils/kern-lab/kern_lab.py --vers out/ my-font.otf
 
 Five named styles set the three knobs at once: `--style sobre`, `minutieux`, `franc`, `genereux` or `profond` (`--styles` lists them). Each is the median of a group of the designers the model learned from, and of nothing else; the model renders them more cautiously than the designers themselves, and it cannot tell which style suits a font. `--plafond 110` never kerns tighter than −110. `--comme Regular.otf` kerns the other weights of a family like a reference font. `nouveau_style.py` builds a style of your own from fonts whose kerning you like.
 
-Kern Lab replaces the font's kerning. The one thing it keeps is positive kerning that held two glyphs apart: where the new value would bring their ink too close, the old value stays (`--table-rase` turns this off). It also loosens whatever its own kerning brought too close, for every glyph it judges, alternates without a code point included. Use it on a font with no kerning, or with kerning that needs redoing. With no setting it kerns like the median designer and does not reproduce very deep display kerning. The knobs get there (−210/1000 em where the designer of one of our display faces had −280, against −80 for the first version of the model), but they push the whole font. On 104 fonts of the studio that were already kerned, we re-kerned 65 with `--style profond` (some with `--profondeur 100` on top) and left 39 as they were. The choice was made font by font from masked specimen sheets, each read three times by an AI that did not know which row carried which kerning; this is a pointer for the designer's eye, not a jury. The model counts every gap from the space between two n: where that space does not give the rhythm of the font (an italic whose lowercase carry a long exit serif on one side), it stops seeing the gaps and kerns next to nothing, without saying so.
+Kern Lab replaces the font's kerning. The one thing it keeps is positive kerning that held two glyphs apart: where the new value would bring their ink too close, the old value stays (`--table-rase` turns this off). It also loosens whatever its own kerning brought too close, for every glyph it judges, alternates without a code point included. Use it on a font with no kerning, or with kerning that needs redoing. With no setting it kerns like the median designer and does not reproduce very deep display kerning. The knobs get there (−185/1000 em where the designer of one of our display faces had −280, against −80 for the first version of the model), but they push the whole font. On 104 fonts of the studio that were already kerned, we re-kerned 65 with `--style profond` (some with `--profondeur 100` on top) and left 39 as they were. The choice was made font by font from masked specimen sheets, each read three times by an AI that did not know which row carried which kerning; this is a pointer for the designer's eye, not a jury.
+
+The model reads the rhythm of each case on its own: lowercase, figures and punctuation from the space between two n, capitals from the space their own straight stems leave on each side. The version before this one counted everything from the n, and went wrong wherever capitals are looser or tighter than lowercase. On designers' fonts whose capitals we moved apart on purpose, its error went from 4.76 to 14.64; it is now 4.74 either way. The price: where capitals are loose, it kerns less deeply under a T than before.
+
+The tool also takes nine measurements of the font and says so in its report when one falls outside everything the model saw in training (`hors de ce que l'œil a appris`). It still kerns; the warning tells you where to look. On designers' fonts flagged twice, the model removes none of the error of having no kerning at all.
+
+The 65 re-kerned studio fonts still carry the previous version's kerning. What the current one would change was measured on copies, not looked at: little in five families, half the pairs in four bold weights of one. Known limits: a blackletter whose designer tightens its stems gets further from his kerning without any warning, and the forest that spreads colliding pairs still splits a few "fl" on serif families it has never seen.
 
 Free for any use, including commercial. One condition: credit it in your project ("Kerning: Kern Lab, Jonathan Kern, LaFleurStudio"). See [LICENCE.txt](LICENCE.txt).

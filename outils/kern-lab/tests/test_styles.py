@@ -420,6 +420,15 @@ def test_les_polices_qui_n_apprennent_rien_sont_laissees_de_cote(modele, tmp_pat
     assert "aucune" in str(refus.value)
 
 
+def test_un_style_au_milieu_des_maitres_se_dit_par_rapport_au_maitre_median(modele):
+    """La part du creux que prend le maître médian dépend de ce que l'œil appelle un creux :
+    un style du milieu se dit par rapport à lui, pas par un chiffre."""
+    part, ampleur, profondeur, _ = kern_lab.habitudes_a_imiter(modele)
+    assert nouveau_style.en_clair(modele, part, ampleur, profondeur) == (
+        "autant de paires que le maître médian, des valeurs moyennes, autant de creux que le maître médian"
+    )
+
+
 def test_nouveau_style_en_ligne_de_commande(modele, tmp_path):
     import subprocess
 

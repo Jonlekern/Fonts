@@ -51,6 +51,10 @@ NB_TRAITS = 3 * NB_BANDES + 14 + 16 + 8 + 4 + 8  # 164
 # Les capitales dont le bord gauche est un fût droit, latines puis cyrilliques :
 # c'est sur elles qu'on mesure la pente de la police.
 FUTS_DROITS = "BDEFHIKLNPR" + "ВГЕКНПРШ"
+# Les capitales dont un flanc est un fût droit : c'est sur elles qu'on lit
+# l'approche des capitales, un flanc après l'autre.
+DROITES_A_GAUCHE = "BDEFHIKLMNPR" + "ВГЕКНПРШ"
+DROITES_A_DROITE = "HIMN" + "НИМПШ"
 # D'un fût à l'autre, la pente mesurée ne varie pas de plus de 0,008 chez les
 # maîtres (708 polices). Au-delà de 0,05 (3°), ce ne sont pas des fûts.
 FUTS_EN_DESACCORD = 0.05
@@ -223,6 +227,20 @@ def pente_des_futs(dessins, hauteur_capitales):
     return mediane
 
 
+def blanc_d_un_flanc(marges, hauteur_x):
+    """Le blanc moyen entre le flanc d'un signe et le bord de sa chasse.
+
+    `marges` : la marge du signe bande par bande (NaN là où il n'a pas d'encre).
+    Un creux profond ne compte pas tout entier : chaque bande est plafonnée à
+    la plus petite marge, plus la moitié du plafond du creux (un flanc, c'est
+    la moitié d'une paire). Rend NaN pour un signe sans encre.
+    """
+    avec_encre = marges[np.isfinite(marges)]
+    if not len(avec_encre):
+        return float("nan")
+    return float(np.minimum(avec_encre, avec_encre.min() + PLAFOND_DU_CREUX / 2 * hauteur_x).mean())
+
+
 def hauteurs_de_lecture(hauteur_x, hauteur_capitales):
     """Les 152 lignes de lecture (38 bandes de 4 lignes), du bas vers le haut."""
     zones = (
@@ -260,6 +278,7 @@ def regarde(police, signes=None, glyphes=None):
       police           huit mesures d'ensemble (voir plus bas)
       xh, ch           hauteur d'x et hauteur des capitales
       d, lsb, rsb      le fût à fût (blanc entre deux n) et ses deux moitiés
+      lsb_cap, rsb_cap l'approche des capitales, lue sur les capitales droites
       pente            la pente mesurée sur le dessin (tangente de l'angle), et
       pente_declaree   celle que déclare le fichier
     """
@@ -326,6 +345,21 @@ def regarde(police, signes=None, glyphes=None):
     approche_gauche = float(np.nanmedian(gauche_n[MILIEU_DES_X]))
     approche_droite = float(np.nanmedian(droite_n[MILIEU_DES_X]))
     fut_a_fut = approche_gauche + approche_droite
+
+    def approche_des_capitales(droites, cote):
+        """Le blanc du flanc des capitales droites (0 : le gauche, 1 : le droit) : la médiane."""
+        blancs = []
+        for caractere in droites:
+            lu = marges(cmap[ord(caractere)]) if ord(caractere) in cmap else None
+            if lu is not None:
+                blancs.append(blanc_d_un_flanc(lu[cote], hauteur_x))
+        return float(np.nanmedian(blancs))
+
+    # Les capitales ont leur propre rythme : on le lit sur elles, sur toute leur
+    # hauteur. Il y a toujours de quoi lire : le H, le Н ou le I qui a donné la
+    # hauteur des capitales est une capitale droite des deux côtés.
+    approche_gauche_des_capitales = approche_des_capitales(DROITES_A_GAUCHE, 0)
+    approche_droite_des_capitales = approche_des_capitales(DROITES_A_DROITE, 1)
 
     def epaisseur(traits, lequel):
         """L'épaisseur du premier (0) ou du dernier (-1) des traits coupés."""
@@ -399,6 +433,8 @@ def regarde(police, signes=None, glyphes=None):
         d=float(fut_a_fut),
         lsb=approche_gauche,
         rsb=approche_droite,
+        lsb_cap=approche_gauche_des_capitales,
+        rsb_cap=approche_droite_des_capitales,
         pente=pente,
         pente_declaree=pente_declaree,
     )
@@ -407,19 +443,37 @@ def regarde(police, signes=None, glyphes=None):
 # ---------------------------------------------------------------------------
 # Regarder une paire
 # ---------------------------------------------------------------------------
+def approches(vue):
+    """L'approche depuis laquelle on compte chaque signe : (à gauche, à droite).
+
+    Celle des capitales pour une capitale, celle du n pour tous les autres.
+    Entre deux capitales droites comme entre deux n, l'écart est donc nul.
+    """
+    capitale = vue["cat"] == CAPITALE
+    return (
+        np.where(capitale, vue["lsb_cap"], vue["lsb"]),
+        np.where(capitale, vue["rsb_cap"], vue["rsb"]),
+    )
+
+
 def traits(vue, i):
     """Ce que l'œil voit du signe numéro i suivi de chacun des signes de la police.
 
+    Chaque signe est compté depuis l'approche de sa casse (voir approches) :
+    si un dessinateur écarte toutes ses capitales d'un même pas, l'œil voit
+    les mêmes paires.
+
     Rend une ligne de 164 nombres par paire :
-      38  l'écart entre les deux signes, bande par bande, compté depuis le fût à fût
-      38  le flanc droit du premier signe (par rapport à celui du n)
-      38  le flanc gauche du second (par rapport à celui du n)
+      38  l'écart entre les deux signes, bande par bande, compté depuis l'approche de chacun
+      38  le flanc droit du premier signe (par rapport à son approche)
+      38  le flanc gauche du second (par rapport à la sienne)
       14  des résumés : le plus petit écart (partout, puis zone par zone), où il
           se trouve, le plus petit écart vu en biais, les écarts moyens, la part
           de la hauteur où les deux signes se font face, le blanc par zone
       16  le type de la paire (casse du premier × casse du second)
        8  la casse de chacun
-       4  la chasse et la largeur d'encre de chacun
+       4  la chasse de chacun (entre ses deux approches, plus le fût à fût) et
+          sa largeur d'encre
        8  les mesures de la police (proportions, rythme, graisse, contraste,
           empattement, pente)
     """
@@ -428,19 +482,21 @@ def traits(vue, i):
     D = vue["D"]
     nombre = len(G)
     droite_i = D[i]
+    approche_gauche, approche_droite = approches(vue)
+    blanc_de_reference = approche_droite[i] + approche_gauche  # celui de chaque paire
 
-    ecart = (droite_i[None, :] + G - vue["d"]) / xh
+    ecart = (droite_i[None, :] + G - blanc_de_reference[:, None]) / xh
     face_a_face = np.isfinite(ecart)
     ecart_ou_infini = np.where(face_a_face, ecart, np.inf)
     ecart_borne = np.clip(np.where(face_a_face, ecart, PLAFOND_ECART), -1, PLAFOND_ECART)
 
     flanc_droit = np.clip(
-        np.where(np.isfinite(droite_i), (droite_i - vue["rsb"]) / xh, PLAFOND_FLANC),
+        np.where(np.isfinite(droite_i), (droite_i - approche_droite[i]) / xh, PLAFOND_FLANC),
         -PLAFOND_FLANC,
         PLAFOND_FLANC,
     )
     flanc_gauche = np.clip(
-        np.where(np.isfinite(G), (G - vue["lsb"]) / xh, PLAFOND_FLANC),
+        np.where(np.isfinite(G), (G - approche_gauche[:, None]) / xh, PLAFOND_FLANC),
         -PLAFOND_FLANC,
         PLAFOND_FLANC,
     )
@@ -450,7 +506,10 @@ def traits(vue, i):
         return np.where(np.isfinite(valeur), np.clip(valeur, -1, PLAFOND_ECART), PLAFOND_ECART)
 
     partout = ecart_ou_infini.min(axis=1)
-    hauteur_du_plus_petit = np.where(np.isfinite(partout), ecart_ou_infini.argmin(axis=1) / NB_BANDES, 0.5)
+    # Entre deux fûts ou deux obliques parallèles, plusieurs bandes ont le même
+    # écart : on garde la plus basse, et un arrondi de calcul n'en décide pas.
+    la_plus_basse = np.round(ecart_ou_infini, 6).argmin(axis=1)
+    hauteur_du_plus_petit = np.where(np.isfinite(partout), la_plus_basse / NB_BANDES, 0.5)
 
     droite_ou_infini = np.where(np.isfinite(droite_i), droite_i, np.inf)
     gauche_ou_infini = np.where(np.isfinite(G), G, np.inf)
@@ -462,7 +521,7 @@ def traits(vue, i):
             a = droite_ou_infini[max(0, s): NB_BANDES + min(0, s)]
             b = gauche_ou_infini[:, max(0, -s): NB_BANDES + min(0, -s)]
             valeur = np.minimum(valeur, (a[None, :] + b).min(axis=1))
-        valeur = (valeur - vue["d"]) / xh
+        valeur = (valeur - blanc_de_reference) / xh
         return np.where(np.isfinite(valeur), np.clip(valeur, -1, PLAFOND_ECART), PLAFOND_ECART)
 
     def blanc(zone):
@@ -495,10 +554,12 @@ def traits(vue, i):
     casses = vue["cat"]
     type_de_paire = np.eye(16)[casse_i * 4 + casses]
     les_deux_casses = np.concatenate([np.tile(np.eye(4)[casse_i], (nombre, 1)), np.eye(4)[casses]], axis=1)
+    # la chasse se compte entre les deux approches du signe : écarter les capitales ne les élargit pas
+    chasse = vue["adv"] - (approche_gauche + approche_droite) + vue["d"]
     largeurs = np.stack(
         [
-            np.full(nombre, vue["adv"][i] / xh),
-            vue["adv"] / xh,
+            np.full(nombre, chasse[i] / xh),
+            chasse / xh,
             np.full(nombre, vue["encre"][i] / xh),
             vue["encre"] / xh,
         ],
@@ -527,14 +588,15 @@ def creux(traits):
     """Le creux de chaque paire, en hauteurs d'x.
 
     C'est l'écart moyen entre les deux signes, dans les bandes où ils se font
-    face, compté depuis le fût à fût : nul entre deux n, grand sous la barre
-    d'un T ou contre le flanc d'un V. Un creux très profond ne compte pas tout
+    face, compté depuis l'approche de chacun : nul entre deux n comme entre
+    deux capitales droites, grand sous la barre d'un T ou contre le flanc d'un
+    V. Un creux très profond ne compte pas tout
     entier : chaque bande est plafonnée au plus petit écart de la paire, plus
     0,3 hauteur d'x (l'idée de HT Letterspacer).
 
     C'est la mesure qui explique le mieux ce que posent les maîtres : un
-    maître prend en moyenne un tiers du creux, que le creux soit petit ou
-    grand (voir entrainement/entraine.py).
+    maître prend un bon tiers du creux, que le creux fasse 0,15 ou 0,4 hauteur
+    d'x, et un peu moins au-delà (voir entrainement/entraine.py).
 
     `traits` : des lignes de traits(). Rend PLAFOND_ECART pour une paire dont
     les deux signes ne se font face nulle part.

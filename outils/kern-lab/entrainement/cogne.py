@@ -23,6 +23,15 @@ autrement. Elle a sa propre forêt, « ecarter », apprise ici en trois temps :
 
 Une police qui se cogne partout (une écriture liée, un dessin très serré) ne
 pèse pas plus que 200 paires : sans cela, dix polices feraient la loi.
+
+La forêt est la moyenne de six forêts, apprises avec six graines. Une seule
+tranche les cas limites au hasard de son tirage : sur des familles jamais vues,
+deux forêts qui ne diffèrent que par leur graine ne sont pas du même avis pour
+3 % des paires, et « fh », « fl », « fk » et « fb », que les maîtres laissent
+fondus, sont écartés à tort de 4 à 24 fois selon la graine (douze graines
+essayées). La moyenne de six : 10 fois, et deux moyennes de six ne diffèrent
+plus que pour 1,4 % des paires. Ce qu'elle écarte a été écarté par le
+dessinateur 57 fois sur 100 ; pour une forêt seule, 55 à 57,5 selon la graine.
 """
 import json
 import os
@@ -43,6 +52,7 @@ import oeil  # noqa: E402
 
 PLAFOND_PAR_POLICE = 200
 ARBRES = 300
+GRAINES = (1, 2, 3, 4, 5, 6)  # une forêt par graine ; l'avis est la moyenne des leurs
 REGLAGES = dict(
     objective="binary",
     learning_rate=0.05,
@@ -56,7 +66,6 @@ REGLAGES = dict(
     lambda_l2=5.0,
     num_threads=os.cpu_count(),
     verbose=-1,
-    seed=1,
 )
 SEUILS = (0.3, 0.4, 0.5, 0.6, 0.7)
 
@@ -118,18 +127,31 @@ def releve(travail):
 # 2. La forêt, l'épreuve, la forêt définitive
 # ---------------------------------------------------------------------------
 def apprend(X, ecartee, poids):
+    """Les forêts « ecarter » : la même leçon, apprise une fois par graine."""
     import lightgbm as lgb
 
-    donnees = lgb.Dataset(X, ecartee.astype(int), weight=poids, params=dict(max_bin=REGLAGES["max_bin"]))
-    return lgb.train(REGLAGES, donnees, num_boost_round=ARBRES)
+    forets = []
+    for graine in GRAINES:
+        donnees = lgb.Dataset(X, ecartee.astype(int), weight=poids, params=dict(max_bin=REGLAGES["max_bin"]))
+        forets.append(lgb.train(dict(REGLAGES, seed=graine), donnees, num_boost_round=ARBRES))
+    return forets
 
 
-def range_la_foret(chemin, foret, paires):
-    """Ajoute la forêt « ecarter » au modèle rangé dans `chemin`."""
+def avis(forets, X):
+    """La probabilité qu'un maître écarte, d'après ces forêts : la moyenne de
+    leurs avis, prise avant de les ramener entre 0 et 1, comme la forêt rangée
+    dans le modèle la calcule (modele.moyenne_de_forets)."""
+    return 1.0 / (1.0 + np.exp(-np.mean([foret.predict(X, raw_score=True) for foret in forets], axis=0)))
+
+
+def range_la_foret(chemin, forets, paires):
+    """Ajoute la forêt « ecarter », moyenne de ces forêts, au modèle rangé dans `chemin`."""
     with np.load(chemin) as fichier:
         contenu = {cle: fichier[cle] for cle in fichier.files}
     nom = le_modele.FORET_DE_CE_QUI_SE_COGNE
-    trait, nombre, gauche, droite, profondeur = le_modele.depuis_lightgbm(foret.model_to_string())
+    trait, nombre, gauche, droite, profondeur = le_modele.moyenne_de_forets(
+        [le_modele.depuis_lightgbm(foret.model_to_string()) for foret in forets]
+    )
     contenu[nom + "_trait"] = trait
     contenu[nom + "_nombre"] = nombre
     contenu[nom + "_gauche"] = gauche
@@ -188,16 +210,17 @@ def principal(travail):
     for numero in range(entraine.NB_PLIS):
         apprises = np.where(pli != numero)[0]
         jugees = np.where(pli == numero)[0]
-        foret = apprend(avec_habitudes(apprises), ecartee[apprises], poids[apprises])
+        forets = apprend(avec_habitudes(apprises), ecartee[apprises], poids[apprises])
         if numero == 0:
-            range_la_foret(os.path.join(travail, "modele_passe1.npz"), foret, len(apprises))
-        informe[jugees] = foret.predict(avec_habitudes(jugees))
-        aveugle[jugees] = foret.predict(
+            range_la_foret(os.path.join(travail, "modele_passe1.npz"), forets, len(apprises))
+        informe[jugees] = avis(forets, avec_habitudes(jugees))
+        aveugle[jugees] = avis(
+            forets,
             avec_habitudes(
                 jugees,
                 float(np.median(part[pli_des_polices != numero])),
                 float(np.median(ampleur[pli_des_polices != numero])),
-            )
+            ),
         )
         c = compte(ecartee[jugees], aveugle[jugees], 0.5)
         print(
@@ -245,15 +268,15 @@ def principal(travail):
     # La forêt définitive, sur toutes les familles.
     toutes = np.arange(len(pose))
     X = avec_habitudes(toutes)
-    foret = apprend(X, ecartee, poids)
+    forets = apprend(X, ecartee, poids)
     sortie = os.path.join(ICI, "..", "modele.npz")
-    range_la_foret(sortie, foret, len(toutes))
+    range_la_foret(sortie, forets, len(toutes))
 
     # Vérification : le modèle relu avec numpy seul dit-il la même chose que LightGBM ?
     relu = le_modele.Modele(sortie)
     echantillon = np.sort(np.random.default_rng(0).choice(len(toutes), min(5000, len(toutes)), replace=False))
     brut = relu.forets[le_modele.FORET_DE_CE_QUI_SE_COGNE].somme(X[echantillon])
-    ecart = float(np.abs(1 / (1 + np.exp(-brut)) - foret.predict(X[echantillon])).max())
+    ecart = float(np.abs(1 / (1 + np.exp(-brut)) - avis(forets, X[echantillon])).max())
     print(f"\nmodele.npz : {os.path.getsize(sortie) / 1e6:.1f} Mo | plus grand écart avec LightGBM : {ecart:.2e}")
     assert ecart < 1e-5
 

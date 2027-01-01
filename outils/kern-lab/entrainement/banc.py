@@ -4,6 +4,7 @@ Le banc d'essai : l'œil face à ce qu'on peut faire tourner à côté de lui.
     python3 banc.py fontforge DOSSIER   le crénage automatique de FontForge sur chaque police de maître
     python3 banc.py juge DOSSIER        le tableau comparatif (après « entraine.py epreuve »)
     python3 banc.py outil DOSSIER       l'outil entier, mise au propre comprise, sur des polices jamais vues
+    python3 banc.py rythme DOSSIER      les capitales déplacées : l'œil doit juger pareil
 
 Tout le monde est jugé sur les mêmes paires, contre le crénage du dessinateur,
 et passe par la même mise au propre que l'outil (rien sous 12 millièmes de
@@ -411,5 +412,127 @@ def outil(travail):
         json.dump(bilans, sortie, ensure_ascii=False, indent=1)
 
 
+# ---------------------------------------------------------------------------
+# Les capitales déplacées
+# ---------------------------------------------------------------------------
+# De combien on déplace les capitales, de chaque côté, en fûts à fûts (le blanc entre deux n).
+CAPITALES_DEPLACEES = (
+    ("telles quelles", 0.0),
+    ("écartées d'un demi fût à fût", 0.5),
+    ("resserrées d'un quart de fût à fût", -0.25),
+)
+TYPES_DE_PAIRES = {  # casse du premier signe × 4 + casse du second (0 minuscule, 1 capitale, 2 chiffre, 3 ponctuation)
+    "capitale puis capitale": (5,),
+    "capitale puis minuscule": (4,),
+    "minuscule puis capitale": (1,),
+    "capitale et ponctuation": (7, 13),
+    "sans capitale": (0, 2, 3, 8, 10, 11, 12, 14, 15),
+}
+
+
+def ecarte_les_capitales(police, pas):
+    """Écarte toutes les capitales d'une police de `pas` unités de chaque côté
+    (les resserre si `pas` est négatif). Leur dessin ne change pas : c'est leur
+    approche qui bouge, comme si le dessinateur les avait espacées autrement."""
+    if "glyf" not in police:
+        raise ValueError("le banc ne sait déplacer que des contours TrueType")
+    oeil = entraine.oeil
+    contours, chasses = police["glyf"], police["hmtx"]
+    capitales = {nom for code, nom in police.getBestCmap().items() if oeil.casse(chr(code)) == oeil.CAPITALE}
+    for nom in police.getGlyphOrder():
+        glyphe = contours[nom]
+        if glyphe.isComposite():
+            # Un composant qui est lui-même une capitale se déplace avec elle : dans une capitale
+            # (É), c'est l'accent qu'il faut faire suivre ; ailleurs, c'est elle qu'on retient.
+            for composant in glyphe.components:
+                suit_deja = composant.glyphName in capitales
+                if hasattr(composant, "x") and suit_deja != (nom in capitales):
+                    composant.x += pas if nom in capitales else -pas
+        elif nom in capitales and glyphe.numberOfContours > 0:
+            glyphe.coordinates.translate((pas, 0))
+    for nom in capitales:
+        contours[nom].recalcBounds(contours)
+        chasse, approche = chasses[nom]
+        chasses[nom] = (chasse + 2 * pas, approche + pas)
+
+
+def _une_police_aux_capitales_deplacees(tache):
+    """Ce que l'œil propose pour les paires d'une police, ses capitales telles
+    quelles puis déplacées : par cas, les valeurs en hauteurs d'x."""
+    travail, fiche, premier, second, habitudes = tache
+    oeil = entraine.oeil
+    modele = entraine.le_modele.Modele(os.path.join(travail, "modele_passe1.npz"))
+    source = os.path.join(
+        travail, "x", fiche["fam"], "package", "files",
+        f"{fiche['fam']}-{fiche['ecr']}-{fiche['poids']}-{fiche['style']}.woff2",
+    )
+    fut_a_fut = oeil.regarde(TTFont(source), fiche["chars"])["d"]
+    sortie = {}
+    for cas, part in CAPITALES_DEPLACEES:
+        police = TTFont(source)
+        ecarte_les_capitales(police, round(part * fut_a_fut))
+        vue = oeil.regarde(police, fiche["chars"])
+        rang = np.array([vue["chars"].index(caractere) for caractere in fiche["chars"]])
+        i, j = rang[premier], rang[second]
+        traits = np.zeros((len(i), oeil.NB_TRAITS), np.float32)
+        for un in np.unique(i):
+            lignes = np.where(i == un)[0]
+            traits[lignes] = oeil.traits(vue, int(un))[j[lignes]]
+        sortie[cas] = modele.juge(traits, *habitudes).astype(np.float32)
+    return sortie
+
+
+def rythme(travail):
+    """Les capitales déplacées.
+
+    Un crénage se compte depuis l'approche : si un dessinateur écarte ou
+    resserre toutes ses capitales d'un même pas, le bon crénage ne bouge pas.
+    On le fait donc aux polices de la première passe, que l'œil de cette passe
+    n'a jamais vues, et on lui demande de les juger à l'aveugle : il doit
+    proposer la même chose, et rester aussi près du maître.
+    """
+    jeu = Jeu(travail)
+    apprises = np.unique(jeu.police[(jeu.pli != 0) & jeu.vu])
+    habitudes = jeu.habitudes_medianes(apprises)
+    du_pli = jeu.pli == 0
+    lignes_de = {int(p): np.where(jeu.police == p)[0] for p in np.unique(jeu.police[du_pli])}
+    taches = [(travail, jeu.fiches[p], jeu.premier[l], jeu.second[l], habitudes) for p, l in lignes_de.items()]
+    with ProcessPoolExecutor() as fils:
+        resultats = list(fils.map(_une_police_aux_capitales_deplacees, taches))
+
+    pose = jeu.y * jeu.echelle
+    poids = jeu.poids * jeu.vu
+    bilans = {}
+    print(f"les capitales déplacées : {len(lignes_de)} polices jamais vues, à l'aveugle | écart moyen avec le maître, en millièmes")
+    print(f"{'':36s}{'toutes':>8s}" + "".join(f"{nom:>26s}" for nom in TYPES_DE_PAIRES) + "   capitales rapprochées entre elles")
+    for cas, _ in CAPITALES_DEPLACEES:
+        propose = np.zeros(jeu.n, np.float32)
+        for lignes, resultat in zip(lignes_de.values(), resultats):
+            propose[lignes] = resultat[cas]
+        propose = comme_l_outil(propose * jeu.echelle)
+        erreur = np.abs(propose - pose)
+        entre_capitales = du_pli & (jeu.bloc == 5) & (poids > 0)
+        bilans[cas] = dict(
+            erreur=float(np.average(erreur[du_pli], weights=poids[du_pli])),
+            par_type_de_paire={
+                nom: float(np.average(erreur[du_pli & np.isin(jeu.bloc, blocs)], weights=poids[du_pli & np.isin(jeu.bloc, blocs)]))
+                for nom, blocs in TYPES_DE_PAIRES.items()
+            },
+            capitales_rapprochees_entre_elles=float(np.average(propose[entre_capitales] < 0, weights=poids[entre_capitales])),
+        )
+        b = bilans[cas]
+        print(
+            f"{cas:36s}{b['erreur']:8.2f}" + "".join(f"{valeur:26.2f}" for valeur in b["par_type_de_paire"].values())
+            + f"{100 * b['capitales_rapprochees_entre_elles']:12.0f} %",
+            flush=True,
+        )
+    print(f"{'aucun crénage':36s}{np.average(np.abs(pose)[du_pli], weights=poids[du_pli]):8.2f}" + "".join(
+        f"{np.average(np.abs(pose)[du_pli & np.isin(jeu.bloc, blocs)], weights=poids[du_pli & np.isin(jeu.bloc, blocs)]):26.2f}"
+        for blocs in TYPES_DE_PAIRES.values()
+    ))
+    with open(os.path.join(travail, "banc_rythme.json"), "w", encoding="utf-8") as sortie:
+        json.dump(bilans, sortie, ensure_ascii=False, indent=1)
+
+
 if __name__ == "__main__":
-    {"fontforge": fontforge, "juge": juge, "outil": outil}[sys.argv[1]](sys.argv[2])
+    {"fontforge": fontforge, "juge": juge, "outil": outil, "rythme": rythme}[sys.argv[1]](sys.argv[2])

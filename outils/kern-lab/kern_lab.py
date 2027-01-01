@@ -21,8 +21,8 @@ Réglages :
                      75 = comme un maître minutieux, 25 = comme un maître sobre
     --vigueur 50     l'ampleur des valeurs, sur la même échelle
     --profondeur 50  la part du creux qu'on prend sous la barre d'un T, contre
-                     le flanc d'un V : 50 = un tiers du creux, comme le maître
-                     médian ; 100 = comme le maître qui crène le plus profond.
+                     le flanc d'un V : 50 = comme le maître médian (37 % du
+                     creux) ; 100 = comme le maître qui crène le plus profond.
                      Sans ce réglage, la profondeur suit la vigueur.
     --plafond 110    aucune paire n'est serrée de plus de 110 millièmes
     --comme-avant    reprend les habitudes du crénage que la police porte déjà,
@@ -75,7 +75,7 @@ TOLERANCE_DE_FORME = 0.015  # en hauteurs d'x : deux flancs plus proches que ça
 IGNORE_LES_ACCENTS = 8  # drapeau OpenType « IgnoreMarks »
 GARDE_CORPS = 0.5  # on ne rapproche jamais de plus de la moitié de la chasse du plus étroit des deux signes…
 GARDE_CORPS_PROFOND = 0.8  # … ou de ses quatre cinquièmes, quand on imite un dessinateur profond :
-PROFONDEUR_QUI_DESSERRE = (0.67, 0.84)  # de celui qui prend les deux tiers du creux à celui qui en prend 84 %
+PROFONDEUR_QUI_DESSERRE = (0.64, 0.78)  # du 95e au 99e centile des maîtres : de 64 % à 78 % du creux, comme l'œil le mesure
 ECARTEMENT_DU_JUGEMENT = 0.15  # en hauteurs d'x : le jugement n'écarte jamais plus
 
 # Ce qui se cogne (voir ecarte_ce_qui_se_cogne) :
@@ -305,7 +305,7 @@ def quota_de(crenage, casses):
     police : elle ne dit pas que ce dessinateur n'a créné que trois paires
     entre un chiffre et une capitale. Sur des polices qu'il n'a jamais vues,
     l'œil qui connaît les habitudes crène plus de paires que le dessinateur
-    dans un bloc ou l'autre de 562 polices sur 708 ; s'y tenir à son compte
+    dans un bloc ou l'autre de 566 polices sur 708 ; s'y tenir à son compte
     ramène l'erreur de 4,22 à 4,03 millièmes de cadratin, et la part des
     paires crénées à tort de 4,0 à 2,5 %."""
     bloc, travailles = blocs_travailles(crenage, casses)
@@ -346,11 +346,11 @@ def lecon_de(crenage, casses, unite, hauteur_x, creux):
     Sur des polices de maîtres que l'œil n'a jamais vues, prendre tout cela à
     une autre police de la même famille (la police droite dont la graisse est
     la plus proche du normal) : erreur de 4,25 millièmes de cadratin, contre
-    4,79 sans rien savoir et 4,13 en le relevant sur la police elle-même (127
+    4,76 sans rien savoir et 4,13 en le relevant sur la police elle-même (127
     polices). Les habitudes seules donnent 4,46, avec le plafond 4,42, avec le
     compte de paires 4,25. D'une famille à sa voisine de nom (Alegreya et
     Alegreya Sans), en revanche, les habitudes empruntées font pire que rien :
-    6,25 contre 5,19 (55 polices)."""
+    5,83 contre 5,20 (55 polices)."""
     bloc, travailles = blocs_travailles(crenage, casses)
     pas = PAS * unite
     cran = lambda valeur: int(np.ceil(min(0, valeur) / pas))  # noqa: E731
@@ -1042,6 +1042,7 @@ def crene(
         temoins={},
         garde_fous=[],
         accents_qui_depassent=[],
+        hors_du_connu=modele.hors_du_connu(vue),
     )
     if limite is not None:
         sans_limite = met_au_propre(jugement, vue, textes, unite, garde_corps_pour(profondeur))
@@ -1204,6 +1205,17 @@ def une_police(tache):
         raise
 
 
+def mesure_en_clair(nom, valeur, bas, haut):
+    """Une mesure sortie de ce que l'œil connaît, avec les bornes des maîtres :
+    écrite assez finement pour qu'on la distingue de la borne qu'elle passe."""
+    unite = "°" if nom == "pente" else ""
+    for decimales in range(1 if nom == "pente" else 2, 5):
+        la_mesure, du_plus_petit, au_plus_grand = (f"{nombre:.{decimales}f}" for nombre in (valeur, bas, haut))
+        if la_mesure not in (du_plus_petit, au_plus_grand):
+            break
+    return f"{nom} {la_mesure}{unite} (chez les maîtres : de {du_plus_petit}{unite} à {au_plus_grand}{unite})"
+
+
 def affiche(compte_rendu):
     if "refus" in compte_rendu:
         print(f"{compte_rendu['police']} : laissée telle quelle ({compte_rendu['refus']})", flush=True)
@@ -1213,6 +1225,9 @@ def affiche(compte_rendu):
     print(f"  glyphes jugés : {r['glyphes_juges']} (dont {r['dont_sans_code']} sans code)")
     if "pente" in r:
         print(f"  pente : {r['pente']}")
+    if r["hors_du_connu"]:
+        mesures = [mesure_en_clair(*mesure) for mesure in r["hors_du_connu"]]
+        print(f"  hors de ce que l'œil a appris : {' ; '.join(mesures)}. Résultat à relire de près.")
     print(f"  habitudes imitées : {r['habitudes']}")
     print(
         f"  paires crénées : {r['paires_avant']} avant, {r['paires_apres']} après "
