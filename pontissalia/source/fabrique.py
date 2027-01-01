@@ -15,7 +15,7 @@ import jeu, espace, regles
 from formes import plat, segments
 from lettres import GRAISSES
 
-FAMILLE, VERSION = 'Pontissalia', '1.001'
+FAMILLE, VERSION = 'Pontissalia', '1.002'
 LICENCE = 'Free for personal use. Commercial use requires prior written permission from LaFleurStudio'
 SOURCE = 'An Art Nouveau display face, heavy at the bottom and bold on the left, inspired by a painted sign in Prague. The four weights are named after the strength of absinthe, from 45 to 74 degrees.'
 ASC, DESC = 980, -290
