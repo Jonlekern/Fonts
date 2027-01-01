@@ -20,12 +20,12 @@ Quatre choix comptent plus que le reste.
 
 3. Les maîtres n'ont pas les mêmes habitudes : l'un crène 7 % des paires,
    l'autre 37 % ; l'un prend un cinquième du creux sous la barre d'un T,
-   l'autre le creux entier. L'œil reçoit ces habitudes comme trois réglages
+   l'autre neuf dixièmes. L'œil reçoit ces habitudes comme trois réglages
    (voir ../modele.py). À l'usage, c'est nous qui les choisissons.
 
 4. Le creux pour unité. Devant un creux (oeil.creux), les forêts n'apprennent
    pas des millièmes mais la part du creux que le maître a prise : chez eux
-   elle ne bouge presque pas, un tiers, que le creux fasse 0,1 ou 0,5 hauteur
+   elle bouge peu, de 30 à 38 %, que le creux fasse 0,15 ou 0,5 hauteur
    d'x. La perte reste comptée sur le crénage lui-même : seule change la
    façon dont la forêt l'écrit. C'est ce qui permet à l'œil de créner profond
    quand le dessin est profond.
@@ -465,7 +465,10 @@ def epreuve(travail):
         if pli == 0:
             # L'œil de la première passe est gardé : banc.py s'en sert pour
             # essayer l'outil entier sur des polices que cet œil n'a jamais vues.
-            ecrit_le_modele(forets, jeu, polices_apprises, len(apprend), os.path.join(travail, "modele_passe1.npz"))
+            ecrit_le_modele(
+                forets, jeu, polices_apprises, len(apprend), os.path.join(travail, "modele_passe1.npz"),
+                vues_des_maitres(travail, jeu.fiches),
+            )
         echelle = jeu.echelle_du_creux[juge_sur]
         informe[juge_sur] = juge(forets, jeu.avec_habitudes(juge_sur), echelle)
         aveugle[juge_sur] = juge(
@@ -502,10 +505,19 @@ def rapport(travail, jeu=None):
 # ---------------------------------------------------------------------------
 # L'œil définitif
 # ---------------------------------------------------------------------------
-def ecrit_le_modele(forets, jeu, polices, nombre_d_exemples, sortie):
+def vues_des_maitres(travail, fiches):
+    """Ce que l'œil voit de chaque police du jeu (oeil.regarde), dans l'ordre des fiches."""
+    with open(os.path.join(travail, "maitres.pkl"), "rb") as entree:
+        vues = {(p["fam"], p["ecr"], p["poids"], p["style"]): p["V"] for p in pickle.load(entree)}
+    return [vues[(f["fam"], f["ecr"], f["poids"], f["style"])] for f in fiches]
+
+
+def ecrit_le_modele(forets, jeu, polices, nombre_d_exemples, sortie, vues):
     """Range les trois forêts dans un fichier que modele.py relit avec numpy seul.
     `polices` : celles sur lesquelles les forêts ont appris (leurs habitudes
-    donnent l'échelle des réglages, minutie et vigueur)."""
+    donnent l'échelle des réglages, minutie et vigueur). `vues` : ce que l'œil
+    voit de chaque police du jeu ; celles des polices apprises donnent les
+    bornes de ce qu'il connaît."""
     contenu = {}
     for nom, foret in forets.items():
         trait, nombre, gauche, droite, profondeur = le_modele.depuis_lightgbm(foret.model_to_string())
@@ -526,6 +538,7 @@ def ecrit_le_modele(forets, jeu, polices, nombre_d_exemples, sortie):
             exemples=int(nombre_d_exemples),
             arbres_par_foret=ARBRES_PAR_FORET,
             traits=oeil.NB_TRAITS + 4,
+            connu=le_modele.ce_que_connait([vues[p] for p in polices]),
         )
     )
     np.savez_compressed(sortie, **contenu)
@@ -539,7 +552,7 @@ def final(travail):
     forets = entraine(X, jeu.y[lignes], jeu.poids[lignes], echelle)
 
     sortie = os.path.join(ICI, "..", "modele.npz")
-    ecrit_le_modele(forets, jeu, np.arange(len(jeu.fiches)), len(lignes), sortie)
+    ecrit_le_modele(forets, jeu, np.arange(len(jeu.fiches)), len(lignes), sortie, vues_des_maitres(travail, jeu.fiches))
 
     # Vérification : le modèle relu avec numpy seul dit-il la même chose que LightGBM ?
     relu = le_modele.Modele(sortie)
@@ -577,19 +590,19 @@ def styles_des_maitres(jeu, polices):
     Mesuré sur 130 polices que l'œil n'avait jamais vues, avec des styles
     tirés des 578 autres (erreur en millièmes de cadratin : sans réglage, puis
     avec le style, chez les maîtres de la famille ; enfin le style donné à
-    toutes les polices, où sans réglage fait 4,76) :
+    toutes les polices, où sans réglage fait 4,74) :
 
-      sobre      3,29 → 3,40    à tous : 4,99
-      minutieux  4,70 → 4,65             4,86
-      franc      3,93 → 3,77             4,81
-      genereux   6,76 → 6,13             5,67
-      profond    6,18 → 6,02             5,16
+      sobre      3,39 → 3,58    à tous : 4,96
+      minutieux  4,65 → 4,54             4,83
+      franc      3,76 → 3,54             4,77
+      genereux   7,07 → 6,28             5,51
+      profond    6,02 → 5,85             5,00
 
-    Un style bien choisi fait gagner la moitié de ce qu'on gagne à connaître
-    les habitudes du dessinateur (4,76 → 4,55, contre 4,35) ; mal choisi, il
-    fait perdre. Quatre à six familles trouvées par k-moyennes font pareil
-    (4,54 à 4,55) ; huit et douze gagnent peu (4,48 et 4,46) et ne se disent
-    plus en une phrase."""
+    Un style bien choisi fait gagner près des deux tiers de ce qu'on gagne à
+    connaître les habitudes du dessinateur (4,74 → 4,50, contre 4,36) ; mal
+    choisi, il fait perdre. Quatre à six familles trouvées par k-moyennes
+    font pareil (4,46 à 4,53) ; huit et douze gagnent peu (4,40 et 4,42) et
+    ne se disent plus en une phrase."""
     mesurees = np.array([p for p in polices if jeu.fiches[p]["profondeur"] is not None])
     habitudes = np.column_stack([jeu.part, jeu.ampleur, jeu.profondeur])[mesurees]
     part_mediane, _, creux_median = np.median(habitudes, axis=0)

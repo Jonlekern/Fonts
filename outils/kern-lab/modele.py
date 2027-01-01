@@ -34,8 +34,14 @@ Une quatrième forêt ne sert que pour les paires dont l'encre se touche
 (voir encre.py et entrainement/cogne.py) :
 
   ecarter   « ces deux signes se cognent : un maître les écarterait-il ? »
+
+Le modèle garde aussi les bornes de ce que l'œil a vu chez les maîtres : neuf
+mesures de la police entière (proportions, rythme, graisse, contraste,
+empattement, pente). Une police qui en sort est jugée quand même, mais l'œil
+n'a rien appris de tel : l'outil le signale (voir hors_du_connu).
 """
 import json
+import math
 import os
 
 import numpy as np
@@ -49,6 +55,20 @@ CREUX_MAX = 1.0
 PAIRES_POUR_LA_PROFONDEUR = 10  # en dessous, on ne dit rien de la profondeur d'un crénage
 ARBRES_PAR_LOT = 32
 LIGNES_PAR_LOT = 20000
+
+# Ce que l'œil regarde d'une police entière : ses huit mesures d'ensemble
+# (oeil.regarde), puis le rythme de ses capitales.
+MESURES_D_UNE_POLICE = (
+    "hauteur des capitales",  # en hauteurs d'x, comme les quatre suivantes
+    "blanc entre deux n",
+    "graisse du fût",
+    "chasse du n",
+    "chasse du o",
+    "contraste",  # le délié du o sur son plein
+    "empattement",  # de combien le n s'élargit sur la ligne de base, en hauteurs d'x
+    "pente",  # en degrés
+    "blanc entre deux capitales",  # ce que deux capitales droites laissent de plus que deux n, en hauteurs d'x
+)
 
 
 def echelle_du_creux(creux):
@@ -71,6 +91,21 @@ def profondeur_de(crenage, creux):
     if dans_un_creux.sum() < PAIRES_POUR_LA_PROFONDEUR:
         return None
     return float(-crenage[dans_un_creux].sum() / creux[dans_un_creux].sum())
+
+
+def mesures_d_une_police(vue):
+    """Les neuf mesures d'une police (oeil.regarde), chacune sous son nom."""
+    valeurs = [float(valeur) for valeur in vue["police"]]
+    valeurs[7] = math.degrees(math.atan(vue["pente"]))
+    valeurs.append((vue["lsb_cap"] + vue["rsb_cap"] - vue["d"]) / vue["xh"])
+    return dict(zip(MESURES_D_UNE_POLICE, valeurs))
+
+
+def ce_que_connait(vues):
+    """Les bornes de chaque mesure parmi des polices apprises : la plus petite
+    valeur et la plus grande. Au-delà, l'œil n'a rien vu."""
+    mesures = [mesures_d_une_police(vue) for vue in vues]
+    return {nom: (min(m[nom] for m in mesures), max(m[nom] for m in mesures)) for nom in MESURES_D_UNE_POLICE}
 
 
 class Foret:
@@ -134,6 +169,8 @@ class Modele:
             self.centiles_ampleur = fichier["centiles_ampleur"]
             self.centiles_profondeur = fichier["centiles_profondeur"]
             self.infos = json.loads(str(fichier["infos"]))
+        # les bornes de ce que l'œil a vu chez les maîtres (un modèle d'avant n'en garde pas)
+        self.connu = {nom: tuple(bornes) for nom, bornes in self.infos.get("connu", {}).items()}
 
     def habitudes(self, minutie=50.0, vigueur=50.0, profondeur=None):
         """Les trois réglages d'un maître situé à tel centile parmi les maîtres.
@@ -180,6 +217,16 @@ class Modele:
         probabilite = 1.0 / (1.0 + np.exp(-self.forets["faut_il"].somme(X)))
         combien = self.forets["combien"].somme(X) * echelle
         return 0.5 * direct + 0.5 * probabilite * combien
+
+    def hors_du_connu(self, vue):
+        """Les mesures d'une police qui sortent de ce que l'œil a appris :
+        une liste de (nom, valeur, borne basse, borne haute), vide si tout est connu."""
+        mesures = mesures_d_une_police(vue)
+        return [
+            (nom, mesures[nom], bas, haut)
+            for nom, (bas, haut) in self.connu.items()
+            if nom in mesures and not bas <= mesures[nom] <= haut
+        ]
 
     def ecarterait(self, traits, part, ampleur):
         """Pour des paires dont l'encre se touche : la probabilité qu'un maître
@@ -257,4 +304,33 @@ def depuis_lightgbm(texte):
         range_(2, np.uint8, "soi"),
         range_(3, np.uint8, "soi"),
         max(a[4] for a in arbres),
+    )
+
+
+def moyenne_de_forets(forets):
+    """Une seule forêt qui dit la moyenne de plusieurs : tous leurs arbres à la
+    suite, chaque feuille divisée par le nombre de forêts.
+
+    `forets` : des forêts rangées par depuis_lightgbm. Rend la même chose
+    qu'elle : Foret(*moyenne_de_forets(…)).somme(X) est la moyenne de leurs sommes.
+    """
+    taille = max(trait.shape[1] for trait, *_ in forets)
+    traits, nombres, gauches, droites = [], [], [], []
+    for trait, nombre, gauche, droite, _ in forets:
+        arbres, cases = trait.shape
+        soi = np.tile(np.arange(taille, dtype=np.uint8), (arbres, 1))  # une case vide se désigne elle-même
+        feuille = gauche == soi[:, :cases]  # un nœud ne se désigne jamais lui-même
+        elargi = [np.zeros((arbres, taille), trait.dtype), np.zeros((arbres, taille), nombre.dtype), soi.copy(), soi.copy()]
+        elargi[0][:, :cases] = trait
+        elargi[1][:, :cases] = np.where(feuille, nombre / len(forets), nombre)
+        elargi[2][:, :cases] = gauche
+        elargi[3][:, :cases] = droite
+        for liste, tableau in zip((traits, nombres, gauches, droites), elargi):
+            liste.append(tableau)
+    return (
+        np.concatenate(traits),
+        np.concatenate(nombres),
+        np.concatenate(gauches),
+        np.concatenate(droites),
+        max(profondeur for *_, profondeur in forets),
     )

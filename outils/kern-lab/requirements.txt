@@ -6,5 +6,5 @@ uharfbuzz
 
 # En plus, selon ce qu'on veut faire :
 #   controle.py                    opentype-sanitizer
-#   tests/                         pytest
+#   tests/                         pytest (et lightgbm pour tests/test_cogne.py, sauté sans lui)
 #   entrainement/ (tout refaire)   lightgbm wordfreq brotli, puis npm et FontForge

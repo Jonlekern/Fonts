@@ -42,7 +42,7 @@ def en_clair(modele, part, ampleur, profondeur):
         [
             mots(minutie, "peu de paires", "autant de paires que le maître médian", "beaucoup de paires"),
             mots(vigueur, "de petites valeurs", "des valeurs moyennes", "de grandes valeurs"),
-            mots(fond, "peu de creux", "un tiers du creux", "du fond"),
+            mots(fond, "peu de creux", "autant de creux que le maître médian", "du fond"),
         ]
     )
 
