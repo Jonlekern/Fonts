@@ -23,12 +23,16 @@ section > .wrap > h2{font-size:clamp(42px,6.4vw,78px);line-height:1.2}
 .hint b{font-size:1.9em;line-height:1;vertical-align:-.12em}
 /* le titre est une affiche : papier, encre, et le rouge maison */
 .panneau{--p:clamp(18px,4.4vw,64px);max-width:none;margin:34px 0 0;background:#eae7e3;color:#161513;padding:calc(var(--p)*.9) var(--p)}
-.hero .panneau h1{margin:0;color:#161513;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 2*var(--p))/3.762);line-height:1.05;white-space:nowrap}
+.hero .panneau h1{margin:0;color:#161513;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 2*var(--p))/3.716);line-height:1.05;white-space:nowrap}
 .embleme{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:calc(var(--p)*.5) 0 0;color:#e43324;font-weight:700;font-size:clamp(64px,11vw,150px);line-height:1.15}
 .embleme i{flex:1;height:3px;background:#161513}
 .wrow .sample{font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 170px)/6);line-height:1.2}
 @media (max-width:640px){.wrow .sample{font-size:calc((100vw - 2*var(--gutter))/4.21)}}
 .glyphs div{font-size:40px}
+/* le verre et la bouteille sont des dessins fixes : un iPhone remplace volontiers ces caractères par ses emojis en couleur */
+.signe{display:inline-block;height:1em;fill:currentColor;vertical-align:baseline}
+.copie{position:relative;display:inline-block;white-space:nowrap} .copie i{position:absolute;inset:0;overflow:hidden;opacity:0;font-style:normal} .copie .signe{pointer-events:none}
+#tester-text{font-variant-emoji:text}
 .reglages{display:flex;flex-wrap:wrap;gap:14px 28px;margin:0 0 14px}
 .reglage{display:flex;flex-direction:column;gap:6px;flex:1 1 240px;max-width:420px;font-size:14px}
 .reglage b{font-weight:600}
@@ -53,6 +57,7 @@ a.plante:hover i,a.plante:focus-visible i{color:#e43324}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="verre-300" viewBox="-83.0 -1000 485.1 1000"><path d="M79.8 -315C47.9 -375.6 6.8 -414.6 0 -544.6L39 -544.6C40.3 -522.3 42.6 -501.4 45.7 -488C46.4 -485 49.2 -483 52.2 -483L238.4 -483C241.6 -483 244.4 -485.2 245 -488.3C247.6 -501.8 249.2 -522.4 249.4 -544.6L273.3 -544.6C266.4 -414.3 226.5 -375.4 198.6 -314.6C197.5 -312.3 197.9 -309.6 199.3 -307.4C221.5 -275 220.1 -216.9 167.6 -187.9C165.6 -186.8 164.2 -184.9 163.9 -182.7C159.3 -144.9 169.2 -68.9 277.5 -35L277.5 0L4.2 0L4.2 -35C110.1 -69 119.7 -145.4 112.4 -183.1C112 -185.1 110.6 -186.8 108.8 -187.8C56.1 -216.6 54.6 -274.6 79.1 -307.1C80.8 -309.4 81.2 -312.5 79.8 -315ZM378.3 -563.8L-58.8 -563.8L-58.8 -593.5L378.3 -593.5L378.3 -563.8ZM194.7 -609L87 -609L87 -711.2L194.7 -711.2L194.7 -609ZM59.6 -438.6C59.6 -429.8 66.8 -422.7 75.5 -422.7L215.4 -422.7C224.2 -422.7 231.3 -429.8 231.3 -438.6C231.3 -447.3 224.2 -454.4 215.4 -454.4L75.5 -454.4C66.8 -454.4 59.6 -447.3 59.6 -438.6Z"/></symbol><symbol id="bouteille-300" viewBox="-54.0 -1000 318.1 1000"><path d="M220.4 0L-9.8 0C-1.4 -56 0 -105 0 -168L0 -280C0 -392 69.4 -371 69.4 -518L69.4 -714C69.4 -717.9 66.3 -721 62.4 -721L54 -721L54 -746.2L62.4 -746.2C66.3 -746.2 69.4 -749.3 69.4 -753.2L69.4 -785.6C69.4 -787 68.3 -788.2 66.9 -788.2L63.8 -788.2L63.8 -833L146.7 -833L146.7 -788.2L143.7 -788.2C142.3 -788.2 141.1 -787 141.1 -785.6L141.1 -753.2C141.1 -749.3 144.2 -746.2 148.1 -746.2L156.5 -746.2L156.5 -721L148.1 -721C144.2 -721 141.1 -717.9 141.1 -714L141.1 -518C141.1 -371 210.6 -392 210.6 -280L210.6 -168C210.6 -105 212 -56 220.4 0ZM36.1 -267.4L36.1 -113.5C36.1 -109.7 39.2 -106.5 43.1 -106.5L182.1 -106.5C186 -106.5 189.1 -109.7 189.1 -113.5L189.1 -267.4C189.1 -271.3 186 -274.4 182.1 -274.4L43.1 -274.4C39.2 -274.4 36.1 -271.3 36.1 -267.4ZM36.1 -62.1C36.1 -53.3 43.2 -46.2 52 -46.2L173.3 -46.2C182 -46.2 189.1 -53.3 189.1 -62.1C189.1 -70.8 182 -78 173.3 -78L52 -78C43.2 -78 36.1 -70.8 36.1 -62.1Z"/></symbol><symbol id="verre-400" viewBox="-83.0 -1000 499.0 1000"><path d="M80.9 -315C48.9 -375.4 6.8 -411.9 0 -541.9L57 -541.9C58.4 -519.4 60.6 -497.9 63.8 -484.4C64.5 -481.4 67.2 -479.4 70.3 -479.4L243.2 -479.4C246.4 -479.4 249.2 -481.6 249.8 -484.7C252.3 -498.3 253.9 -519.6 254.2 -541.9L287.1 -541.9C280.3 -411.6 239.4 -375.3 211.4 -314.6C210.3 -312.3 210.7 -309.6 212.1 -307.4C234.3 -275 232.9 -216.9 179.6 -187.9C177.6 -186.8 176.2 -184.9 175.9 -182.7C171.3 -145.1 181.3 -73.5 291.3 -39.5L291.3 0L4.2 0L4.2 -39.5C111.8 -73.6 121.5 -145.6 114.2 -183C113.8 -185.1 112.4 -186.8 110.6 -187.7C57.2 -216.6 55.6 -274.6 80.1 -307.1C81.8 -309.4 82.2 -312.5 80.9 -315ZM392.1 -561.6L-58.8 -561.6L-58.8 -596.6L392.1 -596.6L392.1 -561.6ZM199.9 -612.6L95.7 -612.6L95.7 -711.2L199.9 -711.2L199.9 -612.6ZM77.7 -425.1C77.7 -416 85 -408.6 94.1 -408.6L219.6 -408.6C228.7 -408.6 236 -416 236 -425.1C236 -434.1 228.7 -441.5 219.6 -441.5L94.1 -441.5C85 -441.5 77.7 -434.1 77.7 -425.1Z"/></symbol><symbol id="bouteille-400" viewBox="-54.0 -1000 330.1 1000"><path d="M232.7 0L-9.8 0C-1.4 -56 0 -105 0 -168L0 -280C0 -392 71.3 -371 71.3 -518L71.3 -714C71.3 -717.9 68.2 -721 64.3 -721L55.9 -721L55.9 -751.7L64.3 -751.7C68.2 -751.7 71.3 -754.8 71.3 -758.7L71.3 -785.6C71.3 -787 70.1 -788.2 68.7 -788.2L65.7 -788.2L65.7 -833L157.2 -833L157.2 -788.2L154.2 -788.2C152.8 -788.2 151.6 -787 151.6 -785.6L151.6 -758.7C151.6 -754.8 154.7 -751.7 158.6 -751.7L167 -751.7L167 -721L158.6 -721C154.7 -721 151.6 -717.9 151.6 -714L151.6 -518C151.6 -371 222.9 -392 222.9 -280L222.9 -168C222.9 -105 224.3 -56 232.7 0ZM53 -267.4L53 -140.8C53 -136.9 56.1 -133.8 60 -133.8L186.3 -133.8C190.1 -133.8 193.3 -136.9 193.3 -140.8L193.3 -267.4C193.3 -271.3 190.1 -274.4 186.3 -274.4L60 -274.4C56.1 -274.4 53 -271.3 53 -267.4ZM53 -79.5C53 -70.4 60.4 -63 69.4 -63L176.8 -63C185.9 -63 193.3 -70.4 193.3 -79.5C193.3 -88.6 185.9 -95.9 176.8 -95.9L69.4 -95.9C60.4 -95.9 53 -88.6 53 -79.5Z"/></symbol><symbol id="verre-700" viewBox="-83.0 -1000 512.9 1000"><path d="M81.5 -315C49.5 -375.3 6.8 -409.1 0 -539.1L76.4 -539.1C77.7 -516.5 79.9 -494.4 83.1 -480.8C83.8 -477.8 86.5 -475.7 89.6 -475.7L246.5 -475.7C249.7 -475.7 252.6 -477.9 253.1 -481.1C255.7 -494.8 257.3 -516.7 257.6 -539.1L301 -539.1C294.1 -408.9 252.6 -375.2 224.6 -314.6C223.5 -312.3 223.9 -309.6 225.4 -307.4C247.6 -275 246.1 -216.9 192.1 -187.9C190 -186.8 188.6 -184.9 188.3 -182.6C183.7 -145.3 193.8 -78 305.2 -44.1L305.2 0L4.2 0L4.2 -44.1C113.2 -78.1 122.9 -145.8 115.7 -183C115.3 -185.1 113.9 -186.8 112 -187.7C57.8 -216.6 56.2 -274.6 80.8 -307.1C82.5 -309.4 82.9 -312.5 81.5 -315ZM406 -558.9L-58.8 -558.9L-58.8 -599.3L406 -599.3L406 -558.9ZM205.5 -615.2L103.9 -615.2L103.9 -711.2L205.5 -711.2L205.5 -615.2ZM97 -412.1C97 -403 104.4 -395.7 113.5 -395.7L222.9 -395.7C232 -395.7 239.4 -403 239.4 -412.1C239.4 -421.2 232 -428.6 222.9 -428.6L113.5 -428.6C104.4 -428.6 97 -421.2 97 -412.1Z"/></symbol><symbol id="bouteille-700" viewBox="-54.0 -1000 343.0 1000"><path d="M245 0L-9.8 0C-1.4 -56 0 -105 0 -168L0 -280C0 -392 72.8 -371 72.8 -518L72.8 -714C72.8 -717.9 69.7 -721 65.8 -721L57.4 -721L57.4 -757.1L65.8 -757.1C69.7 -757.1 72.8 -760.2 72.8 -764.1L72.8 -785.6C72.8 -787 71.7 -788.2 70.2 -788.2L67.2 -788.2L67.2 -833L168 -833L168 -788.2L164.9 -788.2C163.5 -788.2 162.4 -787 162.4 -785.6L162.4 -764.1C162.4 -760.2 165.5 -757.1 169.4 -757.1L177.8 -757.1L177.8 -721L169.4 -721C165.5 -721 162.4 -717.9 162.4 -714L162.4 -518C162.4 -371 235.2 -392 235.2 -280L235.2 -168C235.2 -105 236.6 -56 245 0ZM71 -267.4L71 -167.9C71 -164 74.2 -160.9 78 -160.9L189.1 -160.9C193 -160.9 196.1 -164 196.1 -167.9L196.1 -267.4C196.1 -271.3 193 -274.4 189.1 -274.4L78 -274.4C74.2 -274.4 71 -271.3 71 -267.4ZM71 -97.3C71 -88.2 78.4 -80.8 87.5 -80.8L179.7 -80.8C188.8 -80.8 196.1 -88.2 196.1 -97.3C196.1 -106.4 188.8 -113.8 179.7 -113.8L87.5 -113.8C78.4 -113.8 71 -106.4 71 -97.3Z"/></symbol><symbol id="verre-900" viewBox="-83.0 -1000 554.0 1000"><path d="M93.5 -315C61 -375.1 6.8 -405.4 0 -535.4L103.4 -535.4C104.7 -512.6 107 -489.6 110.1 -475.7C110.8 -472.7 113.6 -470.7 116.7 -470.7L272.7 -470.7C275.9 -470.7 278.7 -472.9 279.3 -476C281.9 -489.9 283.5 -512.7 283.7 -535.4L342.6 -535.4C335.7 -405.1 282.7 -375 254.2 -314.6C253.1 -312.3 253.5 -309.6 255 -307.4C277.2 -275 275.7 -216.9 220.5 -187.9C218.5 -186.8 217 -184.9 216.7 -182.6C212.2 -145.7 222.8 -84.3 346.8 -50.4L346.8 0L4.2 0L4.2 -50.4C125.9 -84.4 136.1 -146.1 128.9 -182.9C128.4 -185 127 -186.7 125.1 -187.7C69.8 -216.6 68.2 -274.6 92.7 -307.1C94.4 -309.4 94.8 -312.5 93.5 -315ZM447.6 -553.6L-58.8 -553.6L-58.8 -601.4L447.6 -601.4L447.6 -553.6ZM225.8 -616.1L125.1 -616.1L125.1 -711.2L225.8 -711.2L225.8 -616.1ZM124 -396C124 -387.9 130.6 -381.3 138.7 -381.3L250.9 -381.3C259 -381.3 265.6 -387.9 265.6 -396C265.6 -404.1 259 -410.7 250.9 -410.7L138.7 -410.7C130.6 -410.7 124 -404.1 124 -396Z"/></symbol><symbol id="bouteille-900" viewBox="-54.0 -1000 379.9 1000"><path d="M282 0L-9.8 0C-1.4 -56 0 -105 0 -168L0 -280C0 -392 84.8 -371 84.8 -518L84.8 -714C84.8 -717.9 81.7 -721 77.8 -721L69.4 -721L69.4 -764.7L77.8 -764.7C81.7 -764.7 84.8 -767.8 84.8 -771.7L84.8 -785.6C84.8 -787 83.7 -788.2 82.3 -788.2L79.2 -788.2L79.2 -833L192.9 -833L192.9 -788.2L189.9 -788.2C188.5 -788.2 187.3 -787 187.3 -785.6L187.3 -771.7C187.3 -767.8 190.4 -764.7 194.3 -764.7L202.7 -764.7L202.7 -721L194.3 -721C190.4 -721 187.3 -717.9 187.3 -714L187.3 -518C187.3 -371 272.2 -392 272.2 -280L272.2 -168C272.2 -105 273.6 -56 282 0ZM96.3 -267.4L96.3 -201.4C96.3 -197.5 99.5 -194.4 103.3 -194.4L212.2 -194.4C216.1 -194.4 219.2 -197.5 219.2 -201.4L219.2 -267.4C219.2 -271.3 216.1 -274.4 212.2 -274.4L103.3 -274.4C99.5 -274.4 96.3 -271.3 96.3 -267.4ZM96.3 -119.7C96.3 -111.6 102.9 -105 111 -105L204.5 -105C212.7 -105 219.2 -111.6 219.2 -119.7C219.2 -127.8 212.7 -134.4 204.5 -134.4L111 -134.4C102.9 -134.4 96.3 -127.8 96.3 -119.7Z"/></symbol></svg>
 
 <header class="nav">
   <div class="wrap">
@@ -73,12 +78,12 @@ a.plante:hover i,a.plante:focus-visible i{color:#e43324}
   <div class="hero">
     <div class="wrap">
       <p class="label">LaFleurStudio · 2027 · Art nouveau</p>
-      <div class="wrap panneau"><h1>Pontissalia</h1><div class="embleme" aria-hidden="true"><span>🍷︎</span><i></i><span>@</span><i></i><span>🍾︎</span></div></div>
+      <div class="wrap panneau"><h1>Pontissalia</h1><div class="embleme" aria-hidden="true"><span><svg class="signe" style="width:0.513em"><use href="#verre-700"/></svg></span><i></i><span>@</span><i></i><span><svg class="signe" style="width:0.343em"><use href="#bouteille-700"/></svg></span></div></div>
       <div class="lede">
         <p><strong>Des capitales Art nouveau, lourdes en bas et grasses à gauche.</strong> Inspirée d'une enseigne peinte vue à Prague. Le nom vient de Pontarlier, la ville de l'absinthe, et des Pontissaliens qui y habitent.</p>
       </div>
       <div class="facts">
-        <span>4 graisses</span><span>Tout en capitales</span><span>Un verre et une bouteille</span><span>Un herbier de 26 plantes</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+        <span>4 graisses</span><span>Tout en capitales</span><span>Un verre et une bouteille</span><span>Un herbier de 26 plantes</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.001</span>
       </div>
     </div>
   </div>
@@ -129,8 +134,8 @@ a.plante:hover i,a.plante:focus-visible i{color:#e43324}
         <a class="plante" href="https://archive.org/details/101646762.nlm.nih.gov/page/n338/mode/1up"><i aria-hidden="true">X</i><b>X</b><strong>× piperita (menthe poivrée)</strong><em>Mentha × piperita</em><small>Sayre, 1899, fig. 170</small></a>
         <a class="plante" href="https://archive.org/details/floraillustrated03britrich/page/n129/mode/1up"><i aria-hidden="true">Y</i><b>Y</b><strong>Ysope (hysope)</strong><em>Hyssopus officinalis</em><small>Britton et Brown, 1898, fig. 3152</small></a>
         <a class="plante" href="https://archive.org/details/101646762.nlm.nih.gov/page/n146/mode/1up"><i aria-hidden="true">Z</i><b>Z</b><strong>Zeste de citron</strong><em>Citrus limonum</em><small>Sayre, 1899, fig. 58 et 59</small></a>
-        <div class="plante"><i aria-hidden="true">🍷︎</i><strong>Le verre</strong><small>dans Pontissalia</small></div>
-        <div class="plante"><i aria-hidden="true">🍾︎</i><strong>La bouteille</strong><small>dans Pontissalia</small></div>
+        <div class="plante"><i aria-hidden="true"><svg class="signe" style="width:0.513em"><use href="#verre-700"/></svg></i><strong>Le verre</strong><small>dans les deux polices</small></div>
+        <div class="plante"><i aria-hidden="true"><svg class="signe" style="width:0.343em"><use href="#bouteille-700"/></svg></i><strong>La bouteille</strong><small>dans les deux polices</small></div>
       </div>
       <ul class="livres">
         <li><a href="https://archive.org/details/illustrationsofb00fitc">W. H. Fitch et W. G. Smith, <cite>Illustrations of the British Flora</cite>, Londres, L. Reeve, 1880</a></li>
@@ -154,7 +159,7 @@ a.plante:hover i,a.plante:focus-visible i{color:#e43324}
         </div>
         <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
       </div>
-      <p class="hint">Les minuscules tapent les capitales. Pousse la graisse à fond à droite : tu écris en plantes. Le verre et la bouteille se copient ici : <b>🍷︎</b> <b>🍾︎</b></p>
+      <p class="hint">Les minuscules tapent les capitales. Pousse la graisse à fond à droite : tu écris en plantes. Le verre et la bouteille se copient ici : <b class="copie"><i>🍷︎</i><svg class="signe" style="width:0.513em"><use href="#verre-700"/></svg></b> <b class="copie"><i>🍾︎</i><svg class="signe" style="width:0.343em"><use href="#bouteille-700"/></svg></b></p>
     </div>
   </section>
 
@@ -237,7 +242,7 @@ a.plante:hover i,a.plante:focus-visible i{color:#e43324}
             <p>Le 11 août 1901, la foudre tombe sur la distillerie Pernod. Pour éviter le pire, on vide les cuves d'absinthe dans le Doubs. C'est ce qui a aidé à montrer que l'eau de la Loue vient du Doubs. Pour les tableaux, <code>tnum</code> donne la même largeur à tous les chiffres.</p>
           </div>
           <div class="demo" aria-label="Les chiffres">
-            <div class="row"><small>Le jour de l'incendie</small><span style="font-weight:700;font-size:calc(100cqw/3.85)">11 août 1901</span></div>
+            <div class="row"><small>Le jour de l'incendie</small><span style="font-weight:700;font-size:calc(100cqw/3.91)">11 août 1901</span></div>
             <div class="row"><small>Le sommet du Larmont</small><span style="font-weight:400;font-size:calc(100cqw/3.30)">1 323 m</span></div>
             <div class="row"><small>De tableau (tnum)</small><span style="font-weight:400;font-size:calc(100cqw/3.69);font-feature-settings:'tnum' 1">0123456789</span></div>
           </div>
@@ -260,7 +265,7 @@ a.plante:hover i,a.plante:focus-visible i{color:#e43324}
             <p>Deux emojis, dessinés comme les lettres. Le verre a sa cuillère et son sucre posés dessus, la bouteille a un long cou.</p>
           </div>
           <div class="demo" aria-label="Le verre et la bouteille">
-            <div class="row"><small>Verre, bouteille</small><span style="font-weight:700;font-size:calc(100cqw/2.20);color:#e43324">🍷︎ 🍾︎</span></div>
+            <div class="row"><small>Verre, bouteille</small><span style="font-weight:700;font-size:calc(100cqw/2.20);color:#e43324"><svg class="signe" style="width:0.513em"><use href="#verre-700"/></svg> <svg class="signe" style="width:0.343em"><use href="#bouteille-700"/></svg></span></div>
             <div class="row"><small>En France, l'absinthe est interdite en</small><span style="font-weight:900;font-size:calc(100cqw/3.30)">1915</span></div>
           </div>
         </div>
@@ -326,8 +331,13 @@ window.SPECIMEN = {
 </script>
 <script src="../shared/specimen.js"></script>
 <script>
-// le verre et la bouteille, en version texte : jamais l'emoji du téléphone
-for (const [c, n] of [["🍷︎", "verre"], ["🍾︎", "bouteille"]]) { const d = document.createElement("div"); d.textContent = c; d.setAttribute("aria-label", n); d.style.fontFamily = "inherit"; document.getElementById("glyphs").append(d); }
+// le verre et la bouteille, en dessins, dans la graisse choisie
+(() => {
+  const G = document.getElementById("glyphs"), L = {"verre": {300: 0.485, 400: 0.499, 700: 0.513, 900: 0.554}, "bouteille": {300: 0.318, 400: 0.33, 700: 0.343, 900: 0.38}}, NS = "http://www.w3.org/2000/svg";
+  const D = Object.keys(L).map(n => { const d = document.createElement("div"), s = document.createElementNS(NS, "svg"), u = document.createElementNS(NS, "use"); d.setAttribute("role", "img"); d.setAttribute("aria-label", n); s.setAttribute("class", "signe"); s.append(u); d.append(s); G.append(d); return [n, s, u]; });
+  const pose = () => { const w = G.style.fontWeight in L.verre ? G.style.fontWeight : 700; for (const [n, s, u] of D) { u.setAttribute("href", `#${n}-${w}`); s.style.width = L[n][w] + "em"; } };
+  new MutationObserver(pose).observe(G, {attributes: true, attributeFilter: ["style"]}); pose();
+})();
 </script>
 <script src="../shared/titres.js"></script>
 <script>

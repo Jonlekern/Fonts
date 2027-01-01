@@ -61,7 +61,7 @@ def test_lourd_en_bas(s):
     assert w('I', 2) > 1.5*w('I', 690); m = J[s].forme['H'].bounds[2]/2; assert w('H', 300, -200, m) > w('H', 300, m, 900)
 def test_ordre(): e = [GRAISSES[s][1].a for s in GRAISSES]; assert e == sorted(e) and [GRAISSES[s][0] for s in GRAISSES] == [300, 400, 700, 900] and all(F[s]['OS/2'].usWeightClass == GRAISSES[s][0] for s in GRAISSES)
 @tous
-def test_tableau(s): assert len({a for _, a, _, _ in compose(s, '0123456789', tnum=True)}) == 1
+def test_tableau(s): assert len({a for x in '0123456789' for y in '0123456789' for _, a, _, _ in compose(s, x+y, tnum=True)}) == 1
 @tous
 def test_crenage(s): assert sum(a for _, a, _, _ in compose(s, 'AVTALY')) < sum(a for _, a, _, _ in compose(s, 'AVTALY', kern=False))
 @tous

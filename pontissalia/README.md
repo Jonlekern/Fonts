@@ -17,7 +17,7 @@ Elle est **inspirée d'une enseigne peinte, vue à Prague** : des lettres Art no
 - **Un seul alphabet** : les minuscules tapent les capitales.
 - **L'arobase** : un A cerclé qui déborde du rond.
 - **Deux emojis** dessinés comme les lettres : le verre (U+1F377), avec sa cuillère et son sucre, et la bouteille au long cou (U+1F37E).
-- **Le crénage sur mesure**, graisse par graisse.
+- **Le crénage**, graisse par graisse, posé par [Kern Lab](../outils/kern-lab/README.md), l'outil du studio. Réglage : `--comme-avant`. La fabrique garde ensuite un blanc minimum entre deux lettres, et les chiffres de tableau en colonnes. L'herbier garde un crénage calculé sur la silhouette des plantes.
 
 `tnum` donne la même largeur à tous les chiffres.
 
@@ -36,7 +36,7 @@ Dans la plupart des logiciels, chaque degré s'affiche comme une police à part 
 
 ## L'herbier
 
-**Pontissalia Herbier** est une deuxième police : une lettre, une plante. Les minuscules et les lettres accentuées donnent la plante de leur capitale. Il n'y a ni chiffres ni ponctuation.
+**Pontissalia Herbier** est une deuxième police : une lettre, une plante. Les minuscules et les lettres accentuées donnent la plante de leur capitale. Il y a aussi le verre et la bouteille de Pontissalia, mais ni chiffres ni ponctuation.
 
 Chaque plante est redessinée d'après une vraie gravure de livre de botanique, avec les règles de Pontissalia : le pied évasé, le poids en bas, un filet de papier entre deux brins. Aucune gravure n'est recopiée.
 
@@ -98,13 +98,14 @@ Quelques noms viennent du latin (Juniperus, Pimpinella, × piperita) ou de l'all
 | `Pontissalia.zip` | Les 4 graisses et l'herbier en TTF + licence |
 | `fonts/ttf/` | Pour installer sur un ordinateur (237 glyphes par graisse, 26 plantes dans l'herbier) |
 | `fonts/woff2/` | Pour le web |
-| `source/` | Le moteur : `formes.py` (les briques), `lettres.py` (lettres et chiffres), `signes.py` (ponctuation, signes, accents, emojis), `jeu.py`, `espace.py` (espacement et crénage), `regles.py` (OpenType), `fabrique.py`. Pour l'herbier : `brins.py` (feuilles, tiges, fleurs), `plantes.py` (les 26 plantes), `herbier.py` |
+| `source/` | Le moteur : `formes.py` (les briques), `lettres.py` (lettres et chiffres), `signes.py` (ponctuation, signes, accents, emojis), `jeu.py`, `espace.py` (l'espacement, et un premier crénage qui donne le ton à Kern Lab), `regles.py` (OpenType), `fabrique.py`. Pour l'herbier : `brins.py` (feuilles, tiges, fleurs), `plantes.py` (les 26 plantes), `herbier.py` |
 
 ## Refabriquer
 
 ```
 pip install fonttools skia-pathops numpy brotli uharfbuzz shapely pytest
 python3 source/build_all.py
+python3 ../outils/endless_nameless.py fonts/*/Pontissalia-*
 python3 source/herbier.py
 python3 -m pytest source/tests
 ```

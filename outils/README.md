@@ -245,9 +245,12 @@ node outils/radio_friendly_unit_shifter.js nachtlicht/ masswerk/
 
 **Comment il marche.** Il ouvre l'accueil, note les lettres que chaque carte affiche, et fabrique une mini-police avec ces lettres-là seulement. Il mesure aussi la largeur de chaque nom, pour que la page ne saute pas pendant le chargement. Il appelle `unplugged-textes.js` (les lettres) et `unplugged-largeurs.js` (les largeurs) : on ne les lance jamais à la main.
 
+**La barre « Écris ton mot ».** Là, il faut toutes les lettres. L'outil écrit `shared/accueil/essai.json` : pour chaque carte, la police complète de son titre et les signes qu'elle a. The Forever Font et Typefive pèsent plusieurs mégaoctets : il les coupe en petits paquets de lettres (`shared/accueil/essai/`), et le téléphone ne charge que ceux du mot tapé. La barre elle-même est dans `shared/essai.js`.
+
 ```
 python3 outils/unplugged.py               tout
 python3 outils/unplugged.py --largeurs    seulement la largeur des noms
+python3 outils/unplugged.py --essai       seulement la barre « Écris ton mot »
 ```
 
 **Ce qu'il donne.** Les mini-polices dans `shared/accueil/`, et `index.html` mis à jour.

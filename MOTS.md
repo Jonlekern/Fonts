@@ -57,7 +57,6 @@ Les mots déjà pris sur les pages des polices, pour ne pas se répéter.
 | longhand | Saint-Gall | Stiftsbibliothek | St. Gallen · Toggenburg · Longhand |
 | cortisol | Grisons | St. Moritz | Piz Palü, 3905 m · ENGADIN · BERNINA EXPRESS |
 | anisotrope | Argovie | Hallwilersee | b d p q  n u · I l 1  rn m · Aarau · 0123456789 · Schloss Lenzburg · la gare de Baden |
-| ballastline | Thurgovie | Bodensee | Romanshorn · Frauenfeld · Ermatingen, oui ! · départ de Kreuzlingen à 6 h 40 |
 | swift-rallye-01 | Tessin | LUGANO | 0123456789 · MONTE CENERI · TREMOLA · ASCONA 1986 |
 | typefive | Vaud | Sainte-Croix | aaaaa · eeeee · YVERDON-LES-BAINS · Hermes Baby, Sainte-Croix · 12345 · « Ça, c'est Lausanne ! » · œ æ … ° ½ ? · 1234567890 · ( . , : ; ! ? ' " ) |
 | turbo-72 | Valais | RALLYE DU VALAIS | KNVWXYZ · ZERMATT · BLD TOT · CERVIN · AHUONM · DGQ08 |

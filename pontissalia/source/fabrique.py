@@ -1,5 +1,5 @@
 """La fabrique : des courbes aux fichiers de fonte, une graisse à la fois."""
-import os, math
+import os, sys, math, subprocess
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -7,15 +7,21 @@ from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables import ttProgram
 from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+import numpy as np
+from fontTools.otlLib.builder import buildPairPosGlyphs, buildValue
+from fontTools.ttLib.tables import otTables
+from shapely.affinity import translate
 import jeu, espace, regles
-from formes import segments
+from formes import plat, segments
 from lettres import GRAISSES
 
-FAMILLE, VERSION = 'Pontissalia', '1.000'
+FAMILLE, VERSION = 'Pontissalia', '1.001'
 LICENCE = 'Free for personal use. Commercial use requires prior written permission from LaFleurStudio'
 SOURCE = 'An Art Nouveau display face, heavy at the bottom and bold on the left, inspired by a painted sign in Prague. The four weights are named after the strength of absinthe, from 45 to 74 degrees.'
 ASC, DESC = 980, -290
 FIN = 4.096                                          # la grille du fichier, quatre fois plus fine que le dessin : les longues courbes restent lisses en grand
+KERN_LAB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'outils', 'kern-lab')   # il pose le crénage final ; espace.py lui donne le ton (combien de paires, jusqu'où)
+BLANC_MINI = 24.0                                    # le plus petit blanc permis entre deux encres, après Kern Lab
 NOTDEF = [[(40, 0), (40, 700), (340, 700), (340, 0)], [(120, 110), (305, 110), (305, 665), (120, 665)]]
 
 
@@ -95,6 +101,27 @@ class Fonte:
         p = newTable('prep'); p.program = ttProgram.Program(); p.program.fromAssembly(['PUSHW[ ]', '511', 'SCANCTRL[ ]', 'PUSHB[ ]', '4', 'SCANTYPE[ ]']); f['prep'] = p; g = newTable('gasp'); g.version = 1; g.gaspRange = {0xFFFF: 15}; f['gasp'] = g
         return ps, f
 
+    def crene(self, p):
+        """Kern Lab pose le crénage, puis deux retouches : les chiffres de tableau restent en colonnes, et deux encres gardent toujours BLANC_MINI entre elles"""
+        subprocess.run([sys.executable, '-B', os.path.join(KERN_LAB, 'kern_lab.py'), '--comme-avant', p], check=True, stdout=subprocess.DEVNULL)
+        if KERN_LAB not in sys.path: sys.path.append(KERN_LAB)
+        from kern_lab import ancien_crenage
+        f = TTFont(p); J, E = self.J, self.E; noms = [n for n in J.forme if J.sorte.get(n) != 'acc']; i = [f.getGlyphID(n) for n in noms]; C = ancien_crenage(f)[np.ix_(i, i)]; V = {}
+        tf = np.array([n.endswith('.tf') for n in noms])
+        for a, b in np.argwhere(tf[:, None] & tf[None] & (C != 0)): V[noms[a], noms[b]] = -int(C[a, b])
+        D = {n: translate(plat(J.forme[n]), E.pose[n][0]) for n in noms}
+        for a, b in np.argwhere((C < 0) & ~(tf[:, None] & tf[None]) & (E.pres(noms)+C/FIN < BLANC_MINI+10)):
+            A, B, w, k = D[noms[a]], D[noms[b]], E.pose[noms[a]][1], int(C[a, b]); d = lambda v: A.distance(translate(B, w+v/FIN))
+            if d(k) >= BLANC_MINI: continue
+            bas, haut = k, 0
+            while haut-bas > 1:
+                m = (bas+haut)//2; bas, haut = (bas, m) if d(m) >= BLANC_MINI else (m, haut)
+            V[noms[a], noms[b]] = haut-k
+        if not V: return
+        G = f['GPOS'].table; l = otTables.Lookup(); l.LookupType, l.LookupFlag = 2, 0; l.SubTable = buildPairPosGlyphs({q: (buildValue({'XAdvance': v}), None) for q, v in V.items()}, f.getReverseGlyphMap()); l.SubTableCount = len(l.SubTable); G.LookupList.Lookup.append(l); G.LookupList.LookupCount = len(G.LookupList.Lookup)
+        for x in {id(r.Feature): r.Feature for r in G.FeatureList.FeatureRecord if r.FeatureTag == 'kern'}.values(): x.LookupListIndex.append(G.LookupList.LookupCount-1); x.LookupCount = len(x.LookupListIndex)
+        f.save(p); print(f'{self.style} : {sum(1 for q in V if q[0].endswith(".tf") and q[1].endswith(".tf"))} paires de chiffres remises en colonnes, {len(V)} retouches, la plus grande de {max(map(abs, V.values()))/FIN:.0f}')
+
     def ecrit(self, sortie):
         for d in ('ttf', 'woff2'): os.makedirs(os.path.join(sortie, d), exist_ok=True)
-        ps, f = self.fonte(); p = os.path.join(sortie, 'ttf', ps+'.ttf'); f.save(p); w = TTFont(p); w.flavor = 'woff2'; q = os.path.join(sortie, 'woff2', ps+'.woff2'); w.save(q); return [p, q]
+        ps, f = self.fonte(); p = os.path.join(sortie, 'ttf', ps+'.ttf'); f.save(p); self.crene(p); w = TTFont(p); w.flavor = 'woff2'; q = os.path.join(sortie, 'woff2', ps+'.woff2'); w.save(q); return [p, q]

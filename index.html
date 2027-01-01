@@ -93,9 +93,6 @@
 @font-face{font-family:"Psalter";font-weight:800;font-display:swap;src:url(shared/accueil/Psalter-Compline.woff2) format("woff2")}
 @font-face{font-family:"Drastic Sans";font-weight:400;font-display:swap;src:url(shared/accueil/DrasticSans-Mdr.woff2) format("woff2")}
 @font-face{font-family:"Drastic Sans";font-weight:900;font-display:swap;src:url(shared/accueil/DrasticSans-Jpp.woff2) format("woff2")}
-@font-face{font-family:"BALLASTLINE";font-weight:400;font-display:swap;src:url(shared/accueil/BALLASTLINE-040.woff2) format("woff2")}
-@font-face{font-family:"BALLASTLINE";font-weight:800;font-display:swap;src:url(shared/accueil/BALLASTLINE-080.woff2) format("woff2")}
-@font-face{font-family:"BALLASTLINE F";font-display:swap;src:url(shared/accueil/BALLASTLINE-080Italic.woff2) format("woff2")}
 @font-face{font-family:"ANISOTROPE";font-weight:400;font-display:swap;src:url(shared/accueil/ANISOTROPE-040.woff2) format("woff2")}
 @font-face{font-family:"ANISOTROPE";font-weight:900;font-display:swap;src:url(shared/accueil/ANISOTROPE-090.woff2) format("woff2")}
 @font-face{font-family:"ISOSLAB";font-weight:700;font-display:swap;src:url(shared/accueil/ISOSLAB-070.woff2) format("woff2")}
@@ -159,6 +156,23 @@
 .sous-texte{margin:0 0 22px;font-size:14px;opacity:.7}
 .filtre .chip small{font-size:11px;opacity:.6;margin-left:2px}
 .font-card[hidden]{display:none}
+/* la barre « Écris ton mot » (shared/essai.js) : dès qu'un mot est tapé, il prend la place du sous-titre dans chaque carte. --place : la hauteur gardée pour lui, la même partout, donc la page ne saute pas */
+.mot{display:block;margin:0 0 22px}
+html:not(.paresse) .mot{display:none}
+.mot input{display:block;width:100%;height:54px;padding:0 24px;font:inherit;font-size:18px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;outline:none;-webkit-appearance:none;appearance:none}
+.mot input::placeholder{color:var(--muted);opacity:1}
+.mot input:hover,.mot input:focus{border-color:var(--ink)}
+.mot input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin-left:12px;cursor:pointer;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2l12 12M14 2L2 14' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2l12 12M14 2L2 14' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+.essaye{--place:104px}
+@media (max-width:700px){.essaye{--place:78px}}
+.essaye .font-card{grid-template-rows:1fr var(--place) auto}
+.essai{display:none;grid-column:1/-1;color:var(--ink);align-self:center;white-space:nowrap;min-width:0}
+.essai.deux{white-space:normal;text-wrap:balance}
+.essai.manque{font:15px/1.5 var(--sans);color:var(--muted);white-space:normal}
+.testee .sample{display:none}
+.testee .essai{display:block}
+@font-palette-values --waggis{font-family:"Essai waggis";override-colors:1 #f4f1ec}
+@font-palette-values --waggis-nuit{font-family:"Essai waggis";override-colors:1 #121110}
 /* étiquettes gardées dans la page (pour un futur filtre), pas affichées */
 .font-card .meta{display:none}
 .encre{color:#141414}
@@ -191,24 +205,25 @@
       <h2>Polices</h2>
       <p class="intro">Clique sur une police pour voir toutes ses graisses, la tester et la télécharger.</p>
       <div class="glyph-controls filtre" role="group" aria-label="Filtrer les polices">
-        <button class="chip" type="button" data-f="tout" aria-pressed="true">Tout <small>57</small></button>
+        <button class="chip" type="button" data-f="tout" aria-pressed="true">Tout <small>56</small></button>
         <button class="chip" type="button" data-f="sans" aria-pressed="false">Sans <small>7</small></button>
-        <button class="chip" type="button" data-f="serif" aria-pressed="false">Serif <small>5</small></button>
+        <button class="chip" type="button" data-f="serif" aria-pressed="false">Serif <small>4</small></button>
         <button class="chip" type="button" data-f="display" aria-pressed="false">Display <small>32</small></button>
         <button class="chip" type="button" data-f="main" aria-pressed="false">Écrite à la main <small>8</small></button>
         <button class="chip" type="button" data-f="machine" aria-pressed="false">Machine à écrire <small>3</small></button>
-        <button class="chip" type="button" data-f="experimental" aria-pressed="false">Expérimental <small>32</small></button>
+        <button class="chip" type="button" data-f="experimental" aria-pressed="false">Expérimental <small>31</small></button>
         <button class="chip" type="button" data-f="cyrillique" aria-pressed="false" lang="ru">Кириллица <small>6</small></button>
       </div>
       <div class="glyph-controls filtre sous-filtre" role="group" aria-label="Filtrer les polices expérimentales" hidden>
         <button class="chip" type="button" data-s="mecanique" data-t="La mécanique : transformer les contraintes d’un outil en caractères." aria-pressed="false">La mécanique <small>4</small></button>
         <button class="chip" type="button" data-s="matiere" data-t="La matière : fer, or, pierre, encre, ruban." aria-pressed="false">La matière <small>13</small></button>
         <button class="chip" type="button" data-s="serigraphie" data-t="La sérigraphie : deux encres, deux plaques qui ne tombent pas pile l’une sur l’autre." aria-pressed="false">La sérigraphie <small>6</small></button>
-        <button class="chip" type="button" data-s="construction" data-t="La construction : ligatures, géométrie, assemblage." aria-pressed="false">La construction <small>8</small></button>
+        <button class="chip" type="button" data-s="construction" data-t="La construction : ligatures, géométrie, assemblage." aria-pressed="false">La construction <small>7</small></button>
         <button class="chip" type="button" data-s="memoire" data-t="La mémoire : conserver les imperfections d’une écriture réelle." aria-pressed="false">La mémoire <small>5</small></button>
         <button class="chip" type="button" data-s="mouvement" data-t="Le mouvement : torsion, vitesse, largeur, inclinaison." aria-pressed="false">Le mouvement <small>9</small></button>
       </div>
       <p class="sous-texte" aria-live="polite" hidden></p>
+      <label class="mot"><input id="mot" type="search" maxlength="40" placeholder="Écris ton mot" aria-label="Écris ton mot : il s'affiche dans chaque police" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
       <div class="catalogue">
         <a class="font-card" href="the-forever-font/" data-fam="machine experimental" data-sub="memoire matiere">
           <div class="name encre" style="--l:7.843;font-family:'The Forever Font';font-weight:400;line-height:1.25;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/8.6)">THE FOREVER FONT</div>
@@ -246,7 +261,7 @@
         </a>
 
         <a class="font-card" href="pontissalia/" data-fam="display">
-          <div class="name" style="--l:3.718;font-family:'Pontissalia';font-weight:700;line-height:1.15;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/7.4)">Pontissalia</div>
+          <div class="name" style="--l:3.672;font-family:'Pontissalia';font-weight:700;line-height:1.15;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 80px)/7.4)">Pontissalia</div>
           <div class="sample" style="--e:-0.166;--k:1.45;font-family:'Pontissalia';font-weight:700;line-height:1.3">Art nouveau en quatre degrés</div>
           <div class="meta"><span>Art nouveau</span><span>4 graisses</span><span>Un verre et une bouteille</span><span>Un herbier de 26 plantes</span><span>Usage perso gratuit</span><span>2027</span></div>
           <div class="go">Voir la police →</div>
@@ -431,13 +446,6 @@
           <div class="name" style="--l:2.371;font-family:'Psalter';font-weight:800;line-height:1.15">Psalter</div>
           <div class="sample" style="--e:-0.225;--k:1.3;font-family:'Psalter';font-weight:400;line-height:1.3">Textura · plume tenue droite · jambages en losange</div>
           <div class="meta"><span>Gothique</span><span>5 graisses</span><span>Usage perso gratuit</span><span>2026</span></div>
-          <div class="go">Voir la police →</div>
-        </a>
-
-        <a class="font-card" href="ballastline/" data-fam="serif experimental" data-sub="construction">
-          <div class="name" style="--l:6.623;font-family:'BALLASTLINE F';font-weight:400;line-height:1.3">BALLASTLINE</div>
-          <div class="sample" style="--e:-0.102;--k:1.07;font-family:'BALLASTLINE';font-weight:400;line-height:1.4">Serif de lecture · monolinéaire · poids en bas des courbes</div>
-          <div class="meta"><span>Serif</span><span>5 graisses</span><span>Usage perso gratuit</span><span>2026</span></div>
           <div class="go">Voir la police →</div>
         </a>
 
@@ -656,5 +664,6 @@
 })();
 </script>
 <script src="shared/titres.js"></script>
+<script src="shared/essai.js"></script>
 </body>
 </html>
