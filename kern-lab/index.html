@@ -83,6 +83,9 @@ footer{max-width:1600px;margin:0 auto;padding:0 24px 34px;font-size:13px;color:v
 
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok)}
 @media (pointer:coarse){#list button{min-height:44px}.lg .x{min-width:44px}}
+.drop hr{width:min(100%,46ch);border:0;border-top:1px solid #33312e;margin:10px 0}
+@media(max-width:1180px){.app[data-m=vide] aside{display:none}}
+.drop small{text-wrap:balance}
 </style>
 </head>
 <body>
@@ -346,7 +349,7 @@ function cote() {
   const l = $("#list"), c = $("[aria-current=true]", l); if (c && l.scrollWidth > l.clientWidth) l.scrollLeft = c.parentNode.offsetLeft - l.offsetLeft - 20;
 }
 function vide() {
-  $("#main").innerHTML = `<div class="p"><div class="drop"><h2>What's cooking?</h2><small>Dépose tes OTF et tes TTF ici, ou choisis-les. Tout se calcule dans ton appareil : tes polices ne partent nulle part.</small><button class="go" data-add>Add fonts</button><button class="gh" data-test>Test with Overshoot</button><small>Une police du studio, sans son crénage : tu vois tout de suite ce que Kern-Lab en fait.</small></div></div>${charge.panne ? `<div class="p"><h3>The oven won't start</h3><small style="margin-top:6px">${h(charge.panne)}</small><small style="margin-top:6px">Il faut un navigateur à jour : Chrome, Edge, Firefox, ou Safari 16.4 et plus.</small></div>` : ""}`;
+  $("#main").innerHTML = `<div class="p"><div class="drop"><h2>What's cooking?</h2><button class="go" data-test>Test with Overshoot</button><small>Une police du studio, sans son crénage : tu vois tout de suite ce que Kern-Lab en fait.</small><hr><button class="gh" data-add>Add fonts</button><small>Ou dépose ici tes OTF et tes TTF. Tout se calcule dans ton appareil : tes polices ne partent nulle part.</small></div></div>${charge.panne ? `<div class="p"><h3>The oven won't start</h3><small style="margin-top:6px">${h(charge.panne)}</small><small style="margin-top:6px">Il faut un navigateur à jour : Chrome, Edge, Firefox, ou Safari 16.4 et plus.</small></div>` : ""}`;
   $("#side").innerHTML = emporter();
 }
 let invite = null;
@@ -629,8 +632,10 @@ const GESTES = {
   add: () => $("#fichiers").click(), m: (v) => { S.m = v; S.i = 0; S.cru = false; if (v === "batch") S.vue = "four"; rend(); scrollTo(0, 0); },
   p: (v) => { S.p = +v; S.i = 0; rend(); }, ote: (v) => { P = P.filter((p) => p.id !== +v); S.lot = null; S.p = P[0]?.id; rend(); },
   test: async () => {
-    if (!charge.pret) return toast("Le four chauffe, une petite seconde.");
-    const l = await Promise.all((await dis("essais", [], { rang: 0 })).map(async (n) => { const r = await demande("essai", [n], { rang: 0 }); return new File([r.octets], r.reste.nom); }));
+    if (S.test || charge.panne) return;
+    S.test = true;
+    if (!charge.pret) toast("Le four chauffe. Ça part dès qu'il est prêt.");
+    const l = await Promise.all((await dis("essais", [], { rang: 0 })).map(async (n) => { const r = await demande("essai", [n], { rang: 0 }); return new File([r.octets], r.reste.nom); })).finally(() => S.test = false);
     if (P.length) return;
     await pose(l);
     for (const p of P) p.essai = true;

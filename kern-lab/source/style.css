@@ -70,3 +70,6 @@ footer{max-width:1600px;margin:0 auto;padding:0 24px 34px;font-size:13px;color:v
 
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok)}
 @media (pointer:coarse){#list button{min-height:44px}.lg .x{min-width:44px}}
+.drop hr{width:min(100%,46ch);border:0;border-top:1px solid #33312e;margin:10px 0}
+@media(max-width:1180px){.app[data-m=vide] aside{display:none}}
+.drop small{text-wrap:balance}
