@@ -76,7 +76,8 @@ index.html              Catalogue des polices (page d'accueil du site)
 shared/
   site.css              Styles communs à toutes les pages
   specimen.js           Spécimen commun : graisses, testeur, caractères
-  accueil/              Polices de l'accueil réduites aux lettres des cartes (outils/unplugged.py)
+  essai.js              Accueil : la barre « Écris ton mot »
+  accueil/              Polices de l'accueil réduites aux lettres des cartes, et liste de la barre de test (outils/unplugged.py)
 calebard/, falsard/,    Un dossier par police
 clebard/, malabard/,
 dihedron-008/, nexum/,
