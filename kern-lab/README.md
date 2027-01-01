@@ -39,9 +39,10 @@ Les sources sont dans [`source/`](source/), et ce qui a été décidé dans [`so
 pip install -r outils/kern-lab/requirements.txt brotli pillow
 python3 kern-lab/source/fabrique.py
 python3 -m pytest kern-lab/source/tests
+python3 kern-lab/source/tests/navigateur/essaie.py
 ```
 
-La fabrique recopie la version pure telle quelle. Il faut la relancer après chaque changement de la version pure.
+La marche à suivre complète est dans [`MARCHE-A-SUIVRE.md`](../MARCHE-A-SUIVRE.md), partie 9. La fabrique recopie la version pure telle quelle. Il faut la relancer après chaque changement de la version pure.
 
 ## Crédit
 
