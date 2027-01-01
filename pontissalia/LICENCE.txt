@@ -1,6 +1,6 @@
 LICENCE D'UTILISATION — PONTISSALIA
 © 2027 LaFleurStudio. Tous droits réservés.
-Cette licence couvre la police Pontissalia.
+Cette licence couvre les polices Pontissalia et Pontissalia Herbier.
 
 1. Usage personnel : gratuit
 Vous pouvez télécharger, installer et utiliser Pontissalia gratuitement pour un usage
@@ -42,7 +42,7 @@ Signé : Jonathan Kern
 
 END USER LICENSE — PONTISSALIA
 © 2027 LaFleurStudio. All rights reserved.
-This license covers Pontissalia.
+This license covers Pontissalia and Pontissalia Herbier.
 
 1. Personal use: free
 You may download, install and use Pontissalia free of charge for personal,

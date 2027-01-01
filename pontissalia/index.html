@@ -11,6 +11,7 @@
 @font-face{font-family:"Pontissalia";font-weight:400;font-display:swap;src:url("fonts/woff2/Pontissalia-55.woff2") format("woff2")}
 @font-face{font-family:"Pontissalia";font-weight:700;font-display:swap;src:url("fonts/woff2/Pontissalia-68.woff2") format("woff2")}
 @font-face{font-family:"Pontissalia";font-weight:900;font-display:swap;src:url("fonts/woff2/Pontissalia-74.woff2") format("woff2")}
+@font-face{font-family:"Pontissalia Herbier";font-weight:300 900;font-display:swap;src:url("fonts/woff2/PontissaliaHerbier-Regular.woff2") format("woff2")}
 /* Pontissalia partout sur sa propre page */
 .brand,section > .wrap > h2,.step h3,.card b,.wrow .sample,#tester-text,.glyphs div,.demo .row span,.hero h1,.embleme,.hint b{font-family:"Pontissalia",var(--sans);letter-spacing:0;text-transform:none}
 .brand,section > .wrap > h2,.step h3,.card b,.hero h1,.hint b{font-weight:700}
@@ -33,6 +34,22 @@ section > .wrap > h2{font-size:clamp(42px,6.4vw,78px);line-height:1.2}
 .reglage b{font-weight:600}
 .reglage input{width:100%}
 .demo .row span{line-height:1.2;white-space:nowrap}
+/* l'herbier : une plante par lettre */
+.plantes,.plante i,.demo .row .lettrine b{font-family:"Pontissalia Herbier","Pontissalia",var(--sans);font-weight:700;font-style:normal;letter-spacing:0;text-transform:none}
+.plantes{margin:0 0 -.19em;font-size:calc((min(100vw,var(--max)) - 2*var(--gutter) - 2*var(--p))/7.004);line-height:1.27;white-space:nowrap}
+#herbier .panneau{margin:0 0 clamp(28px,4vw,48px)}
+#herbier .demo{margin:0 0 clamp(28px,4vw,48px)}
+.demo .row .lettrine{font-weight:700} .demo .row .lettrine b{color:#e43324}
+.planche{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+@media (max-width:1000px){.planche{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.planche{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plante{display:flex;flex-direction:column;gap:3px;padding:14px 10px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:inherit;text-decoration:none;font-size:13px;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.plante i{font-size:132px;line-height:1.2;text-align:center;margin:0 -10px -10px;white-space:nowrap}
+.plante b{font-family:"Pontissalia",var(--sans);font-weight:700;font-size:27px;line-height:1.1;color:#e43324}
+.plante strong{font-weight:600} .plante em,.plante small{color:var(--muted)} .plante small{font-size:12px}
+a.plante:hover i,a.plante:focus-visible i{color:#e43324}
+@media (max-width:640px){.plante i{font-size:150px}}
+.livres{margin:22px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.5;color:var(--muted)} .livres li{margin:0 0 6px} .livres a{color:inherit}
 </style>
 </head>
 <body>
@@ -43,6 +60,7 @@ section > .wrap > h2{font-size:clamp(42px,6.4vw,78px);line-height:1.2}
     <a class="back" href="../">← Toutes les polices</a>
     <ul>
       <li><a href="#styles">Graisses</a></li>
+      <li><a href="#herbier">Herbier</a></li>
       <li><a href="#testeur">Testeur</a></li>
       <li><a href="#caracteres">Caractères</a></li>
       <li><a href="#origine">Comment on l'a faite</a></li>
@@ -60,7 +78,7 @@ section > .wrap > h2{font-size:clamp(42px,6.4vw,78px);line-height:1.2}
         <p><strong>Des capitales Art nouveau, lourdes en bas et grasses à gauche.</strong> Inspirée d'une enseigne peinte vue à Prague. Le nom vient de Pontarlier, la ville de l'absinthe, et des Pontissaliens qui y habitent.</p>
       </div>
       <div class="facts">
-        <span>4 graisses</span><span>Tout en capitales</span><span>Un verre et une bouteille</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
+        <span>4 graisses</span><span>Tout en capitales</span><span>Un verre et une bouteille</span><span>Un herbier de 26 plantes</span><span>Langues d'Europe</span><span>Usage personnel gratuit</span><span>Version 1.000</span>
       </div>
     </div>
   </div>
@@ -73,18 +91,70 @@ section > .wrap > h2{font-size:clamp(42px,6.4vw,78px);line-height:1.2}
     </div>
   </section>
 
+  <section id="herbier">
+    <div class="wrap">
+      <h2>L'herbier</h2>
+      <p class="intro">Une deuxième police, <strong>Pontissalia Herbier</strong> : une lettre, une plante. Les 26 viennent des recettes d'absinthe et de vermout. Chacune est redessinée d'après une vraie gravure de livre de botanique.</p>
+      <div class="panneau"><p class="plantes" role="img" aria-label="Pontarlier, écrit en plantes">pontarlier</p></div>
+      <div class="demo" aria-label="Une plante, puis le mot">
+        <div class="row"><small>La plante de la ville</small><span class="lettrine" style="font-size:calc(100cqw/3.07)"><b>A</b>bsinthe</span></div>
+        <div class="row"><small>L'abbaye</small><span class="lettrine" style="font-size:calc(100cqw/3.84)"><b>M</b>ontbenoît</span></div>
+        <div class="row"><small>Le village d'à côté</small><span class="lettrine" style="font-size:calc(100cqw/3.02)"><b>H</b>outaud</span></div>
+      </div>
+      <p class="intro">Clique sur une plante : tu arrives sur la page du livre.</p>
+      <div class="planche">
+        <a class="plante" href="https://archive.org/details/illustrationsofb00fitc/page/n143/mode/1up"><i aria-hidden="true">A</i><b>A</b><strong>Absinthe</strong><em>Artemisia absinthium</em><small>Fitch et Smith, 1880, n° 536</small></a>
+        <a class="plante" href="https://archive.org/details/101646762.nlm.nih.gov/page/n86/mode/1up"><i aria-hidden="true">B</i><b>B</b><strong>Badiane</strong><em>Illicium verum</em><small>Sayre, 1899, fig. 9</small></a>
+        <a class="plante" href="https://archive.org/details/illustrationsofb00fitc/page/n122/mode/1up"><i aria-hidden="true">C</i><b>C</b><strong>Coriandre</strong><em>Coriandrum sativum</em><small>Fitch et Smith, 1880, n° 453</small></a>
+        <a class="plante" href="https://archive.org/details/herballorgeneral00gera/page/n840/mode/1up"><i aria-hidden="true">D</i><b>D</b><strong>Dictame de Crète</strong><em>Origanum dictamnus</em><small>Gerard, 1636, p. 795</small></a>
+        <a class="plante" href="https://archive.org/details/vegetablegardeni00vilm/page/n690/mode/1up"><i aria-hidden="true">E</i><b>E</b><strong>Épinard</strong><em>Spinacia oleracea</em><small>Vilmorin, 1920, p. 665</small></a>
+        <a class="plante" href="https://archive.org/details/illustrationsofb00fitc/page/n115/mode/1up"><i aria-hidden="true">F</i><b>F</b><strong>Fenouil</strong><em>Foeniculum vulgare</em><small>Fitch et Smith, 1880, n° 425</small></a>
+        <a class="plante" href="https://archive.org/details/iconographiaflor00fior_0/page/n483/mode/1up"><i aria-hidden="true">G</i><b>G</b><strong>Génépi</strong><em>Artemisia genipi</em><small>Fiori et Paoletti, 1895, n° 3555</small></a>
+        <a class="plante" href="https://archive.org/details/vegetablegardeni00vilm/page/n26/mode/1up"><i aria-hidden="true">H</i><b>H</b><strong>Herbe aux anges (angélique)</strong><em>Angelica archangelica</em><small>Vilmorin, 1920, p. 1</small></a>
+        <a class="plante" href="https://archive.org/details/iconographiaflor00fior_0/page/n105/mode/1up"><i aria-hidden="true">I</i><b>I</b><strong>Iris de Florence</strong><em>Iris florentina</em><small>Fiori et Paoletti, 1895, n° 775</small></a>
+        <a class="plante" href="https://archive.org/details/illustrationsofb00fitc/page/n241/mode/1up"><i aria-hidden="true">J</i><b>J</b><strong>Juniperus (genièvre)</strong><em>Juniperus communis</em><small>Fitch et Smith, 1880, n° 934</small></a>
+        <a class="plante" href="https://archive.org/details/101646762.nlm.nih.gov/page/n443/mode/1up"><i aria-hidden="true">K</i><b>K</b><strong>Kalmus (acore)</strong><em>Acorus calamus</em><small>Sayre, 1899, fig. 234</small></a>
+        <a class="plante" href="https://archive.org/details/101646762.nlm.nih.gov/page/n166/mode/1up"><i aria-hidden="true">L</i><b>L</b><strong>Lakritze (réglisse)</strong><em>Glycyrrhiza glabra</em><small>Sayre, 1899, fig. 69</small></a>
+        <a class="plante" href="https://archive.org/details/101646762.nlm.nih.gov/page/n342/mode/1up"><i aria-hidden="true">M</i><b>M</b><strong>Mélisse</strong><em>Melissa officinalis</em><small>Sayre, 1899, fig. 174</small></a>
+        <a class="plante" href="https://archive.org/details/101646762.nlm.nih.gov/page/n363/mode/1up"><i aria-hidden="true">N</i><b>N</b><strong>Noix muscade</strong><em>Myristica fragrans</em><small>Sayre, 1899, fig. 181</small></a>
+        <a class="plante" href="https://archive.org/details/illustrationsofb00fitc/page/n233/mode/1up"><i aria-hidden="true">O</i><b>O</b><strong>Ortie</strong><em>Urtica dioica</em><small>Fitch et Smith, 1880, n° 902</small></a>
+        <a class="plante" href="https://archive.org/details/vegetablegardeni00vilm/page/n27/mode/1up"><i aria-hidden="true">P</i><b>P</b><strong>Pimpinella (anis vert)</strong><em>Pimpinella anisum</em><small>Vilmorin, 1920, p. 2</small></a>
+        <a class="plante" href="https://archive.org/details/101646762.nlm.nih.gov/page/n250/mode/1up"><i aria-hidden="true">Q</i><b>Q</b><strong>Quinquina</strong><em>Cinchona officinalis</em><small>Sayre, 1899, fig. 123</small></a>
+        <a class="plante" href="https://archive.org/details/illustrationsofb00fitc/page/n325/mode/1up"><i aria-hidden="true">R</i><b>R</b><strong>Réglisse des bois (polypode)</strong><em>Polypodium vulgare</em><small>Fitch et Smith, 1880, n° 1272</small></a>
+        <a class="plante" href="https://archive.org/details/illustrationsofb00fitc/page/n123/mode/1up"><i aria-hidden="true">S</i><b>S</b><strong>Sureau</strong><em>Sambucus nigra</em><small>Fitch et Smith, 1880, n° 459</small></a>
+        <a class="plante" href="https://archive.org/details/illustrationsofb00fitc/page/n59/mode/1up"><i aria-hidden="true">T</i><b>T</b><strong>Tilleul</strong><em>Tilia europaea</em><small>Fitch et Smith, 1880, n° 199</small></a>
+        <a class="plante" href="https://archive.org/details/illustrationsofb00fitc/page/n84/mode/1up"><i aria-hidden="true">U</i><b>U</b><strong>Ulmaire (reine-des-prés)</strong><em>Spiraea ulmaria</em><small>Fitch et Smith, 1880, n° 300</small></a>
+        <a class="plante" href="https://archive.org/details/illustrationsofb00fitc/page/n196/mode/1up"><i aria-hidden="true">V</i><b>V</b><strong>Véronique</strong><em>Veronica officinalis</em><small>Fitch et Smith, 1880, n° 751</small></a>
+        <a class="plante" href="https://archive.org/details/floraillustrated03britrich/page/n485/mode/1up"><i aria-hidden="true">W</i><b>W</b><strong>Wermut (petite absinthe)</strong><em>Artemisia pontica</em><small>Britton et Brown, 1898, fig. 4011</small></a>
+        <a class="plante" href="https://archive.org/details/101646762.nlm.nih.gov/page/n338/mode/1up"><i aria-hidden="true">X</i><b>X</b><strong>× piperita (menthe poivrée)</strong><em>Mentha × piperita</em><small>Sayre, 1899, fig. 170</small></a>
+        <a class="plante" href="https://archive.org/details/floraillustrated03britrich/page/n129/mode/1up"><i aria-hidden="true">Y</i><b>Y</b><strong>Ysope (hysope)</strong><em>Hyssopus officinalis</em><small>Britton et Brown, 1898, fig. 3152</small></a>
+        <a class="plante" href="https://archive.org/details/101646762.nlm.nih.gov/page/n146/mode/1up"><i aria-hidden="true">Z</i><b>Z</b><strong>Zeste de citron</strong><em>Citrus limonum</em><small>Sayre, 1899, fig. 58 et 59</small></a>
+        <div class="plante"><i aria-hidden="true">🍷︎</i><strong>Le verre</strong><small>dans Pontissalia</small></div>
+        <div class="plante"><i aria-hidden="true">🍾︎</i><strong>La bouteille</strong><small>dans Pontissalia</small></div>
+      </div>
+      <ul class="livres">
+        <li><a href="https://archive.org/details/illustrationsofb00fitc">W. H. Fitch et W. G. Smith, <cite>Illustrations of the British Flora</cite>, Londres, L. Reeve, 1880</a></li>
+        <li><a href="https://archive.org/details/101646762.nlm.nih.gov">Lucius E. Sayre, <cite>A Manual of Organic Materia Medica and Pharmacognosy</cite>, Philadelphie, P. Blakiston’s Son, 1899</a></li>
+        <li><a href="https://archive.org/details/vegetablegardeni00vilm">Vilmorin-Andrieux, <cite>The Vegetable Garden</cite>, New York, E. P. Dutton, 1920 (l’édition anglaise des <cite>Plantes potagères</cite>)</a></li>
+        <li><a href="https://archive.org/details/iconographiaflor00fior_0">Adriano Fiori et Giulio Paoletti, <cite>Iconographia florae italicae</cite>, Padoue, Tipografia del Seminario, 1895 et années suivantes</a></li>
+        <li><a href="https://archive.org/details/floraillustrated03britrich">N. L. Britton et A. Brown, <cite>An Illustrated Flora of the Northern United States, Canada and the British Possessions</cite>, volume III, New York, Scribner, 1898</a></li>
+        <li><a href="https://archive.org/details/herballorgeneral00gera">John Gerard, <cite>The Herball, or Generall Historie of Plantes</cite>, édition de Thomas Johnson, Londres, 1636</a></li>
+      </ul>
+    </div>
+  </section>
+
   <section id="testeur">
     <div class="wrap">
       <h2>Testeur</h2>
       <p class="intro">Clique et écris.</p>
       <div class="tester">
         <div class="reglages">
-          <label class="reglage"><span><b>Graisse</b> <output id="og">68</output></span><input id="tg" type="range" min="0" max="3" step="1" value="2" aria-label="Graisse"></label>
+          <label class="reglage"><span><b>Graisse</b> <output id="og">68</output></span><input id="tg" type="range" min="0" max="4" step="1" value="2" aria-label="Graisse, puis herbier"></label>
           <label class="reglage"><b>Taille</b><input id="tz" type="range" min="16" max="300" value="110" aria-label="Taille"></label>
         </div>
         <div id="tester-text" contenteditable="plaintext-only" spellcheck="false">LAFLEURSTUDIO création graphique</div>
       </div>
-      <p class="hint">Les minuscules tapent les capitales. Le verre et la bouteille se copient ici : <b>🍷︎</b> <b>🍾︎</b></p>
+      <p class="hint">Les minuscules tapent les capitales. Pousse la graisse à fond à droite : tu écris en plantes. Le verre et la bouteille se copient ici : <b>🍷︎</b> <b>🍾︎</b></p>
     </div>
   </section>
 
@@ -215,7 +285,7 @@ section > .wrap > h2{font-size:clamp(42px,6.4vw,78px);line-height:1.2}
       <h2>Télécharger</h2>
       <p class="intro">Gratuite en perso. En commercial, demande d'abord : <a href="mailto:info@lafleurstudio.ch">info@lafleurstudio.ch</a>. Garde la licence avec la police.</p>
       <div class="dl">
-        <a class="card" href="Pontissalia.zip" download><b>Pontissalia.zip</b><span>Les 4 graisses en TTF + licence</span></a>
+        <a class="card" href="Pontissalia.zip" download><b>Pontissalia.zip</b><span>Les 4 graisses et l'herbier en TTF + licence</span></a>
         <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/pontissalia/fonts/ttf"><b>TTF</b><span>Pour installer sur ton ordi</span></a>
         <a class="card" href="https://github.com/Jonlekern/Fonts/tree/main/pontissalia/fonts/woff2"><b>WOFF2</b><span>Pour un site perso</span></a>
       </div>
@@ -225,6 +295,8 @@ section > .wrap > h2{font-size:clamp(42px,6.4vw,78px);line-height:1.2}
   src: url("Pontissalia-55.woff2") format("woff2"); }
 @font-face { font-family: "Pontissalia"; font-weight: 700;
   src: url("Pontissalia-68.woff2") format("woff2"); }
+@font-face { font-family: "Pontissalia Herbier";
+  src: url("PontissaliaHerbier-Regular.woff2") format("woff2"); }
 /* 45 = 300, 55 = 400, 68 = 700, 74 = 900 */
 
 h1 { font-family: "Pontissalia"; font-weight: 700; }</code></pre>
@@ -260,8 +332,8 @@ for (const [c, n] of [["🍷︎", "verre"], ["🍾︎", "bouteille"]]) { const d
 <script src="../shared/titres.js"></script>
 <script>
 (() => {
-  const S = window.SPECIMEN.styles, g = document.getElementById("tg"), o = document.getElementById("og"), z = document.getElementById("tz"), t = document.getElementById("tester-text");
-  const apply = () => { const s = S[+g.value]; o.textContent = s.n; g.setAttribute("aria-valuetext", s.n); t.style.fontWeight = s.w; t.style.fontSize = z.value + "px"; };
+  const S = [...window.SPECIMEN.styles, {n: "Herbier", w: 700, f: '"Pontissalia Herbier","Pontissalia",var(--sans)'}], g = document.getElementById("tg"), o = document.getElementById("og"), z = document.getElementById("tz"), t = document.getElementById("tester-text");
+  const apply = () => { const s = S[+g.value]; o.textContent = s.n; g.setAttribute("aria-valuetext", s.n); t.style.fontWeight = s.w; t.style.fontFamily = s.f || ""; t.style.fontSize = z.value + "px"; };
   z.value = Math.min(150, Math.max(34, Math.round((t.clientWidth || 340) / 6.4)));
   g.addEventListener("input", apply); z.addEventListener("input", apply); apply();
 })();
