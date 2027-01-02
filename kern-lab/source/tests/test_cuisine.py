@@ -357,6 +357,14 @@ def test_le_rapport_dit_de_quelles_pieces_vient_une_lettre_accentuee(truetype):
     assert len(fiche["cercles"][0]["points"]) == len(glyf[nom].getCoordinates(glyf)[0])
 
 
+def test_le_rapport_donne_les_traits_bleus_dans_les_unites_de_la_police(truetype):
+    """Une lettre peut n'avoir qu'un trait, sans cercle."""
+    trait = dict(t=[0, 0, 500, 250], g=10)
+    fiche = cuisine.rapport(truetype, {"A": []}, {"A": [trait]})["signes"]["A"]
+    assert fiche["cercles"] == [] and fiche["traits"] == [dict(epaisseur=20, points=[[0, 0], [1024, 512]])]
+    assert cuisine.rapport(truetype, {"A": []})["signes"]["A"]["traits"] == []
+
+
 def test_le_rapport_sur_une_police_cff(pilatus):
     fiche = cuisine.rapport(pilatus, {"A": [dict(x=0, y=0, d=5000, note="")]})["signes"]["A"]
     assert fiche["pieces"] == [] and len(fiche["cercles"][0]["points"]) > 5

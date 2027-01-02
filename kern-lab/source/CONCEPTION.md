@@ -63,3 +63,5 @@ Demandé et nommé par Johnny le 2 janvier 2027 (« appelons-le contrôle sanita
 - Un cercle se prend par son bord, pour pouvoir en poser un petit dans un grand. Grossi, glisser promène la lettre au lieu d'en changer.
 - Le rapport est dessiné une seule fois (`feuilles`, dans `sante.js`) et sort par deux plumes, PDF et image. Le PDF est écrit à la main, sans bibliothèque.
 - Pour une lettre composée, le rapport nomme ses pièces : le défaut se corrige dans la pièce.
+- Le feutre bleu est gardé à part des cercles. Pour une IA, il montre une intention, pas un tracé à recopier.
+- Au téléphone, la lettre prend tout l'écran (demande de Johnny) : un doigt change de lettre, ou dessine quand le feutre est pris.

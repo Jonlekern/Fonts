@@ -548,11 +548,12 @@ def loupe(octets, noms):
     return dessins
 
 
-def rapport(octets, cercles):
+def rapport(octets, cercles, traits=None):
     """Ce qu'il faut pour corriger : chaque cercle dans les unités de la police,
     avec les points du tracé qu'il entoure.
 
-    `cercles` : {nom du glyphe: [{x, y, d, note}]}, en millièmes, d le diamètre."""
+    `cercles` : {nom du glyphe: [{x, y, d, note}]}, en millièmes, d le diamètre.
+    `traits` : {nom du glyphe: [{t, g}]}, t la suite x, y, x, y… et g l'épaisseur."""
     police = _ouvre(octets)
     jeu, unite, textes = police.getGlyphSet(), _unite(police), _textes(police)
     rond = lambda v: round(v) if abs(v - round(v)) < 1e-6 else round(v, 2)  # noqa: E731
@@ -572,6 +573,7 @@ def rapport(octets, cercles):
         fiche = dict(
             texte=textes.get(nom, ""), code=f"U+{ord(textes[nom]):04X}" if nom in textes else None,
             pieces=police["glyf"][nom].getComponentNames(police["glyf"]) if "glyf" in police else [], cercles=[],
+            traits=[dict(epaisseur=round(q["g"] * unite), points=[[round(v * unite) for v in q["t"][i:i + 2]] for i in range(0, len(q["t"]), 2)]) for q in (traits or {}).get(nom, [])],
         )
         for c in poses:
             x, y, d = (c[k] * unite for k in "xyd")

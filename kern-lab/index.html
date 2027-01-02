@@ -87,16 +87,23 @@ footer{max-width:1600px;margin:0 auto;padding:0 24px 34px;font-size:13px;color:v
 @media(max-width:1180px){.app[data-m=vide] aside{display:none}}
 .drop small{text-wrap:balance}
 /* Health Inspection, le contrôle sanitaire */
+.cache{display:none}body:has(.plein){overflow:hidden}
+.plein{position:fixed;inset:0;height:100dvh;z-index:8;border-radius:0;background:#111110;padding:max(8px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;overscroll-behavior:none}
+.plein>.hd,.plein>.sl,.plein>#choisi{padding:0 12px;flex:none}.plein .hd>div:not(.defais){flex:1;min-width:0}.plein h3{white-space:nowrap}.plein .tete small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.plein .bande,.plein .loupe span,.plein .sl small{display:none}
+.plein #choisi{display:none;position:absolute;left:0;right:0;bottom:0;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:#1b1b1a;z-index:1}.plein #choisi.ouvert{display:block}.plein .sl{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}.plein .sl>div{display:grid;min-width:4.6em;font-size:13px;line-height:1.25}.plein .sl button{background:var(--p2);border-radius:10px;min-height:44px;padding:0 14px}.plein .sl button:disabled{opacity:.4}.plein #vitre{flex:1;min-height:0;height:auto;border-radius:0;-webkit-touch-callout:none}.plein #note{font-size:16px}.plein .loupe{margin:6px 12px;gap:8px;flex:none}.plein .loupe .seg{flex:1}.plein .mot{margin-top:4px;grid-template-columns:1fr}.plein .mot small{display:none}
+.menu{background:var(--p2);border-radius:10px;padding:5px 11px;min-height:46px;flex:none}.menu b{display:block;line-height:1.2}.un{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 64px);background:var(--p2);color:var(--ink);border:1px solid #57534e;border-radius:99px;padding:0 16px;min-height:44px}
+@media(prefers-reduced-motion:no-preference){.droite #lame,.droite #ronds{animation:droite .16s ease-out}.gauche #lame,.gauche #ronds{animation:gauche .16s ease-out}}@keyframes droite{from{transform:translateX(45%)}}@keyframes gauche{from{transform:translateX(-45%)}}
+.tete{margin-bottom:10px;align-items:center}.tete #rang{font-weight:400;color:var(--mu);font-size:14px;margin-left:8px;white-space:nowrap}.defais{display:flex;gap:8px;flex:none}.defais button{background:var(--p2);border-radius:10px;padding:5px 12px;min-height:46px;text-align:center}.defais b{display:block;line-height:1.2}.defais small{font-size:12px}.defais button:disabled{opacity:.4;cursor:default}
 .poids{flex:0 1 310px}.tri{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tri button{background:#232221;border-radius:10px;padding:9px 12px;min-height:52px;min-width:0}.tri b{display:block;line-height:1.2}.tri small{font-size:12px}.tri button[aria-pressed=true]{background:var(--r)}.tri button[aria-pressed=true] small{color:#fff}
 #vitre{display:block;width:100%;height:clamp(300px,54vh,620px);background:#111110;border-radius:12px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
 .rep{fill:none;stroke:#3d3a37;stroke-width:1;vector-effect:non-scaling-stroke}
-#ronds circle{fill:none;stroke:var(--gap);stroke-width:2.5;vector-effect:non-scaling-stroke}#ronds circle.sel{fill:#ef6a5533;stroke-width:4}#ronds text{fill:var(--gap);stroke:#111110;paint-order:stroke;font-weight:600}
+#ronds circle{fill:none;stroke:var(--gap);stroke-width:2.5;vector-effect:non-scaling-stroke}#ronds circle.sel{fill:#ef6a5533;stroke-width:4}.bleu{opacity:.75}.bleu,.halo{fill:none;stroke:#3f95ff;stroke-linecap:round;stroke-linejoin:round}.halo{stroke:#0e0e0d;opacity:.55}.loupe .seg button{width:auto;height:auto;min-height:42px;padding:8px 14px;background:none;font-size:15px}.loupe .seg button[aria-pressed=true]{background:#3a3836}.loupe .seg i{display:inline-block;width:14px;height:4px;border-radius:4px;background:#3f95ff;margin-right:8px;vertical-align:3px}#ronds text{fill:var(--gap);stroke:#111110;paint-order:stroke;font-weight:600}
 .loupe{display:flex;justify-content:space-between;align-items:center;margin:12px 0}.loupe span{display:flex;align-items:center;gap:8px}.loupe b{min-width:3.6em;text-align:center;font-weight:400}.loupe button{width:52px;height:46px;border-radius:11px;background:var(--p2);text-align:center;font-size:18px}.loupe button:disabled{opacity:.35;cursor:default}
 .bande{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:4px}.bande button{flex:none;width:50px;height:62px;border-radius:9px;background:#232221;padding:5px;position:relative}.bande svg{width:100%;height:100%;display:block}.bande button[aria-current=true]{box-shadow:inset 0 0 0 2px var(--gap)}.bande i{position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;border:2px solid var(--gap)}
 .pv{max-height:300px;overflow-y:auto}.pv button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:7px 10px;border-radius:9px;min-height:44px}.pv button:hover{background:#232221}
 .gh:disabled{color:var(--mu);border-color:#33312e;cursor:default}
 .tri button:disabled{opacity:.4;cursor:default}
-@media(max-width:760px){.app[data-m=sante] main{display:contents}.app[data-m=sante] main>.p:nth-child(2){order:-3}.app[data-m=sante] main>.p:first-child{order:-2}.app[data-m=sante] .side{order:-1}.app[data-m=sante] main>.p:nth-child(2) .hd{flex-wrap:nowrap}.poids{width:100%}.tri{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;margin:0 -14px;padding:0 14px}#vitre{height:min(48vh,400px)}.loupe{margin:10px 0}}
+@media(max-width:760px){.app[data-m=sante] aside{display:none}.poids{flex:1 1 100%}.tri{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;margin:0 -14px;padding:0 14px}#vitre{height:min(48vh,400px)}.loupe{margin:10px 0}.tete small{overflow-wrap:anywhere}.defais button{padding:5px 9px}}
 </style>
 </head>
 <body>
@@ -177,25 +184,32 @@ postMessage({ debout: true });
 </script>
 <!--PAQUETS-->
 <script>
-const PAQUETS = {"moteur": ["moteur-32ce85300f.bin", 12194150], "outil": ["outil-f7d9f4b732.bin", 1463385]};
+const PAQUETS = {"moteur": ["moteur-32ce85300f.bin", 12194150], "outil": ["outil-98a97551c7.bin", 1463504]};
 "use strict";
 // Health Inspection, le contrôle sanitaire : les lettres une par une à la loupe, des cercles sur les défauts,
 // et un fichier pour celui qui corrige. Chargé avant appli.js, dont il se sert : rien ne s'y exécute au chargement.
-const SORTES = [["tout", "All", "Tout"], ["cap", "Caps", "Majuscules"], ["bas", "Lowercase", "Minuscules"], ["accent", "Accents", "Lettres accentuées"], ["chiffre", "Figures", "Chiffres"], ["special", "Specials", "Ponctuation, symboles"], ["autre", "Alternates", "Ligatures, variantes"], ["cercle", "Circled", "Déjà entourées"]];
-const V = { nom: null, sorte: "tout", famille: false, sel: -1, d: 120, z: 1, c: null, notes: null, perdu: false }; // la vitre
-const DMIN = 12, DMAX = 600, cran = (d) => Math.round(100 * Math.log(d / DMIN) / Math.log(DMAX / DMIN)), diam = (v) => Math.round(DMIN * (DMAX / DMIN) ** (v / 100));
+const SORTES = [["tout", "All", "Tout"], ["cap", "Caps", "Majuscules"], ["bas", "Lowercase", "Minuscules"], ["accent", "Accents", "Lettres accentuées"], ["chiffre", "Figures", "Chiffres"], ["special", "Specials", "Ponctuation, symboles"], ["autre", "Alternates", "Ligatures, variantes"], ["cercle", "Marked", "Déjà annotées"]];
+const V = { nom: null, sorte: "tout", famille: false, sel: -1, d: 120, z: 1, c: null, notes: null, perdu: false, passe: [], geste: null, menu: false, outil: "rond", g: 12, st: -1 };
+// Au téléphone, la lettre prend tout l'écran : les filtres et l'export passent derrière Menu.
+const TEL = matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) < 600; // la vitre
+// Le curseur règle la taille du cercle ou l'épaisseur du feutre, selon l'outil pris.
+const COURSE = { rond: [12, 600], trait: [2, 80] };
+const cran = (d, [a, b] = COURSE[V.outil]) => Math.round(100 * Math.log(d / a) / Math.log(b / a)), diam = (v, [a, b] = COURSE[V.outil]) => Math.round(a * (b / a) ** (v / 100));
 
 // ---------------------------------------------------------------- les cercles, gardés sur l'appareil
 const cle = (p) => `${p.nom}|${p.octets.length}`;
-const carnet = () => V.notes ??= garde.lis("sante") || {};
+const CARNETS = { ronds: "sante", traits: "sante-traits" };
+const carnet = (quoi = "ronds") => (V.notes ??= {})[quoi] ??= garde.lis(CARNETS[quoi]) || {};
 const cercles = (p, nom) => carnet()[cle(p)]?.[nom] || [];
-function inscrit(p, nom, l) {
-  const c = carnet(), k = cle(p);
+const traits = (p, nom) => carnet("traits")[cle(p)]?.[nom] || []; // {t: [x, y, x, y…], g: épaisseur}
+const annotee = (p, s) => cercles(p, s.nom).length + traits(p, s.nom).length > 0;
+function inscrit(p, nom, l, quoi = "ronds") {
+  const c = carnet(quoi), k = cle(p);
   c[k] ??= {}; if (l.length) c[k][nom] = l; else delete c[k][nom];
   if (!Object.keys(c[k]).length) delete c[k];
-  V.perdu = !garde.ecris("sante", c) && Object.keys(c).length > 0;
+  V.perdu = !garde.ecris(CARNETS[quoi], c) && Object.keys(c).length > 0;
 }
-const entoures = (p) => (p.etal || []).filter((s) => cercles(p, s.nom).length);
+const entoures = (p) => (p.etal || []).filter((s) => annotee(p, s));
 
 // ---------------------------------------------------------------- ce qu'on passe en revue
 const soeurs = (p) => P.filter((q) => q.f && q.f.famille === p.f.famille);
@@ -205,7 +219,7 @@ async function verres(p, noms) {
   const manque = noms.filter((n) => !p.verres[n]);
   if (manque.length) Object.assign(p.verres, await dis("loupe", [p.octets, manque], { rang: 0 }));
 }
-const garde_t_on = (p, s) => V.sorte === "tout" || (V.sorte === "cercle" ? cercles(p, s.nom).length > 0 : s.sorte === V.sorte);
+const garde_t_on = (p, s) => V.sorte === "tout" || (V.sorte === "cercle" ? annotee(p, s) : s.sorte === V.sorte);
 const passe = (p) => V.famille ? soeurs(p) : [p];
 const vides = (k) => !passe(ici()).some((q) => k === "cercle" ? entoures(q).length : k === "tout" || q.etal.some((s) => s.sorte === k));
 const revue = (p) => passe(p).flatMap((q) => (q.etal || []).filter((s) => garde_t_on(q, s)).map((s) => ({ p: q, s })));
@@ -225,51 +239,72 @@ async function sante() {
   const x = l[i], pres = l.slice(Math.max(0, i - 12), i + 13);
   for (const q of new Set(pres.map((y) => y.p))) await verres(q, pres.filter((y) => y.p === q).map((y) => y.s.nom));
   if (tour !== S.tour) return;
-  $("#main").innerHTML = `<div class="p stack"><div class="hd" style="margin:0"><div><h2>Health Inspection</h2><small>Le contrôle sanitaire : chaque lettre à la loupe, un cercle sur chaque défaut.</small></div>${soeurs(ici()).length > 1 ? `<label class="poids"><small style="margin-bottom:6px">Weight, la graisse à passer en revue</small><select data-poids><option value="0" ${V.famille ? "selected" : ""}>Toute la famille, graisse après graisse</option>${soeurs(ici()).map((q) => `<option value="${q.id}" ${!V.famille && q.id === S.p ? "selected" : ""}>${h(titre(q))}</option>`).join("")}</select></label>` : ""}</div>
+  $("#main").innerHTML = `<div class="p stack"><div class="hd" style="margin:0"><div><h2>Health Inspection</h2><small>Le contrôle sanitaire : chaque lettre à la loupe, un cercle sur chaque défaut, un trait bleu pour montrer.</small></div>${soeurs(ici()).length > 1 ? `<label class="poids"><small style="margin-bottom:6px">Weight, la graisse à passer en revue</small><select data-poids><option value="0" ${V.famille ? "selected" : ""}>Toute la famille, graisse après graisse</option>${soeurs(ici()).map((q) => `<option value="${q.id}" ${!V.famille && q.id === S.p ? "selected" : ""}>${h(titre(q))}</option>`).join("")}</select></label>` : ""}</div>
   <div class="tri" role="group" aria-label="Quelles lettres">${SORTES.map(([k, t, f]) => `<button data-sorte="${k}" aria-pressed="${V.sorte === k}" ${k !== V.sorte && vides(k) ? "disabled" : ""}><b>${t}</b><small>${f}</small></button>`).join("")}</div></div>
-  ${x ? `<div class="p"><div class="hd" style="margin-bottom:8px"><div><h3>${h(x.s.texte || x.s.nom)}</h3><small>${h(titre(x.p))}${x.s.texte && x.s.nom !== x.s.texte ? `, ${h(x.s.nom)}` : ""}</small></div><span class="num" id="rang">${i + 1} / ${l.length}</span></div>
-  <svg id="vitre" role="img" aria-label="${h(x.s.texte || x.s.nom)} à la loupe"><g transform="scale(1 -1)"><g id="lame"><path class="rep" d="M-9999 0H9999M0 -9999V9999M${x.p.verres[x.s.nom][1]} -9999V9999"/><path fill="currentColor" d="${x.p.verres[x.s.nom][0]}"/></g></g><g id="ronds"></g></svg>
-  <div class="loupe"><button data-saute="-1" aria-label="Lettre d'avant" ${i ? "" : "disabled"}>←</button><span><button data-zoom="0.5" aria-label="Reculer">−</button><b class="num" id="grossi"></b><button data-zoom="2" aria-label="Grossir">+</button></span><button data-saute="1" aria-label="Lettre d'après" ${i < l.length - 1 ? "" : "disabled"}>→</button></div>
-  <div class="sl"><div><span>Circle size<small>La taille du cercle, avant de le poser ou après</small></span><b class="num" id="dit"></b></div><input type="range" id="diam" min="0" max="100" aria-label="Taille du cercle"></div>
+  ${TEL ? `<button class="go" data-menu="0" ${x ? "" : "disabled"}>Open the loupe</button>` : ""}
+  ${x ? `<div class="p vitrine ${TEL ? V.menu ? "cache" : "plein" : ""}"><div class="hd tete">${TEL ? `<button class="menu" data-menu="1"><b>Menu</b><small>Filtres</small></button>` : ""}<div><h3>${h(x.s.texte || x.s.nom)} <span class="num" id="rang">${i + 1} / ${l.length}</span></h3><small>${h(titre(x.p))}${x.s.texte && x.s.nom !== x.s.texte ? `, ${h(x.s.nom)}` : ""}</small></div><div class="defais"><button data-defais><b>Undo</b><small>Annuler</small></button><button data-efface><b>Remove</b><small>Enlever</small></button></div></div>
+  <svg id="vitre" role="img" aria-label="${h(x.s.texte || x.s.nom)} à la loupe"><g transform="scale(1 -1)"><g id="lame"><path class="rep" d="M-9999 0H9999M0 -9999V9999M${x.p.verres[x.s.nom][1]} -9999V9999"/><path fill="currentColor" d="${x.p.verres[x.s.nom][0]}"/></g></g><g id="ronds"></g></svg>${TEL ? `<button class="un" data-zoom="0" hidden aria-label="Revenir à la taille d'origine"></button>` : ""}
+  <div class="loupe"><button data-saute="-1" aria-label="Lettre d'avant" ${i ? "" : "disabled"}>←</button><span><button data-zoom="0.5" aria-label="Reculer">−</button><b class="num" id="grossi"></b><button data-zoom="2" aria-label="Grossir">+</button></span><div class="seg"><button data-outil="rond" aria-pressed="${V.outil === "rond"}">Circle</button><button data-outil="trait" aria-pressed="${V.outil === "trait"}"><i></i>Blue pen</button></div><button data-saute="1" aria-label="Lettre d'après" ${i < l.length - 1 ? "" : "disabled"}>→</button></div>
+  <div class="sl"><div><span id="quoi"></span><b class="num" id="dit"></b></div><input type="range" id="diam" min="0" max="100">${TEL ? `<button data-note>Note</button>` : ""}</div>
   <div id="choisi"></div>
-  <div class="bande">${pres.map((y) => { const [d, w, b] = y.p.verres[y.s.nom], g = Math.min(0, b[0]), e = Math.max(w, b[2], g + 300) - g; return `<button data-va="${y.p.id} ${h(y.s.nom)}" aria-current="${y === x}" aria-label="${h(y.s.texte || y.s.nom)}"><svg viewBox="${g - 40} ${-Math.max(960, b[3] + 30)} ${e + 80} ${Math.max(960, b[3] + 30) + Math.max(260, 30 - b[1])}" aria-hidden="true"><path transform="scale(1 -1)" fill="currentColor" d="${d}"/></svg>${cercles(y.p, y.s.nom).length ? "<i></i>" : ""}</button>`; }).join("")}</div></div>`
+  <div class="bande">${pres.map((y) => { const [d, w, b] = y.p.verres[y.s.nom], g = Math.min(0, b[0]), e = Math.max(w, b[2], g + 300) - g; return `<button data-va="${y.p.id} ${h(y.s.nom)}" aria-current="${y === x}" aria-label="${h(y.s.texte || y.s.nom)}"><svg viewBox="${g - 40} ${-Math.max(960, b[3] + 30)} ${e + 80} ${Math.max(960, b[3] + 30) + Math.max(260, 30 - b[1])}" aria-hidden="true"><path transform="scale(1 -1)" fill="currentColor" d="${d}"/></svg>${annotee(y.p, y.s) ? "<i></i>" : ""}</button>`; }).join("")}</div></div>`
     : `<div class="p att">${V.sorte === "cercle" ? "Aucun cercle posé pour l'instant." : "Cette police n'a aucun signe de cette sorte."}</div>`}`;
   cotePlat();
   const f = $(".tri [aria-pressed=true]"); f.parentNode.scrollLeft = f.offsetLeft - f.parentNode.offsetLeft - 14;
   if (!x) return;
   V.v = { p: x.p, nom: x.s.nom, b: x.p.verres[x.s.nom][2], w: x.p.verres[x.s.nom][1] };
   cadre(); tire();
+  if (V.entre) { $("#vitre").classList.add(V.entre); V.entre = null; }
   const c = $(".bande [aria-current=true]"); c.parentNode.scrollLeft = c.offsetLeft - c.parentNode.offsetLeft - c.parentNode.clientWidth / 2 + c.offsetWidth / 2;
 }
 function cotePlat() {
-  const L = P.filter((p) => p.etal).flatMap((p) => entoures(p).map((s) => ({ p, s, n: cercles(p, s.nom).length }))), n = compte();
-  $("#side").innerHTML = `<div class="p stack"><div><h3>The report</h3><small>${n ? `${des(n, "cercle")} en tout, sur les polices du comptoir` : "Touche un défaut : un cercle se pose dessus."}</small></div>${n ? `<div class="pv">${L.slice(0, 60).map((x) => `<button data-va="${x.p.id} ${h(x.s.nom)}"><span>${h(x.s.texte || x.s.nom)}<small>${h(titre(x.p))}</small></span><b class="num">${x.n}</b></button>`).join("")}</div>` : ""}<button class="go" data-pdf ${n ? "" : "disabled"}>For the designer, PDF</button><button class="gh" data-ia ${n ? "" : "disabled"}>For an AI, zip</button><small>Le PDF montre chaque lettre avec ses cercles, et chaque défaut en gros. Le zip y ajoute les points exacts du tracé et les polices, pour qu'une IA puisse corriger.</small></div>
-  <div class="p"><h3>How to inspect</h3><small style="margin-top:4px">Glisse à gauche ou à droite pour changer de lettre. Touche un défaut pour l'entourer. Attrape un cercle par son bord pour le déplacer.</small><small style="margin-top:8px">Pince, ou prends + et −, pour voir de plus près. Une fois grossi, glisser promène la lettre : pour changer, prends les flèches.</small><small style="margin-top:8px">${V.perdu ? "Ce navigateur ne garde rien : exporte avant de fermer la page." : "Tes cercles restent gardés sur cet appareil."}</small></div>`;
+  const L = P.filter((p) => p.etal).flatMap((p) => entoures(p).map((s) => ({ p, s, n: cercles(p, s.nom).length + traits(p, s.nom).length }))), a = compte(), b = compte("traits"), n = a + b;
+  $("#side").innerHTML = `<div class="p stack"><div><h3>The report</h3><small>${n ? `${[a && des(a, "cercle"), b && des(b, "trait")].filter(Boolean).join(" et ")} en tout, sur les polices du comptoir` : "Touche un défaut : un cercle se pose dessus."}</small></div>${n ? `<div class="pv">${L.slice(0, 60).map((x) => `<button data-va="${x.p.id} ${h(x.s.nom)}"><span>${h(x.s.texte || x.s.nom)}<small>${h(titre(x.p))}</small></span><b class="num">${x.n}</b></button>`).join("")}</div>` : ""}<button class="go" data-pdf ${n ? "" : "disabled"}>For the designer, PDF</button><button class="gh" data-ia ${n ? "" : "disabled"}>For an AI, zip</button><small>Le PDF montre chaque lettre avec ses cercles et ses traits, et chaque défaut en gros. Le zip y ajoute les points exacts du tracé et les polices, pour qu'une IA puisse corriger.</small></div>
+  <div class="p"><h3>How to inspect</h3><small style="margin-top:4px">Glisse à gauche ou à droite pour changer de lettre. Touche un défaut pour l'entourer. Attrape un cercle par son bord pour le déplacer.</small><small style="margin-top:8px">Prends Blue pen pour dessiner en bleu sur la lettre. Pour changer de lettre, prends alors les flèches.</small><small style="margin-top:8px">Undo annule ton dernier geste. Remove enlève le cercle ou le trait choisi : touche-le pour le choisir.</small><small style="margin-top:8px">${TEL ? "Pince pour voir de plus près. Une fois grossi, glisser promène la lettre : touche la pastille pour revenir à la taille d'origine." : "Prends + et −, ou la molette, pour voir de plus près. Une fois grossi, glisser promène la lettre : pour changer, prends les flèches."}</small><small style="margin-top:8px">${V.perdu ? "Ce navigateur ne garde rien : exporte avant de fermer la page." : "Tout reste gardé sur cet appareil."}</small></div>`;
 }
 const compteur = () => { cotePlat(); $("[data-sorte=cercle]").disabled = V.sorte !== "cercle" && vides("cercle"); };
-const compte = () => P.reduce((n, p) => n + Object.values(carnet()[cle(p)] || {}).reduce((m, l) => m + l.length, 0), 0);
+const compte = (quoi = "ronds") => P.reduce((n, p) => n + Object.values(carnet(quoi)[cle(p)] || {}).reduce((m, l) => m + l.length, 0), 0);
 
 // ---------------------------------------------------------------- la vitre : grossir, promener, dessiner les cercles
-const neuve = () => { V.z = 1; V.c = null; V.sel = -1; };
-const boite = () => { const { b, w } = V.v, x0 = Math.min(b[0], 0), x1 = Math.max(b[2], w), m = 60, l = Math.max(x1 - x0, 360) + 2 * m, t = Math.max(b[3] - b[1], 360) + 2 * m; return { x: (x0 + x1) / 2, y: (b[1] + b[3]) / 2, l, t }; };
+const neuve = () => { V.z = 1; V.c = null; V.sel = V.st = -1; };
+const boite = () => { const { b, w } = V.v, x0 = TEL ? b[0] : Math.min(b[0], 0), x1 = TEL ? b[2] : Math.max(b[2], w), m = TEL ? (x1 - x0) * .03 + 6 : 60, r = TEL ? 90 : 360, l = Math.max(x1 - x0, r) + 2 * m, t = Math.max(b[3] - b[1], r) + 2 * m; return { x: (x0 + x1) / 2, y: (b[1] + b[3]) / 2, l, t }; };
 const px = () => 1 / ($("#vitre").getScreenCTM()?.a || 1); // ce que vaut un point d'écran, en millièmes
 function cadre() {
   const o = boite(); V.c ??= [o.x, o.y];
   V.c = [borne(V.c[0], o.x - o.l / 2, o.x + o.l / 2), borne(V.c[1], o.y - o.t / 2, o.y + o.t / 2)];
   $("#vitre").setAttribute("viewBox", [V.c[0] - o.l / V.z / 2, -V.c[1] - o.t / V.z / 2, o.l / V.z, o.t / V.z].map((v) => v.toFixed(2)).join(" "));
   $("#grossi").textContent = `× ${V.z < 10 ? String(Math.round(V.z * 10) / 10).replace(".", ",") : Math.round(V.z)}`;
+  const un = $(".un"); if (un) { un.hidden = V.z === 1; un.textContent = $("#grossi").textContent + " → × 1"; }
 }
 const rond = (c, i, u) => { const r = c.d / 2, s = i === V.sel; return `<g><circle cx="${c.x}" cy="${-c.y}" r="${r}" class="${s ? "sel" : ""}"/>${i < 0 ? "" : `<text x="${c.x + r * .71 + 5 * u}" y="${-c.y - r * .71 - 4 * u}" font-size="${15 * u}" stroke-width="${4 * u}">${i + 1}</text>`}</g>`; };
+const encreBleue = ({ t, g }, choisi) => { const d = `M${t[0]} ${-t[1]}` + (t.length < 3 ? "h.01" : "") + t.slice(2).reduce((s, v, i) => s + (i % 2 ? ` ${-v}` : `L${v}`), ""); return `${choisi ? `<path class="halo" stroke-width="${g + 7 * px()}" d="${d}"/>` : ""}<path class="bleu" stroke-width="${g}" d="${d}"/>`; };
 function tire(fantome) {
-  const { p, nom } = V.v, l = cercles(p, nom), c = l[V.sel], u = px();
-  $("#ronds").innerHTML = l.map((x, i) => rond(x, i, u)).join("") + (fantome ? rond({ x: V.c[0], y: V.c[1], d: V.d }, -1, u) : "");
-  if (c) V.d = c.d;
-  if (document.activeElement !== $("#diam") || c) $("#diam").value = cran(V.d);
-  $("#dit").textContent = `${V.d} ‰`;
-  const z = $("#choisi"); if (z.dataset.n === String(V.sel) && c) return;
-  z.dataset.n = V.sel; z.innerHTML = c ? `<div class="mot"><label><small style="margin-bottom:6px">Circle ${V.sel + 1}, ce qui cloche, si tu veux le dire</small><input class="w" id="note" maxlength="300" placeholder="Bosse, trou, trait trop maigre" value="${h(c.note)}"></label><button class="gh" data-efface>Remove</button></div>` : "";
+  const { p, nom } = V.v, l = cercles(p, nom), e = traits(p, nom), feutre = V.outil === "trait", c = feutre ? e[V.st] : l[V.sel], u = px();
+  $("#ronds").innerHTML = e.map((x, i) => encreBleue(x, feutre && i === V.st)).join("") + (V.cours ? encreBleue(V.cours) : "") + l.map((x, i) => rond(x, i, u)).join("") + (!fantome ? "" : feutre ? encreBleue({ t: [V.c[0], V.c[1]], g: V.g }) : rond({ x: V.c[0], y: V.c[1], d: V.d }, -1, u));
+  $("[data-efface]").disabled = !c; $("[data-defais]").disabled = !V.passe.length;
+  if (c) feutre ? V.g = c.g : V.d = c.d;
+  const gros = feutre ? V.g : V.d;
+  $("#quoi").innerHTML = feutre ? "Pen size<small>L'épaisseur du trait, avant de le tracer ou après</small>" : "Circle size<small>La taille du cercle, avant de le poser ou après</small>";
+  $("#diam").setAttribute("aria-label", feutre ? "Épaisseur du trait" : "Taille du cercle");
+  if (document.activeElement !== $("#diam") || c) $("#diam").value = cran(gros);
+  $("#dit").textContent = `${gros} ‰`;
+  const nb = $("[data-note]"); if (nb) { nb.disabled = feutre || !c; nb.classList.toggle("neuf", !!c?.note); }
+  const z = $("#choisi"), n = feutre ? "" : String(V.sel); if (z.dataset.n === n && c) return;
+  z.dataset.n = n; z.innerHTML = c && !feutre ? `<div class="mot"><label><small style="margin-bottom:6px">Circle ${V.sel + 1}, ce qui cloche, si tu veux le dire</small><input class="w" id="note" maxlength="300" placeholder="Bosse, trou, trait trop maigre" value="${h(c.note)}"></label></div>` : "";
 }
-const change = (f) => { const { p, nom } = V.v, l = cercles(p, nom).map((c) => ({ ...c })); f(l); inscrit(p, nom, l); };
+// Chaque geste se défait d'un coup : `geste` rassemble tout un glissement de doigt, ou tout un passage du curseur.
+function change(f, geste = null, quoi = V.outil === "trait" ? "traits" : "ronds") {
+  const { p, nom } = V.v, avant = (quoi === "traits" ? traits : cercles)(p, nom), l = avant.map((c) => ({ ...c }));
+  if (!geste || geste !== V.geste) V.passe.push({ p, nom, avant, quoi });
+  V.geste = geste; f(l); inscrit(p, nom, l, quoi);
+}
+async function defais() {
+  let x; do x = V.passe.pop(); while (x && !P.includes(x.p));
+  V.geste = null; if (!x) return tire();
+  inscrit(x.p, x.nom, x.avant, x.quoi); V.sel = V.st = -1;
+  if (V.v.p !== x.p || V.v.nom !== x.nom) await INSPECTE.va(`${x.p.id} ${x.nom}`);
+  compteur(); tire();
+}
 // Un cercle se prend par son bord ; un petit, ou celui qu'on vient de choisir, par tout son dedans.
 function prise(q, dedans) {
   const u = px(), l = cercles(V.v.p, V.v.nom); let m = -1, pres = 1e9;
@@ -279,27 +314,47 @@ function prise(q, dedans) {
 }
 const point = (x, y) => { const q = new DOMPoint(x, y).matrixTransform($("#vitre").getScreenCTM().inverse()); return [q.x, -q.y]; };
 function grossis(f, q = V.c) { const z = borne(V.z * f, 1, 32), k = V.z / z; V.c = [q[0] + (V.c[0] - q[0]) * k, q[1] + (V.c[1] - q[1]) * k]; V.z = z; if (z === 1) V.c = null; cadre(); tire(); }
-function saute(n) { const p = ici(), l = revue(p), x = l[ou(l) + n]; if (!x) return; const autre = x.p.id !== S.p; S.p = x.p.id; V.nom = x.s.nom; neuve(); if (autre) cote(); return sante(); }
+function saute(n) { const p = ici(), l = revue(p), x = l[ou(l) + n]; if (!x) return; const autre = x.p.id !== S.p; S.p = x.p.id; V.nom = x.s.nom; neuve(); if (autre) cote(); V.entre = n > 0 ? "droite" : "gauche"; return sante(); }
 
 let t = null; const doigts = new Map();
 document.addEventListener("pointerdown", (e) => {
   if (!e.target.closest?.("#vitre") || e.button) return;
   e.preventDefault(); document.activeElement?.blur?.();
   $("#vitre").setPointerCapture(e.pointerId); doigts.set(e.pointerId, [e.clientX, e.clientY]);
-  if (doigts.size === 2) { glisseLame(0); const [a, b] = [...doigts.values()]; t = { pince: Math.hypot(a[0] - b[0], a[1] - b[1]) }; return; }
+  if (doigts.size === 2) { glisseLame(0); V.cours = null; const [a, b] = [...doigts.values()]; t = { pince: Math.hypot(a[0] - b[0], a[1] - b[1]), milieu: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; tire(); return; }
   if (doigts.size > 2) return;
+  if (V.outil === "trait") { t = { x: e.clientX, y: e.clientY, trait: true, q: point(e.clientX, e.clientY) }; return; }
   const q = point(e.clientX, e.clientY), i = prise(q, true), c = cercles(V.v.p, V.v.nom)[i];
   t = { x: e.clientX, y: e.clientY, q, i, de: c && [c.x, c.y], c: V.c, u: px(), t: e.timeStamp };
 });
+// Le feutre : un point tous les deux points d'écran, c'est assez pour une courbe lisse.
+function trace(e) {
+  const pas = 2 * px();
+  for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) {
+    if (!V.cours) { if (Math.hypot(x.clientX - t.x, x.clientY - t.y) < 4) continue; V.cours = { t: t.q.map(Math.round), g: V.g }; V.st = -1; }
+    const q = point(x.clientX, x.clientY), l = V.cours.t;
+    if (Math.hypot(q[0] - l.at(-2), q[1] - l.at(-1)) >= pas) l.push(Math.round(q[0]), Math.round(q[1]));
+  }
+  if (V.cours) tire();
+}
+// Doigt levé : le trait est posé. Sans avoir bougé, c'était pour choisir un trait déjà là.
+function leve(g) {
+  const c = V.cours; V.cours = null;
+  if (c) { if (c.t.length > 2) { change((l) => l.push(c)); V.st = traits(V.v.p, V.v.nom).length - 1; compteur(); } return tire(); }
+  let pres = 16 * px(); V.st = -1;
+  traits(V.v.p, V.v.nom).forEach((x, i) => { for (let k = 0; k < x.t.length; k += 2) { const e = Math.hypot(x.t[k] - g.q[0], x.t[k + 1] - g.q[1]) - x.g / 2; if (e < pres) { pres = e; V.st = i; } } });
+  tire();
+}
 const glisseLame = (x) => { for (const s of ["#lame", "#ronds"]) $(s)?.setAttribute("transform", x ? `translate(${x} 0)` : ""); };
 document.addEventListener("pointermove", (e) => {
   if (!t || !doigts.has(e.pointerId) || !$("#vitre")) return;
   doigts.set(e.pointerId, [e.clientX, e.clientY]);
-  if (t.pince) { const [a, b] = [...doigts.values()]; if (!b) return; const n = Math.hypot(a[0] - b[0], a[1] - b[1]); grossis(n / t.pince, point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)); t.pince = n; return; }
+  if (t.pince) { const [a, b] = [...doigts.values()]; if (!b) return; const n = Math.hypot(a[0] - b[0], a[1] - b[1]); const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], u = px(); V.c = [V.c[0] - (m[0] - t.milieu[0]) * u, V.c[1] + (m[1] - t.milieu[1]) * u]; cadre(); grossis(n / t.pince, point(...m)); t.pince = n; t.milieu = m; return; }
+  if (t.trait) return trace(e);
   const dx = e.clientX - t.x, dy = e.clientY - t.y;
   if (!t.va && Math.hypot(dx, dy) < 8) return;
   t.va = true;
-  if (t.i >= 0) { V.sel = t.i; change((l) => Object.assign(l[t.i], { x: Math.round(t.de[0] + dx * t.u), y: Math.round(t.de[1] - dy * t.u) })); tire(); }
+  if (t.i >= 0) { V.sel = t.i; change((l) => Object.assign(l[t.i], { x: Math.round(t.de[0] + dx * t.u), y: Math.round(t.de[1] - dy * t.u) }), t); tire(); }
   else if (V.z > 1) { V.c = [t.c[0] - dx * t.u, t.c[1] + dy * t.u]; cadre(); tire(); }
   else glisseLame(dx * t.u);
 });
@@ -308,7 +363,8 @@ for (const n of ["pointerup", "pointercancel"]) document.addEventListener(n, (e)
   if (!$("#vitre")) { t = null; return; }
   const g = t, dx = e.clientX - g.x, dy = e.clientY - g.y; if (g.pince) { if (!doigts.size) t = null; return; }
   t = null; glisseLame(0);
-  if (n === "pointercancel") return;
+  if (n === "pointercancel") { V.cours = null; return tire(); }
+  if (g.trait) return leve(g);
   if (g.va) { if (g.i < 0 && V.z === 1 && Math.abs(dx) > Math.abs(dy) && (Math.abs(dx) > 70 || (Math.abs(dx) > 25 && e.timeStamp - g.t < 260))) saute(dx < 0 ? 1 : -1); return; }
   const i = prise(g.q, false);
   if (i >= 0) V.sel = i; else { change((l) => l.push({ x: Math.round(g.q[0]), y: Math.round(g.q[1]), d: V.d, note: "" })); V.sel = cercles(V.v.p, V.v.nom).length - 1; compteur(); }
@@ -316,24 +372,29 @@ for (const n of ["pointerup", "pointercancel"]) document.addEventListener(n, (e)
 });
 document.addEventListener("wheel", (e) => { if (!e.target.closest?.("#vitre")) return; e.preventDefault(); grossis(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0022)), point(e.clientX, e.clientY)); }, { passive: false });
 document.addEventListener("input", (e) => {
-  if (e.target.id === "diam") { V.d = diam(+e.target.value); const c = V.sel >= 0; if (c) change((l) => l[V.sel].d = V.d); tire(!c); }
-  if (e.target.id === "note") change((l) => l[V.sel].note = e.target.value);
+  if (e.target.id === "diam") { const f = V.outil === "trait", i = f ? V.st : V.sel, v = diam(+e.target.value); if (f) V.g = v; else V.d = v; if (i >= 0) change((l) => l[i][f ? "g" : "d"] = v, `taille ${i}`); tire(i < 0); }
+  if (e.target.id === "note") { change((l) => l[V.sel].note = e.target.value, `note ${V.sel}`); tire(); }
 });
 document.addEventListener("change", (e) => {
-  if (e.target.id === "diam") tire();
+  if (e.target.id === "diam" || e.target.id === "note") { V.geste = null; if (e.target.id === "diam") tire(); }
   if ("poids" in e.target.dataset) { V.famille = e.target.value === "0"; if (!V.famille) S.p = +e.target.value; neuve(); cote(); sante(); }
 });
 document.addEventListener("keydown", (e) => {
-  if (!$("#vitre") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (!$("#vitre") || (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.id !== "diam")) return;
+  if (e.key.toLowerCase() === "z" && (e.ctrlKey || e.metaKey) && !e.shiftKey) { e.preventDefault(); return defais(); }
+  if (e.target.id === "diam") return;
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); saute(e.key === "ArrowLeft" ? -1 : 1); }
-  if ((e.key === "Delete" || e.key === "Backspace") && V.sel >= 0) { e.preventDefault(); INSPECTE.efface(); }
-  if (e.key === "Escape") { V.sel = -1; tire(); }
+  if ((e.key === "Delete" || e.key === "Backspace") && (V.outil === "trait" ? V.st : V.sel) >= 0) { e.preventDefault(); INSPECTE.efface(); }
+  if (e.key === "Escape") { V.sel = V.st = -1; tire(); }
 });
+document.addEventListener("focusout", (e) => { if (e.target.id === "note") $("#choisi").classList.remove("ouvert"); });
 addEventListener("resize", () => { if ($("#vitre") && S.m === "sante") tire(); });
 const INSPECTE = {
-  saute: (v) => saute(+v), zoom: (v) => grossis(+v), sorte: (v) => { V.sorte = v; neuve(); return sante(); },
-  va: (v) => { const [id, ...n] = v.split(" "), p = P.find((q) => q.id === +id); S.p = p.id; V.nom = n.join(" "); const s = p.etal.find((x) => x.nom === V.nom); if (!garde_t_on(p, s)) V.sorte = "tout"; neuve(); cote(); return sante(); },
-  efface: () => { change((l) => l.splice(V.sel, 1)); V.sel = -1; compteur(); tire(); },
+  saute: (v) => saute(+v), zoom: (v) => +v ? grossis(+v) : grossis(1 / V.z), menu: (v) => { V.menu = v === "1"; scrollTo(0, 0); return sante(); }, sorte: (v) => { V.sorte = v; neuve(); return sante(); },
+  va: (v) => { const [id, ...n] = v.split(" "), p = P.find((q) => q.id === +id); S.p = p.id; V.nom = n.join(" "); const s = p.etal.find((x) => x.nom === V.nom); if (!garde_t_on(p, s)) V.sorte = "tout"; V.menu = false; neuve(); cote(); return sante(); },
+  defais, note: () => { $("#choisi").classList.add("ouvert"); $("#note").focus(); },
+  outil: (v) => { V.outil = v; V.sel = V.st = -1; V.geste = null; for (const b of $$("[data-outil]")) b.setAttribute("aria-pressed", b.dataset.outil === v); tire(); },
+  efface: () => { change((l) => l.splice(V.outil === "trait" ? V.st : V.sel, 1)); V.sel = V.st = -1; compteur(); tire(); },
   pdf: async () => { toast("Je rédige le rapport."); const d = await dossier(); donne(`${nomRapport(d)}.pdf`, await enPdf(d.flatMap(feuilles)), "application/pdf"); },
   ia: async () => { toast("Je rédige le rapport."); const d = await dossier(); donne(`${nomRapport(d)}.zip`, await pourIA(d)); },
 };
@@ -343,10 +404,10 @@ const nomRapport = (d) => `Health Inspection ${[...new Set(d.map((x) => x.p.f.fa
 async function dossier() {
   const d = [];
   for (const p of P) {
-    if (!p.f || !carnet()[cle(p)]) continue;
+    if (!p.f || (!carnet()[cle(p)] && !carnet("traits")[cle(p)])) continue;
     await sortes(p); const l = entoures(p); if (!l.length) continue;
     await verres(p, l.map((s) => s.nom));
-    d.push({ p, r: await dis("rapport", [p.octets, Object.fromEntries(l.map((s) => [s.nom, cercles(p, s.nom)]))], { rang: 0 }) });
+    d.push({ p, r: await dis("rapport", [p.octets, ...[cercles, traits].map((f) => Object.fromEntries(l.map((s) => [s.nom, f(p, s.nom)])))], { rang: 0 }) });
   }
   return d;
 }
@@ -372,18 +433,19 @@ function segments(d) {
 const LARGE = 595, HAUTE = 842, MARGE = 40, GROS = 6;
 function feuilles({ p, r }) {
   return Object.entries(r.signes).flatMap(([nom, s]) => {
-    const l = cercles(p, nom), [d, w, b] = p.verres[nom], seg = segments(d), pages = Math.ceil(l.length / GROS);
+    const l = cercles(p, nom), bleus = traits(p, nom), [d, w, b] = p.verres[nom], seg = segments(d), pages = Math.max(1, Math.ceil(l.length / GROS));
+    const bx = bleus.flatMap((q) => q.t.filter((_, i) => !(i % 2))), by = bleus.flatMap((q) => q.t.filter((_, i) => i % 2));
     return Array.from({ length: pages }, (_, n) => ({ p, nom, n, dessine(k) {
       k.texte(MARGE, 58, 20, titre(p), true);
       k.texte(MARGE, 78, 11, [s.code, nom, pages > 1 ? `feuille ${n + 1} sur ${pages}` : "", s.pieces.length ? `composée de ${s.pieces.join(" + ")}` : ""].filter(Boolean).join("   "));
-      const x0 = Math.min(0, b[0], ...l.map((c) => c.x - c.d / 2)), x1 = Math.max(w, b[2], ...l.map((c) => c.x + c.d / 2)), y0 = Math.min(0, b[1], ...l.map((c) => c.y - c.d / 2)), y1 = Math.max(b[3], ...l.map((c) => c.y + c.d / 2)), L = LARGE - 2 * MARGE, T = 320;
+      const bord = (f, v) => v.reduce((m, x) => f(m, x)), x0 = bord(Math.min, [0, b[0], ...bx, ...l.map((c) => c.x - c.d / 2)]), x1 = bord(Math.max, [w, b[2], ...bx, ...l.map((c) => c.x + c.d / 2)]), y0 = bord(Math.min, [0, b[1], ...by, ...l.map((c) => c.y - c.d / 2)]), y1 = bord(Math.max, [b[3], ...by, ...l.map((c) => c.y + c.d / 2)]), L = LARGE - 2 * MARGE, T = 320;
       const e = Math.min(L / (x1 - x0), T / (y1 - y0), 1.2), vue = [e, MARGE + (L - (x1 - x0) * e) / 2 - x0 * e, 100 + (T - (y1 - y0) * e) / 2 + y1 * e];
       const X = (v) => vue[1] + v * e, Y = (v) => vue[2] - v * e;
-      k.ligne(MARGE, Y(0), LARGE - MARGE, Y(0)); k.encre(seg, vue);
+      k.ligne(MARGE, Y(0), LARGE - MARGE, Y(0)); k.encre(seg, vue); for (const q of bleus) k.feutre(q, vue);
       l.forEach((c, i) => { const q = c.d / 2 * e; k.rond(X(c.x), Y(c.y), q, 1.6); k.texte(X(c.x) + q * .71 + 3, Y(c.y) - q * .71 - 2, 11, String(i + 1), true, true); });
       l.slice(n * GROS, n * GROS + GROS).forEach((c, j) => {
         const i = n * GROS + j, t = 118, g = MARGE + (j % 3) * 178, h0 = 440 + Math.floor(j / 3) * 192, z = t / (c.d * 1.5);
-        k.cadre(g, h0, t, t, () => { k.encre(seg, [z, g + t / 2 - c.x * z, h0 + t / 2 + c.y * z]); k.rond(g + t / 2, h0 + t / 2, c.d / 2 * z, 1.6); });
+        k.cadre(g, h0, t, t, () => { const v = [z, g + t / 2 - c.x * z, h0 + t / 2 + c.y * z]; k.encre(seg, v); for (const q of bleus) k.feutre(q, v); k.rond(g + t / 2, h0 + t / 2, c.d / 2 * z, 1.6); });
         k.texte(g, h0 + t + 15, 11, `${i + 1}.`, true, true);
         k.texte(g + 16, h0 + t + 15, 9, `centre ${s.cercles[i].centre.join(", ")}   ø ${s.cercles[i].diametre}`);
         coupe(c.note, 9, 158).slice(0, 4).forEach((u, v) => k.texte(g, h0 + t + 29 + v * 11, 9, u));
@@ -404,6 +466,7 @@ function plumeImage(k) {
     ligne(x, y, a, b) { g.strokeStyle = "#bbb"; g.lineWidth = .5; g.beginPath(); g.moveTo(x, y); g.lineTo(a, b); g.stroke(); },
     rond(x, y, r, e) { g.strokeStyle = "#d3200a"; g.lineWidth = e; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); },
     encre(seg, [e, a, b]) { g.fillStyle = "#adadad"; g.beginPath(); for (const [c, ...n] of seg) { const q = n.map((v, i) => i % 2 ? b - v * e : a + v * e); c === "M" ? g.moveTo(...q) : c === "L" ? g.lineTo(...q) : c === "C" ? g.bezierCurveTo(...q) : g.closePath(); } g.fill(); },
+    feutre({ t, g: l }, [e, a, b]) { g.save(); g.globalAlpha = .7; g.strokeStyle = "#1565d8"; g.lineWidth = Math.max(.8, l * e); g.lineCap = g.lineJoin = "round"; g.beginPath(); for (let i = 0; i < t.length; i += 2) g[i ? "lineTo" : "moveTo"](a + t[i] * e, b - t[i + 1] * e); g.stroke(); g.restore(); },
     cadre(x, y, l, t, f) { g.save(); g.beginPath(); g.rect(x, y, l, t); g.clip(); f(); g.restore(); g.strokeStyle = "#bbb"; g.lineWidth = .5; g.strokeRect(x, y, l, t); },
   };
 }
@@ -423,6 +486,7 @@ function plumePdf(images) {
     rond(x, y, r, e) { const c = r * .5523, Y = H(y), p = (...n) => n.map(f).join(" "); o += `.83 .13 .04 RG ${e} w ${p(x + r, Y)} m ${p(x + r, Y + c, x + c, Y + r, x, Y + r)} c ${p(x - c, Y + r, x - r, Y + c, x - r, Y)} c ${p(x - r, Y - c, x - c, Y - r, x, Y - r)} c ${p(x + c, Y - r, x + r, Y - c, x + r, Y)} c h S\n`; },
     encre(seg, [e, a, b]) { o += ".68 .68 .68 rg\n"; // gris, pour que le rouge ressorte
       for (const [c, ...n] of seg) o += n.map((v, i) => f(i % 2 ? H(b - v * e) : a + v * e)).join(" ") + ` ${{ M: "m", L: "l", C: "c", Z: "h" }[c]}\n`; o += "f\n"; },
+    feutre({ t, g: l }, [e, a, b]) { o += `q /B gs .08 .4 .85 RG 1 J 1 j ${f(Math.max(.8, l * e))} w `; for (let i = 0; i < t.length; i += 2) o += `${f(a + t[i] * e)} ${f(H(b - t[i + 1] * e))} ${i ? "l" : "m"} `; o += "S Q\n"; },
     cadre(x, y, l, t, g) { const q = `${f(x)} ${f(H(y + t))} ${l} ${t} re`; o += `q ${q} W n\n`; g(); o += `Q .73 G .5 w ${q} S\n`; },
   };
 }
@@ -435,7 +499,7 @@ async function enPdf(pages) {
   for (const i of images) n([`<</Type/XObject/Subtype/Image/Width ${i.l}/Height ${i.t}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${i.b.length}>>stream\n`, octet(i.b), "\nendstream"]);
   for (let i = 0; i < pages.length; i++) {
     const z = await tasse(textes[i]);
-    n([`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${LARGE} ${HAUTE}]/Contents ${debutP + 2 * i + 1} 0 R/Resources<</Font<</N 3 0 R/G 4 0 R>>/XObject<<${images.map((_, j) => `/I${j} ${debutI + j} 0 R`).join("")}>>>>>>`]);
+    n([`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${LARGE} ${HAUTE}]/Contents ${debutP + 2 * i + 1} 0 R/Resources<</ExtGState<</B<</CA .7>>>>/Font<</N 3 0 R/G 4 0 R>>/XObject<<${images.map((_, j) => `/I${j} ${debutI + j} 0 R`).join("")}>>>>>>`]);
     n([`<</Filter/FlateDecode/Length ${z.length}>>stream\n`, z, "\nendstream"]);
   }
   const bouts = [octet("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")], places = []; let ou = bouts[0].length; const ajoute = (b) => { b = typeof b === "string" ? octet(b) : b; bouts.push(b); ou += b.length; };
@@ -445,7 +509,7 @@ async function enPdf(pages) {
 }
 async function pourIA(d) {
   const te = new TextEncoder(), l = [], propre = (s) => s.replace(/[^\p{L}\p{N}._-]+/gu, "-"), json = { outil: "Kern-Lab, Health Inspection", polices: [] };
-  let md = `# Health Inspection\n\nDes défauts de dessin, entourés à la main dans des polices. À corriger dans les fichiers du dossier \`polices\`.\n\n## Comment lire\n\n- Les mesures sont dans les unités de la police, x vers la droite, y vers le haut, depuis l'origine du glyphe sur la ligne de base.\n- Chaque cercle a un centre, un diamètre, parfois une note, et les points du tracé qu'il entoure. Aucun point : le défaut est sur un trait entre deux points, ou c'est un vide.\n- \`inspection.json\` donne la même chose, avec tous les points. \`images\` montre chaque lettre avec ses cercles, et chaque défaut en gros.\n\n## Comment corriger\n\n- Ne touche qu'à ce qui est entouré. Le reste du dessin, la chasse, le crénage et les noms ne bougent pas.\n- Si la lettre est composée, corrige la pièce fautive : la correction servira à toutes les lettres qui l'utilisent.\n- Regarde l'image avant de corriger, et redessine la lettre après pour comparer.\n- Si un cercle ne montre aucun défaut évident et n'a pas de note, demande au lieu d'inventer.\n- Enregistre dans un nouveau fichier, et dis ce que tu as changé, lettre par lettre.\n`;
+  let md = `# Health Inspection\n\nDes défauts de dessin, entourés à la main dans des polices. À corriger dans les fichiers du dossier \`polices\`.\n\n## Comment lire\n\n- Les mesures sont dans les unités de la police, x vers la droite, y vers le haut, depuis l'origine du glyphe sur la ligne de base.\n- Chaque cercle a un centre, un diamètre, parfois une note, et les points du tracé qu'il entoure. Aucun point : le défaut est sur un trait entre deux points, ou c'est un vide.\n- Les traits bleus sont dessinés à main levée : ils montrent ce que la forme devrait faire. Suis l'intention, pas le tremblement du doigt.\n- \`inspection.json\` donne la même chose, avec tous les points, ceux des traits bleus compris. \`images\` montre chaque lettre avec ses cercles, et chaque défaut en gros.\n\n## Comment corriger\n\n- Ne touche qu'à ce qui est entouré ou redessiné en bleu. Le reste du dessin, la chasse, le crénage et les noms ne bougent pas.\n- Si la lettre est composée, corrige la pièce fautive : la correction servira à toutes les lettres qui l'utilisent.\n- Regarde l'image avant de corriger, et redessine la lettre après pour comparer.\n- Si un cercle ne montre aucun défaut évident et n'a pas de note, demande au lieu d'inventer.\n- Enregistre dans un nouveau fichier, et dis ce que tu as changé, lettre par lettre.\n`;
   for (const x of d) {
     const fichier = `polices/${x.p.nom.replaceAll("/", "_")}`, signes = []; l.push([fichier, x.p.octets]); md += `\n## ${titre(x.p)}\n\nFichier : \`${fichier}\`, ${x.r.unites_par_em} unités par em.\n`;
     for (const f of feuilles(x)) {
@@ -453,7 +517,7 @@ async function pourIA(d) {
       const image = `images/${propre(x.p.nom.replace(/\.\w+$/, ""))}/${propre(f.nom)}-${x.p.etal.findIndex((y) => y.nom === f.nom)}${f.n ? `-${f.n + 1}` : ""}.png`; l.push([image, new Uint8Array(await b.arrayBuffer())]);
       if (f.n) { signes.at(-1).images.push(image); continue; }
       signes.push({ glyphe: f.nom, ...s, images: [image] });
-      md += `\n### ${f.nom}${s.texte ? ` (${s.texte}, ${s.code})` : ""}\n\nImage : \`${image}\`${s.pieces.length ? `. Composée de ${s.pieces.join(", ")}` : ""}\n\n${s.cercles.map((c, i) => `${i + 1}. Centre ${c.centre.join(", ")}, diamètre ${c.diametre}. ${c.note ? `Note : ${c.note.replace(/\s+/g, " ")}` : "Sans note"}. ${c.points.length ? `Points : ${c.points.slice(0, 12).map((q) => `(${q.en.join(", ")})`).join(" ")}${c.points.length > 12 ? `, et ${c.points.length - 12} autres` : ""}` : "Aucun point dedans"}.`).join("\n")}\n`;
+      md += `\n### ${f.nom}${s.texte ? ` (${s.texte}, ${s.code})` : ""}\n\nImage : \`${image}\`${s.pieces.length ? `. Composée de ${s.pieces.join(", ")}` : ""}\n\n${s.cercles.map((c, i) => `${i + 1}. Centre ${c.centre.join(", ")}, diamètre ${c.diametre}. ${c.note ? `Note : ${c.note.replace(/\s+/g, " ")}` : "Sans note"}. ${c.points.length ? `Points : ${c.points.slice(0, 12).map((q) => `(${q.en.join(", ")})`).join(" ")}${c.points.length > 12 ? `, et ${c.points.length - 12} autres` : ""}` : "Aucun point dedans"}.`).join("\n")}${s.traits.length ? `${s.cercles.length ? "\n\n" : ""}${s.traits.map((q) => `- Trait bleu, épaisseur ${q.epaisseur}, de (${q.points[0].join(", ")}) à (${q.points.at(-1).join(", ")}), ${q.points.length} points dans le JSON.`).join("\n")}` : ""}\n`;
     }
     json.polices.push({ police: titre(x.p), fichier, unites_par_em: x.r.unites_par_em, signes });
   }
