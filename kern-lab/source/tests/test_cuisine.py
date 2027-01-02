@@ -359,9 +359,9 @@ def test_le_rapport_dit_de_quelles_pieces_vient_une_lettre_accentuee(truetype):
 
 def test_le_rapport_donne_les_traits_bleus_dans_les_unites_de_la_police(truetype):
     """Une lettre peut n'avoir qu'un trait, sans cercle."""
-    trait = dict(t=[0, 0, 500, 250], g=10)
+    trait = dict(t=[0, 0, 500, 250], g=10, note="arrondir")
     fiche = cuisine.rapport(truetype, {"A": []}, {"A": [trait]})["signes"]["A"]
-    assert fiche["cercles"] == [] and fiche["traits"] == [dict(epaisseur=20, points=[[0, 0], [1024, 512]])]
+    assert fiche["cercles"] == [] and fiche["traits"] == [dict(epaisseur=20, note="arrondir", points=[[0, 0], [1024, 512]])]
     assert cuisine.rapport(truetype, {"A": []})["signes"]["A"]["traits"] == []
 
 

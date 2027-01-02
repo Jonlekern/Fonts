@@ -38,7 +38,10 @@ await glisse([m[0]-100,m[1]-60],[m[0]+60,m[1]+70]);let b=await traitsDe();dit(n+
 await regle('#diam',80);b=await traitsDe();dit(n+'le curseur règle son épaisseur',b[0].g>20,b[0].g);
 await glisse([m[0]-100,m[1]+60],[m[0]+60,m[1]+90]);await p.click('[data-efface]');const b1=await traitsDe();await p.click('[data-defais]');const b2=await traitsDe();await p.click('[data-defais]');const b3=await traitsDe();dit(n+'Remove et Undo sur les traits',b1.length===1&&b2.length===2&&b3.length===1,[b1.length,b2.length,b3.length]);
 if(doigt){const z0=await p.evaluate(()=>V.z);await envoie('touchStart',[[m[0]-30,m[1]]]);await envoie('touchMove',[[m[0]-30,m[1]+12]]);await envoie('touchStart',[[m[0]-30,m[1]+12],[m[0]+30,m[1]]]);for(let i=1;i<=6;i++)await envoie('touchMove',[[m[0]-30-i*12,m[1]+12],[m[0]+30+i*12,m[1]]]);await envoie('touchEnd',[]);dit(n+'pincer avec le feutre grossit sans laisser de trait',await p.evaluate(()=>V.z)>z0*2&&(await traitsDe()).length===1)}else await p.evaluate(()=>grossis(3));
-await p.screenshot({path:`s-${doigt?'doigt':'souris'}-feutre.png`});await p.click('[data-outil=rond]');
+await p.screenshot({path:`s-${doigt?'doigt':'souris'}-feutre.png`});// La note marche aussi avec le feutre, et ne s'éteint plus en revenant aux cercles.
+const ecrit=async s=>{if(doigt)await p.click('[data-note]');await p.fill('#note',s);await p.evaluate(()=>document.activeElement.blur())};
+await p.evaluate(()=>{V.st=-1;tire()});if(!doigt)await p.evaluate(()=>INSPECTE.note());await ecrit('Comme ça');dit(n+'une note sur le trait bleu',(await traitsDe())[0].note==='Comme ça'&&(await ronds())[1].note.startsWith('Bosse'));
+await p.click('[data-outil=rond]');if(doigt){await p.click('[data-note]');dit(n+'de retour aux cercles, Note reprend le dernier',await p.inputValue('#note')===(await ronds()).at(-1).note);await p.evaluate(()=>document.activeElement.blur())}
 // Les filtres
 if(doigt){dit(n+'revenir à × 1 d’une touche',await p.isVisible('[data-zoom="0"]'));await p.click('[data-zoom="0"]');dit(n+'× 1, et la pastille s’en va',await p.evaluate(()=>V.z)===1&&!await p.isVisible('[data-zoom="0"]'))}
 await menu(1);

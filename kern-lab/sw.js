@@ -1,5 +1,5 @@
 // Garde la page et ses deux paquets dans l'appareil : Kern-Lab marche sans réseau.
-const GARDE_MANGER = "kern-lab-79d019b726", GARDE = ["./", "LICENCES.txt", "kern-lab.webmanifest", "icone.svg", "icone-180.png", "icone-192.png", "icone-512.png", "moteur-32ce85300f.bin", "outil-98a97551c7.bin"];
+const GARDE_MANGER = "kern-lab-2db85dd13e", GARDE = ["./", "LICENCES.txt", "kern-lab.webmanifest", "icone.svg", "icone-180.png", "icone-192.png", "icone-512.png", "moteur-32ce85300f.bin", "outil-b03b943a8a.bin"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(GARDE_MANGER).then((c) => c.addAll(GARDE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys()
   .then((noms) => Promise.all(noms.filter((n) => n.startsWith("kern-lab-") && n !== GARDE_MANGER).map((n) => caches.delete(n))))

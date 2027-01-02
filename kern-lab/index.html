@@ -184,7 +184,7 @@ postMessage({ debout: true });
 </script>
 <!--PAQUETS-->
 <script>
-const PAQUETS = {"moteur": ["moteur-32ce85300f.bin", 12194150], "outil": ["outil-98a97551c7.bin", 1463504]};
+const PAQUETS = {"moteur": ["moteur-32ce85300f.bin", 12194150], "outil": ["outil-b03b943a8a.bin", 1463513]};
 "use strict";
 // Health Inspection, le contrôle sanitaire : les lettres une par une à la loupe, des cercles sur les défauts,
 // et un fichier pour celui qui corrige. Chargé avant appli.js, dont il se sert : rien ne s'y exécute au chargement.
@@ -277,6 +277,7 @@ function cadre() {
   const un = $(".un"); if (un) { un.hidden = V.z === 1; un.textContent = $("#grossi").textContent + " → × 1"; }
 }
 const rond = (c, i, u) => { const r = c.d / 2, s = i === V.sel; return `<g><circle cx="${c.x}" cy="${-c.y}" r="${r}" class="${s ? "sel" : ""}"/>${i < 0 ? "" : `<text x="${c.x + r * .71 + 5 * u}" y="${-c.y - r * .71 - 4 * u}" font-size="${15 * u}" stroke-width="${4 * u}">${i + 1}</text>`}</g>`; };
+const lettre = (i) => (i > 25 ? lettre(Math.floor(i / 26) - 1) : "") + String.fromCharCode(97 + i % 26); // les traits portent des lettres, les cercles des numéros
 const encreBleue = ({ t, g }, choisi) => { const d = `M${t[0]} ${-t[1]}` + (t.length < 3 ? "h.01" : "") + t.slice(2).reduce((s, v, i) => s + (i % 2 ? ` ${-v}` : `L${v}`), ""); return `${choisi ? `<path class="halo" stroke-width="${g + 7 * px()}" d="${d}"/>` : ""}<path class="bleu" stroke-width="${g}" d="${d}"/>`; };
 function tire(fantome) {
   const { p, nom } = V.v, l = cercles(p, nom), e = traits(p, nom), feutre = V.outil === "trait", c = feutre ? e[V.st] : l[V.sel], u = px();
@@ -288,9 +289,9 @@ function tire(fantome) {
   $("#diam").setAttribute("aria-label", feutre ? "Épaisseur du trait" : "Taille du cercle");
   if (document.activeElement !== $("#diam") || c) $("#diam").value = cran(gros);
   $("#dit").textContent = `${gros} ‰`;
-  const nb = $("[data-note]"); if (nb) { nb.disabled = feutre || !c; nb.classList.toggle("neuf", !!c?.note); }
-  const z = $("#choisi"), n = feutre ? "" : String(V.sel); if (z.dataset.n === n && c) return;
-  z.dataset.n = n; z.innerHTML = c && !feutre ? `<div class="mot"><label><small style="margin-bottom:6px">Circle ${V.sel + 1}, ce qui cloche, si tu veux le dire</small><input class="w" id="note" maxlength="300" placeholder="Bosse, trou, trait trop maigre" value="${h(c.note)}"></label></div>` : "";
+  const nb = $("[data-note]"); if (nb) { nb.classList.toggle("neuf", !!c?.note); }
+  const z = $("#choisi"), n = `${V.outil} ${feutre ? V.st : V.sel}`; if (z.dataset.n === n && c) return;
+  z.dataset.n = n; z.innerHTML = c ? `<div class="mot"><label><small style="margin-bottom:6px">${feutre ? `Blue line ${lettre(V.st)}, ce que tu veux montrer` : `Circle ${V.sel + 1}, ce qui cloche`}, si tu veux le dire</small><input class="w" id="note" maxlength="300" placeholder="${feutre ? "Courbe plus ronde, comme ça" : "Bosse, trou, trait trop maigre"}" value="${h(c.note)}"></label></div>` : "";
 }
 // Chaque geste se défait d'un coup : `geste` rassemble tout un glissement de doigt, ou tout un passage du curseur.
 function change(f, geste = null, quoi = V.outil === "trait" ? "traits" : "ronds") {
@@ -320,6 +321,7 @@ let t = null; const doigts = new Map();
 document.addEventListener("pointerdown", (e) => {
   if (!e.target.closest?.("#vitre") || e.button) return;
   e.preventDefault(); document.activeElement?.blur?.();
+  if (e.isPrimary) doigts.clear(); // un doigt dont le lever s'est perdu ne doit pas compter
   $("#vitre").setPointerCapture(e.pointerId); doigts.set(e.pointerId, [e.clientX, e.clientY]);
   if (doigts.size === 2) { glisseLame(0); V.cours = null; const [a, b] = [...doigts.values()]; t = { pince: Math.hypot(a[0] - b[0], a[1] - b[1]), milieu: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; tire(); return; }
   if (doigts.size > 2) return;
@@ -373,7 +375,7 @@ for (const n of ["pointerup", "pointercancel"]) document.addEventListener(n, (e)
 document.addEventListener("wheel", (e) => { if (!e.target.closest?.("#vitre")) return; e.preventDefault(); grossis(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0022)), point(e.clientX, e.clientY)); }, { passive: false });
 document.addEventListener("input", (e) => {
   if (e.target.id === "diam") { const f = V.outil === "trait", i = f ? V.st : V.sel, v = diam(+e.target.value); if (f) V.g = v; else V.d = v; if (i >= 0) change((l) => l[i][f ? "g" : "d"] = v, `taille ${i}`); tire(i < 0); }
-  if (e.target.id === "note") { change((l) => l[V.sel].note = e.target.value, `note ${V.sel}`); tire(); }
+  if (e.target.id === "note") { const i = V.outil === "trait" ? V.st : V.sel; change((l) => l[i].note = e.target.value, `note ${i}`); tire(); }
 });
 document.addEventListener("change", (e) => {
   if (e.target.id === "diam" || e.target.id === "note") { V.geste = null; if (e.target.id === "diam") tire(); }
@@ -392,7 +394,15 @@ addEventListener("resize", () => { if ($("#vitre") && S.m === "sante") tire(); }
 const INSPECTE = {
   saute: (v) => saute(+v), zoom: (v) => +v ? grossis(+v) : grossis(1 / V.z), menu: (v) => { V.menu = v === "1"; scrollTo(0, 0); return sante(); }, sorte: (v) => { V.sorte = v; neuve(); return sante(); },
   va: (v) => { const [id, ...n] = v.split(" "), p = P.find((q) => q.id === +id); S.p = p.id; V.nom = n.join(" "); const s = p.etal.find((x) => x.nom === V.nom); if (!garde_t_on(p, s)) V.sorte = "tout"; V.menu = false; neuve(); cote(); return sante(); },
-  defais, note: () => { $("#choisi").classList.add("ouvert"); $("#note").focus(); },
+  defais, note: () => { // rien de choisi : la note va à la dernière annotation, du même outil d'abord
+    const { p, nom } = V.v, l = { rond: cercles(p, nom), trait: traits(p, nom) }, autre = V.outil === "rond" ? "trait" : "rond";
+    if ((V.outil === "trait" ? V.st : V.sel) < 0) {
+      if (!l[V.outil].length) { if (!l[autre].length) return toast("Pose d'abord un cercle ou un trait : la note s'accroche dessus."); INSPECTE.outil(autre); }
+      if (V.outil === "trait") V.st = l.trait.length - 1; else V.sel = l.rond.length - 1;
+      tire();
+    }
+    $("#choisi").classList.add("ouvert"); $("#note").focus();
+  },
   outil: (v) => { V.outil = v; V.sel = V.st = -1; V.geste = null; for (const b of $$("[data-outil]")) b.setAttribute("aria-pressed", b.dataset.outil === v); tire(); },
   efface: () => { change((l) => l.splice(V.outil === "trait" ? V.st : V.sel, 1)); V.sel = V.st = -1; compteur(); tire(); },
   pdf: async () => { toast("Je rédige le rapport."); const d = await dossier(); donne(`${nomRapport(d)}.pdf`, await enPdf(d.flatMap(feuilles)), "application/pdf"); },
@@ -433,7 +443,10 @@ function segments(d) {
 const LARGE = 595, HAUTE = 842, MARGE = 40, GROS = 6;
 function feuilles({ p, r }) {
   return Object.entries(r.signes).flatMap(([nom, s]) => {
-    const l = cercles(p, nom), bleus = traits(p, nom), [d, w, b] = p.verres[nom], seg = segments(d), pages = Math.max(1, Math.ceil(l.length / GROS));
+    const l = cercles(p, nom), bleus = traits(p, nom), [d, w, b] = p.verres[nom], seg = segments(d), cases = [...l.map((c, i) => ({ x: c.x, y: c.y, d: c.d, nom: String(i + 1), note: c.note, rond: true, dit: `centre ${s.cercles[i].centre.join(", ")}   ø ${s.cercles[i].diametre}` })), ...bleus.map((q, i) => {
+      const [x, y] = [0, 1].map((k) => q.t.filter((_, j) => j % 2 === k)).map((v) => [v.reduce((a, b) => Math.min(a, b)), v.reduce((a, b) => Math.max(a, b))]);
+      return { x: (x[0] + x[1]) / 2, y: (y[0] + y[1]) / 2, d: Math.max(x[1] - x[0], y[1] - y[0], 20) + q.g, nom: lettre(i), note: q.note || "", dit: `trait bleu   épaisseur ${s.traits[i].epaisseur}`, de: q.t };
+    })], pages = Math.ceil(cases.length / GROS);
     const bx = bleus.flatMap((q) => q.t.filter((_, i) => !(i % 2))), by = bleus.flatMap((q) => q.t.filter((_, i) => i % 2));
     return Array.from({ length: pages }, (_, n) => ({ p, nom, n, dessine(k) {
       k.texte(MARGE, 58, 20, titre(p), true);
@@ -442,12 +455,13 @@ function feuilles({ p, r }) {
       const e = Math.min(L / (x1 - x0), T / (y1 - y0), 1.2), vue = [e, MARGE + (L - (x1 - x0) * e) / 2 - x0 * e, 100 + (T - (y1 - y0) * e) / 2 + y1 * e];
       const X = (v) => vue[1] + v * e, Y = (v) => vue[2] - v * e;
       k.ligne(MARGE, Y(0), LARGE - MARGE, Y(0)); k.encre(seg, vue); for (const q of bleus) k.feutre(q, vue);
-      l.forEach((c, i) => { const q = c.d / 2 * e; k.rond(X(c.x), Y(c.y), q, 1.6); k.texte(X(c.x) + q * .71 + 3, Y(c.y) - q * .71 - 2, 11, String(i + 1), true, true); });
-      l.slice(n * GROS, n * GROS + GROS).forEach((c, j) => {
-        const i = n * GROS + j, t = 118, g = MARGE + (j % 3) * 178, h0 = 440 + Math.floor(j / 3) * 192, z = t / (c.d * 1.5);
-        k.cadre(g, h0, t, t, () => { const v = [z, g + t / 2 - c.x * z, h0 + t / 2 + c.y * z]; k.encre(seg, v); for (const q of bleus) k.feutre(q, v); k.rond(g + t / 2, h0 + t / 2, c.d / 2 * z, 1.6); });
-        k.texte(g, h0 + t + 15, 11, `${i + 1}.`, true, true);
-        k.texte(g + 16, h0 + t + 15, 9, `centre ${s.cercles[i].centre.join(", ")}   ø ${s.cercles[i].diametre}`);
+      l.forEach((c, i) => { const q = c.d / 2 * e; k.rond(X(c.x), Y(c.y), q, 1.6); k.texte(X(c.x) + q * .71 + 3, Y(c.y) - q * .71 - 2, 11, String(i + 1), true, "rouge"); });
+      cases.filter((c) => c.de).forEach((c) => k.texte(X(c.de[0]) + 5, Y(c.de[1]) - 5, 11, c.nom, true, "bleu"));
+      cases.slice(n * GROS, n * GROS + GROS).forEach((c, j) => {
+        const t = 118, g = MARGE + (j % 3) * 178, h0 = 440 + Math.floor(j / 3) * 192, z = t / (c.d * 1.5);
+        k.cadre(g, h0, t, t, () => { const v = [z, g + t / 2 - c.x * z, h0 + t / 2 + c.y * z]; k.encre(seg, v); for (const q of bleus) k.feutre(q, v); if (c.rond) k.rond(g + t / 2, h0 + t / 2, c.d / 2 * z, 1.6); });
+        k.texte(g, h0 + t + 15, 11, `${c.nom}.`, true, c.rond ? "rouge" : "bleu");
+        k.texte(g + 16, h0 + t + 15, 9, c.dit);
         coupe(c.note, 9, 158).slice(0, 4).forEach((u, v) => k.texte(g, h0 + t + 29 + v * 11, 9, u));
       });
       k.texte(MARGE, HAUTE - 26, 8, `Kern-Lab, Health Inspection. Mesures en unités de la police, ${r.unites_par_em} par em, depuis la ligne de base.`);
@@ -459,10 +473,11 @@ const regle = () => regle.g ??= document.createElement("canvas").getContext("2d"
 const long = (s, t, gras) => { regle().font = POLICE(t, gras); return regle().measureText(s).width; };
 function coupe(note, t, l) { const o = [""]; for (let m of note.trim().split(/\s+/)) { if (o.at(-1) && long(`${o.at(-1)} ${m}`, t) > l) o.push(""); while (long(m, t) > l) { let n = m.length - 1; while (n > 1 && long(m.slice(0, n), t) > l) n--; o[o.length - 1] = m.slice(0, n); m = m.slice(n); o.push(""); } o[o.length - 1] += (o.at(-1) ? " " : "") + m; } if (o.length > 4) o[3] = o[3].slice(0, -1) + "…"; return o.filter(Boolean); }
 
+const TEINTES = { rouge: "#d3200a", bleu: "#1565d8" };
 function plumeImage(k) {
   const g = document.createElement("canvas").getContext("2d"); g.canvas.width = LARGE * k; g.canvas.height = HAUTE * k; g.scale(k, k); g.fillStyle = "#fff"; g.fillRect(0, 0, LARGE, HAUTE);
   return { g,
-    texte(x, y, t, s, gras, rouge) { g.font = POLICE(t, gras); g.fillStyle = rouge ? "#d3200a" : "#111"; g.fillText(s, x, y); },
+    texte(x, y, t, s, gras, teinte) { g.font = POLICE(t, gras); g.fillStyle = TEINTES[teinte] || "#111"; g.fillText(s, x, y); },
     ligne(x, y, a, b) { g.strokeStyle = "#bbb"; g.lineWidth = .5; g.beginPath(); g.moveTo(x, y); g.lineTo(a, b); g.stroke(); },
     rond(x, y, r, e) { g.strokeStyle = "#d3200a"; g.lineWidth = e; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); },
     encre(seg, [e, a, b]) { g.fillStyle = "#adadad"; g.beginPath(); for (const [c, ...n] of seg) { const q = n.map((v, i) => i % 2 ? b - v * e : a + v * e); c === "M" ? g.moveTo(...q) : c === "L" ? g.lineTo(...q) : c === "C" ? g.bezierCurveTo(...q) : g.closePath(); } g.fill(); },
@@ -476,10 +491,10 @@ function enWin(s) { let o = ""; for (const c of s) { const n = c.codePointAt(0),
 function plumePdf(images) {
   let o = ""; const f = (v) => +v.toFixed(3), H = (y) => HAUTE - y;
   return { fin: () => o,
-    texte(x, y, t, s, gras, rouge) {
+    texte(x, y, t, s, gras, teinte) {
       const w = enWin(s);
-      if (w != null) { o += `BT ${rouge ? ".83 .13 .04" : ".07 .07 .07"} rg /${gras ? "G" : "N"} ${t} Tf ${f(x)} ${f(H(y))} Td (${w.replace(/[\\()]/g, "\\$&")}) Tj ET\n`; return; }
-      const l = Math.ceil(long(s, t, gras)) + 2, g = document.createElement("canvas").getContext("2d"), k = 4; g.canvas.width = l * k; g.canvas.height = Math.ceil(t * 1.4) * k; g.scale(k, k); g.fillStyle = "#fff"; g.fillRect(0, 0, l, t * 2); g.font = POLICE(t, gras); g.fillStyle = rouge ? "#d3200a" : "#111"; g.fillText(s, 0, t);
+      if (w != null) { o += `BT ${{ rouge: ".83 .13 .04", bleu: ".08 .4 .85" }[teinte] || ".07 .07 .07"} rg /${gras ? "G" : "N"} ${t} Tf ${f(x)} ${f(H(y))} Td (${w.replace(/[\\()]/g, "\\$&")}) Tj ET\n`; return; }
+      const l = Math.ceil(long(s, t, gras)) + 2, g = document.createElement("canvas").getContext("2d"), k = 4; g.canvas.width = l * k; g.canvas.height = Math.ceil(t * 1.4) * k; g.scale(k, k); g.fillStyle = "#fff"; g.fillRect(0, 0, l, t * 2); g.font = POLICE(t, gras); g.fillStyle = TEINTES[teinte] || "#111"; g.fillText(s, 0, t);
       images.push({ b: atob(g.canvas.toDataURL("image/jpeg", .92).split(",")[1]), l: g.canvas.width, t: g.canvas.height }); o += `q ${l} 0 0 ${Math.ceil(t * 1.4)} ${f(x)} ${f(H(y) - Math.ceil(t * 1.4) + t)} cm /I${images.length - 1} Do Q\n`;
     },
     ligne(x, y, a, b) { o += `.73 G .5 w ${f(x)} ${f(H(y))} m ${f(a)} ${f(H(b))} l S\n`; },
@@ -517,7 +532,7 @@ async function pourIA(d) {
       const image = `images/${propre(x.p.nom.replace(/\.\w+$/, ""))}/${propre(f.nom)}-${x.p.etal.findIndex((y) => y.nom === f.nom)}${f.n ? `-${f.n + 1}` : ""}.png`; l.push([image, new Uint8Array(await b.arrayBuffer())]);
       if (f.n) { signes.at(-1).images.push(image); continue; }
       signes.push({ glyphe: f.nom, ...s, images: [image] });
-      md += `\n### ${f.nom}${s.texte ? ` (${s.texte}, ${s.code})` : ""}\n\nImage : \`${image}\`${s.pieces.length ? `. Composée de ${s.pieces.join(", ")}` : ""}\n\n${s.cercles.map((c, i) => `${i + 1}. Centre ${c.centre.join(", ")}, diamètre ${c.diametre}. ${c.note ? `Note : ${c.note.replace(/\s+/g, " ")}` : "Sans note"}. ${c.points.length ? `Points : ${c.points.slice(0, 12).map((q) => `(${q.en.join(", ")})`).join(" ")}${c.points.length > 12 ? `, et ${c.points.length - 12} autres` : ""}` : "Aucun point dedans"}.`).join("\n")}${s.traits.length ? `${s.cercles.length ? "\n\n" : ""}${s.traits.map((q) => `- Trait bleu, épaisseur ${q.epaisseur}, de (${q.points[0].join(", ")}) à (${q.points.at(-1).join(", ")}), ${q.points.length} points dans le JSON.`).join("\n")}` : ""}\n`;
+      md += `\n### ${f.nom}${s.texte ? ` (${s.texte}, ${s.code})` : ""}\n\nImage : \`${image}\`${s.pieces.length ? `. Composée de ${s.pieces.join(", ")}` : ""}\n\n${s.cercles.map((c, i) => `${i + 1}. Centre ${c.centre.join(", ")}, diamètre ${c.diametre}. ${c.note ? `Note : ${c.note.replace(/\s+/g, " ")}` : "Sans note"}. ${c.points.length ? `Points : ${c.points.slice(0, 12).map((q) => `(${q.en.join(", ")})`).join(" ")}${c.points.length > 12 ? `, et ${c.points.length - 12} autres` : ""}` : "Aucun point dedans"}.`).join("\n")}${s.traits.length ? `${s.cercles.length ? "\n\n" : ""}${s.traits.map((q, i) => `- Trait bleu ${lettre(i)}. ${q.note ? `Note : ${q.note.replace(/\s+/g, " ")}` : "Sans note"}. Épaisseur ${q.epaisseur}, de (${q.points[0].join(", ")}) à (${q.points.at(-1).join(", ")}), ${q.points.length} points dans le JSON.`).join("\n")}` : ""}\n`;
     }
     json.polices.push({ police: titre(x.p), fichier, unites_par_em: x.r.unites_par_em, signes });
   }
