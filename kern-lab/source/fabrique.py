@@ -178,7 +178,7 @@ def main():
         "STYLE": lis(ICI, "style.css", mode="r").replace("@@F4@@", police("Albula")).replace("@@F6@@", police("Rigi")),
         "LOGO": logo,
         "FOURNEAU": lis(ICI, "fourneau.js", mode="r"),
-        "APPLI": lis(ICI, "appli.js", mode="r"),
+        "APPLI": lis(ICI, "sante.js", mode="r") + lis(ICI, "appli.js", mode="r"),
         "PAQUETS": json.dumps({nom: [noms[nom], len(deux[nom])] for nom in deux}),
     }
     for nom, contenu in morceaux.items():

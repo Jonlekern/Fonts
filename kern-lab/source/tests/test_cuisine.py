@@ -291,10 +291,83 @@ def test_le_critique_ne_note_pas_une_police_crue(nue):
     assert c["etoiles"] is None and "pas assez de crénage" in c["raison"]
 
 
+# --- le contrôle sanitaire -------------------------------------------------
+@pytest.fixture(scope="module")
+def truetype():
+    """Une copie en TrueType, avec des lettres composées, à 2048 unités par em."""
+    from fontTools.ttLib.scaleUpem import scale_upem
+    police = TTFont(io.BytesIO(reduite(os.path.join(DEPOT, "alti-dante/fonts/ttf/AltiDante-Regular.ttf"), SIGNES)))
+    scale_upem(police, 2048)
+    sortie = io.BytesIO()
+    police.save(sortie)
+    return sortie.getvalue()
+
+
+def test_l_inspection_range_les_signes_par_sorte(pilatus):
+    signes = {s["texte"]: s for s in cuisine.etal(pilatus)}
+    sortes = {c: signes[c]["sorte"] for c in "AzÉç7.¶’"}
+    assert sortes == {"A": "cap", "z": "bas", "É": "accent", "ç": "accent", "7": "chiffre", ".": "special", "¶": "special", "’": "special"}
+    assert " " not in signes  # rien à inspecter dans une espace
+    assert list(signes)[:3] == ["A", "B", "C"]
+
+
+def test_l_inspection_montre_aussi_les_lettres_sans_touche():
+    """Ligatures et lettres alternatives n'ont pas de code, mais elles ont des défauts aussi."""
+    police = TTFont(PILATUS)
+    etal = cuisine.etal(lis(PILATUS))
+    sans = [s for s in etal if s["sorte"] == "autre"]
+    assert sans and all(s["texte"] == "" and s["nom"] in police.getGlyphOrder() for s in sans)
+    assert ".notdef" not in {s["nom"] for s in etal}
+    assert len({s["nom"] for s in etal}) == len(etal)
+
+
+def test_la_loupe_dessine_par_nom_en_milliemes(truetype):
+    police = TTFont(io.BytesIO(truetype))
+    nom = police.getBestCmap()[ord("A")]
+    d = cuisine.loupe(truetype, [nom, "pas-la"])
+    assert set(d) == {nom}
+    chemin, chasse, (gauche, bas, droite, haut) = d[nom]
+    assert chemin.startswith("M") and chasse == round(police["hmtx"][nom][0] * 1000 / police["head"].unitsPerEm, 1)
+    assert gauche < droite and bas < haut < 1500
+
+
+def test_le_rapport_donne_les_points_du_trace_dans_le_cercle(truetype):
+    """Un cercle est posé en millièmes ; le dessinateur et l'IA veulent les unités de la police."""
+    police = TTFont(io.BytesIO(truetype))
+    unite, nom = police["head"].unitsPerEm / 1000, police.getBestCmap()[ord("A")]
+    assert unite != 1
+    points = police["glyf"][nom].getCoordinates(police["glyf"])[0]
+    x, y = points[0]
+    r = cuisine.rapport(truetype, {nom: [dict(x=x / unite, y=y / unite, d=4, note="bosse")]})
+    fiche = r["signes"][nom]
+    c = fiche["cercles"][0]
+    assert r["unites_par_em"] == police["head"].unitsPerEm and fiche["code"] == "U+0041" and fiche["texte"] == "A"
+    assert c["centre"] == [x, y] and c["diametre"] == round(4 * unite) and c["note"] == "bosse"
+    assert [x, y] in [q["en"] for q in c["points"]]
+    assert all((q["en"][0] - x) ** 2 + (q["en"][1] - y) ** 2 <= (2 * unite + 1) ** 2 for q in c["points"])
+
+
+def test_le_rapport_dit_de_quelles_pieces_vient_une_lettre_accentuee(truetype):
+    """Un défaut du « e » se corrige dans le « e », pas dans chaque « é »."""
+    police = TTFont(io.BytesIO(truetype))
+    cmap, glyf = police.getBestCmap(), police["glyf"]
+    nom = next(cmap[ord(c)] for c in "éàèÉçñ" if ord(c) in cmap and glyf[cmap[ord(c)]].isComposite())
+    fiche = cuisine.rapport(truetype, {nom: [dict(x=0, y=0, d=5000, note="")]})["signes"][nom]
+    assert fiche["pieces"] == glyf[nom].getComponentNames(glyf)
+    assert len(fiche["cercles"][0]["points"]) == len(glyf[nom].getCoordinates(glyf)[0])
+
+
+def test_le_rapport_sur_une_police_cff(pilatus):
+    fiche = cuisine.rapport(pilatus, {"A": [dict(x=0, y=0, d=5000, note="")]})["signes"]["A"]
+    assert fiche["pieces"] == [] and len(fiche["cercles"][0]["points"]) > 5
+    assert {"en", "sorte", "contour"} == set(fiche["cercles"][0]["points"][0])
+
+
 # --- tout passe en JSON ----------------------------------------------------
 def test_tout_se_dit_en_json(pilatus, cuite):
     for x in (cuisine.accueille(pilatus, "p.otf"), cuisine.recettes(), cuisine.dessins(pilatus, "AV"), cuisine.blanc(pilatus, "A", "V"),
               cuisine.apercu(pilatus, "AV", {"id": "special"}), cuite[1], cuisine.critique(pilatus),
+              cuisine.etal(pilatus), cuisine.loupe(pilatus, ["A"]), cuisine.rapport(pilatus, {"A": [dict(x=0, y=0, d=900, note="")]}),
               cuisine.a_gouter(pilatus, cuite[0], ["AVOCAT"]), cuisine.ou_regarder(pilatus, ["AVOCAT"])):
         json.dumps(x, allow_nan=False)
 

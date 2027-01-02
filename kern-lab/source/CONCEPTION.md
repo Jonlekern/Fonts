@@ -21,6 +21,7 @@ La version pure (`outils/kern-lab/`) est un programme Python, pour qui a l'habit
 | **Blind Tasting** | douze assiettes à l'aveugle, dont deux qui reviennent en douce. Il en sort une recette à soi. |
 | **Family Dinner** | dans l'atelier : la graisse qui sort de la ligne des autres. |
 | **Food Critic** | note la cohérence du crénage qu'une police porte déjà. |
+| **Health Inspection** | le contrôle sanitaire : on entoure les défauts de dessin, lettre par lettre, et on sort un rapport. |
 
 ## Comment c'est fait
 
@@ -52,3 +53,13 @@ L'œil refait le crénage de la police avec les habitudes de la police elle-mêm
 | valeurs mélangées entre les paires | 100 % | 0 % | 0 % | 0 % |
 
 La note juge si le crénage suit les formes, pas s'il est fort ou doux. Deux limites, écrites dans la page : un maître sur dix n'a aucune étoile, et le critique ne note jamais ce que Kern-Lab vient de cuire, puisque c'est le même œil.
+
+## Health Inspection : ce qui a été décidé
+
+Demandé et nommé par Johnny le 2 janvier 2027 (« appelons-le contrôle sanitaire »). Un onglet à part, le Food Critic garde ses étoiles.
+
+- Les cercles sont en millièmes d'em, posés sur la police d'origine, et gardés dans le navigateur par nom et taille de fichier : une police modifiée repart sans cercle.
+- Les signes sans touche (ligatures, variantes) sont passés en revue aussi. Chaque signe est dans un seul filtre ; une lettre accentuée est dans *Accents*, pas dans les majuscules.
+- Un cercle se prend par son bord, pour pouvoir en poser un petit dans un grand. Grossi, glisser promène la lettre au lieu d'en changer.
+- Le rapport est dessiné une seule fois (`feuilles`, dans `sante.js`) et sort par deux plumes, PDF et image. Le PDF est écrit à la main, sans bibliothèque.
+- Pour une lettre composée, le rapport nomme ses pièces : le défaut se corrige dans la pièce.

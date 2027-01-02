@@ -73,3 +73,14 @@ footer{max-width:1600px;margin:0 auto;padding:0 24px 34px;font-size:13px;color:v
 .drop hr{width:min(100%,46ch);border:0;border-top:1px solid #33312e;margin:10px 0}
 @media(max-width:1180px){.app[data-m=vide] aside{display:none}}
 .drop small{text-wrap:balance}
+/* Health Inspection, le contrôle sanitaire */
+.poids{flex:0 1 310px}.tri{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tri button{background:#232221;border-radius:10px;padding:9px 12px;min-height:52px;min-width:0}.tri b{display:block;line-height:1.2}.tri small{font-size:12px}.tri button[aria-pressed=true]{background:var(--r)}.tri button[aria-pressed=true] small{color:#fff}
+#vitre{display:block;width:100%;height:clamp(300px,54vh,620px);background:#111110;border-radius:12px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.rep{fill:none;stroke:#3d3a37;stroke-width:1;vector-effect:non-scaling-stroke}
+#ronds circle{fill:none;stroke:var(--gap);stroke-width:2.5;vector-effect:non-scaling-stroke}#ronds circle.sel{fill:#ef6a5533;stroke-width:4}#ronds text{fill:var(--gap);stroke:#111110;paint-order:stroke;font-weight:600}
+.loupe{display:flex;justify-content:space-between;align-items:center;margin:12px 0}.loupe span{display:flex;align-items:center;gap:8px}.loupe b{min-width:3.6em;text-align:center;font-weight:400}.loupe button{width:52px;height:46px;border-radius:11px;background:var(--p2);text-align:center;font-size:18px}.loupe button:disabled{opacity:.35;cursor:default}
+.bande{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:4px}.bande button{flex:none;width:50px;height:62px;border-radius:9px;background:#232221;padding:5px;position:relative}.bande svg{width:100%;height:100%;display:block}.bande button[aria-current=true]{box-shadow:inset 0 0 0 2px var(--gap)}.bande i{position:absolute;right:4px;top:4px;width:9px;height:9px;border-radius:50%;border:2px solid var(--gap)}
+.pv{max-height:300px;overflow-y:auto}.pv button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:7px 10px;border-radius:9px;min-height:44px}.pv button:hover{background:#232221}
+.gh:disabled{color:var(--mu);border-color:#33312e;cursor:default}
+.tri button:disabled{opacity:.4;cursor:default}
+@media(max-width:760px){.app[data-m=sante] main{display:contents}.app[data-m=sante] main>.p:nth-child(2){order:-3}.app[data-m=sante] main>.p:first-child{order:-2}.app[data-m=sante] .side{order:-1}.app[data-m=sante] main>.p:nth-child(2) .hd{flex-wrap:nowrap}.poids{width:100%}.tri{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;margin:0 -14px;padding:0 14px}#vitre{height:min(48vh,400px)}.loupe{margin:10px 0}}

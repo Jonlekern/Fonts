@@ -5,7 +5,7 @@
 
 À lancer après fabrique.py. Il faut Node, Playwright et son Chromium. Une à deux
 minutes. Tout se passe dans un dossier temporaire, avec cinq graisses d'Escapement
-réduites à une centaine de signes. Sort en erreur s'il y a un seul RATÉ.
+réduites à une centaine de signes, et l'Overshoot du bouton de test. Sort en erreur s'il y a un seul RATÉ.
 """
 import os
 import subprocess
@@ -33,8 +33,8 @@ def main():
         with open(os.path.join(dossier, "autres", "<img src=x onerror=window.PIRATE=1>.otf"), "w") as fichier:
             fichier.write("pas une police")
         rate = False
-        for groupe in (("ordi",), ("hors_ligne", "telephone")):
-            marche = [(n, subprocess.Popen(["node", os.path.join(ICI, n + ".js")], cwd=dossier, stdout=subprocess.PIPE,
+        for groupe in (("ordi",), ("hors_ligne", "telephone"), ("sante souris", "sante doigt")):
+            marche = [(n, subprocess.Popen(["node", os.path.join(ICI, n.split()[0] + ".js"), *n.split()[1:]], cwd=dossier, stdout=subprocess.PIPE,
                                            stderr=subprocess.STDOUT, text=True)) for n in groupe]
             for nom, essai in marche:
                 texte = essai.communicate(timeout=300)[0]

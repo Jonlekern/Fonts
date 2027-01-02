@@ -24,8 +24,18 @@ Le bouton *Test with Overshoot* pose cinq graisses d'Overshoot et les crène. Ce
 | **Chef** | La page montre où regarder. Les valeurs, on les pose à la main. |
 | **Blind Tasting** | Douze assiettes à l'aveugle. Il en sort une recette à soi, la *House Recipe*. |
 | **Food Critic** | Note le crénage qu'une police porte déjà, de zéro à trois étoiles. |
+| **Health Inspection** | Le contrôle sanitaire : les lettres une par une à la loupe, des cercles sur les défauts de dessin, et un rapport pour celui qui corrige. |
 
 *Family Dinner* se trouve dans le Taste Test, dès que quatre graisses d'une famille sont cuites : il montre la graisse qui sort de la ligne des autres.
+
+## Health Inspection, le contrôle sanitaire
+
+On glisse d'une lettre à l'autre, on touche un défaut pour l'entourer, un curseur règle la taille du cercle. On peut ne passer en revue qu'une graisse, ou que les majuscules, les minuscules, les accents, les chiffres, les signes spéciaux ou les variantes. Chaque cercle peut porter une note.
+
+- **For the designer** donne un PDF : une feuille par lettre, avec ses cercles, chaque défaut en gros et les notes.
+- **For an AI** donne un zip : les mêmes feuilles en images, les points exacts du tracé dans chaque cercle, des consignes de correction, et les polices concernées.
+
+L'outil ne cherche pas les défauts tout seul et ne corrige rien : c'est l'œil de celui qui regarde. Les cercles restent gardés dans le navigateur, sur l'appareil.
 
 ## Ce qu'il faut savoir
 

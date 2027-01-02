@@ -15,7 +15,7 @@ let P = []; // le comptoir
 const S = { m: "batch", vue: "four", sous: true, i: 0, cru: false, mot: "AVOCAT", ordre: { id: "special" }, sauce: null, maison: null, marche: false, tour: 0, ret: {}, bruleurs: 0 };
 let FICHES = {}; // les recettes de la version pure : leurs habitudes, la place des curseurs
 const ici = () => P.find((p) => p.id === S.p), bonne = (p) => p && !p.f?.refus;
-const garde = { lis(k) { try { return JSON.parse(localStorage.getItem("kern-lab-" + k)); } catch { return null; } }, ecris(k, v) { try { localStorage.setItem("kern-lab-" + k, JSON.stringify(v)); } catch { /* fichier local, navigation privée : tant pis */ } } };
+const garde = { lis(k) { try { return JSON.parse(localStorage.getItem("kern-lab-" + k)); } catch { return null; } }, ecris(k, v) { try { localStorage.setItem("kern-lab-" + k, JSON.stringify(v)); return true; } catch { return false; /* fichier local, navigation privée : tant pis */ } } };
 
 // ---------------------------------------------------------------- les ouvriers
 const PETIT = matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) < 900;
@@ -456,10 +456,11 @@ const style = () => donne("house-recipe.json", new TextEncoder().encode(JSON.str
 // ---------------------------------------------------------------- tout ensemble
 function rend() {
   $$("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.m === S.m)); $(".app").dataset.m = P.length ? S.m : "vide"; cote();
-  const vue = { recipe: recette, chef: table, blind: aveugle, critic: critique }[S.m] || (S.vue === "table" ? table : batch); if (vue === batch) S.tour++;
+  const vue = { recipe: recette, chef: table, blind: aveugle, critic: critique, sante }[S.m] || (S.vue === "table" ? table : batch); if (vue === batch) S.tour++;
   Promise.resolve(vue()).catch((e) => attends(`Ça a raté : ${e.message}`));
 }
 const GESTES = {
+  ...INSPECTE,
   add: () => $("#fichiers").click(), m: (v) => { S.m = v; S.i = 0; S.cru = false; if (v === "batch") S.vue = "four"; rend(); scrollTo(0, 0); },
   p: (v) => { S.p = +v; S.i = 0; rend(); }, ote: (v) => { P = P.filter((p) => p.id !== +v); S.lot = null; S.p = P[0]?.id; rend(); },
   test: async () => {
@@ -519,10 +520,10 @@ document.addEventListener("keydown", (e) => {
   if ($("#stage") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); GESTES.d((e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 10 : 1)); }
 });
 for (const x of ["dragover", "dragleave", "drop"]) document.addEventListener(x, (e) => { e.preventDefault(); $(".app").classList.toggle("sur", x === "dragover"); if (x === "drop" && e.dataTransfer.files.length) apporte([...e.dataTransfer.files]); });
-addEventListener("beforeunload", (e) => { if (S.marche || P.some((p) => !p.rendue && !p.essai && (p.etat === "cuite" || Object.keys(p.ret.chef).length))) e.preventDefault(); });
+addEventListener("beforeunload", (e) => { if (S.marche || V.perdu || P.some((p) => !p.rendue && !p.essai && (p.etat === "cuite" || Object.keys(p.ret.chef).length))) e.preventDefault(); });
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); invite = e; if (!P.length) rend(); });
 
-S.maison = garde.lis("maison"); const H = location.hash.slice(1); if (["recipe", "chef", "blind", "critic"].includes(H)) S.m = H;
+S.maison = garde.lis("maison"); const H = location.hash.slice(1); if (["recipe", "chef", "blind", "critic", "sante"].includes(H)) S.m = H;
 etat(); rend();
 embauche(true).then(async () => { FICHES = Object.fromEntries((await dis("recettes", [])).map((r) => [r.id, r])); charge.pret = true; etat(); rend(); if (!SEUL && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); })
   .catch((e) => { charge.panne = e.message; etat(); rend(); });

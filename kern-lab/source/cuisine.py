@@ -12,7 +12,9 @@ import tempfile
 import unicodedata
 
 import numpy as np
+from fontTools.pens.basePen import BasePen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
@@ -481,3 +483,101 @@ def critique(octets, mots=(), combien=8):
         plats=plats,
         latin=latin,
     )
+
+
+# ---------------------------------------------------------------------------
+# Le contrôle sanitaire
+# ---------------------------------------------------------------------------
+class _DeLEncre(Exception):
+    """Le glyphe a un tracé : inutile de le dessiner jusqu'au bout."""
+
+
+class _Goutte(BasePen):
+    def _moveTo(self, _):
+        raise _DeLEncre
+
+
+def _sorte(texte):
+    if not texte:
+        return "autre"
+    genre = unicodedata.category(texte)
+    if genre[0] == "L" and len(unicodedata.normalize("NFD", texte)) > 1:
+        return "accent"
+    return {"Lu": "cap", "Lt": "cap", "Ll": "bas", "Nd": "chiffre", "Nl": "chiffre", "No": "chiffre"}.get(genre, "special")
+
+
+SORTES = ("cap", "bas", "accent", "chiffre", "special", "autre")
+
+
+def _textes(police):
+    """{nom du glyphe: son caractère}, le premier s'il en a plusieurs."""
+    textes = {}
+    for code, nom in sorted(police.getBestCmap().items()):
+        textes.setdefault(nom, chr(code))
+    return textes
+
+
+def etal(octets):
+    """Tous les dessins de la police, rangés par sorte, même ceux qu'aucune
+    touche ne donne (ligatures, lettres alternatives). Les vides n'y sont pas."""
+    police = _ouvre(octets)
+    jeu, textes = police.getGlyphSet(), _textes(police)
+    signes = []
+    for nom in police.getGlyphOrder():
+        if nom == ".notdef":
+            continue
+        try:
+            jeu[nom].draw(_Goutte(jeu))
+        except _DeLEncre:
+            texte = textes.get(nom, "")
+            signes.append(dict(nom=nom, texte=texte, sorte=_sorte(texte)))
+    return sorted(signes, key=lambda s: (SORTES.index(s["sorte"]), s["texte"]))
+
+
+def loupe(octets, noms):
+    """{nom du glyphe: [chemin, chasse, [gauche, bas, droite, haut]]}, en millièmes."""
+    police = _ouvre(octets)
+    jeu, unite, dessins = police.getGlyphSet(), _unite(police), {}
+    for nom in noms:
+        if nom not in jeu:
+            continue
+        plume, bornes = SVGPathPen(jeu, ntos=lambda v: f"{v:.2f}".rstrip("0").rstrip(".")), BoundsPen(jeu)
+        jeu[nom].draw(TransformPen(plume, (1 / unite, 0, 0, 1 / unite, 0, 0)))
+        jeu[nom].draw(bornes)
+        dessins[nom] = [plume.getCommands(), round(police["hmtx"][nom][0] / unite, 1), [round(v / unite, 1) for v in bornes.bounds or (0, 0, 0, 0)]]
+    return dessins
+
+
+def rapport(octets, cercles):
+    """Ce qu'il faut pour corriger : chaque cercle dans les unités de la police,
+    avec les points du tracé qu'il entoure.
+
+    `cercles` : {nom du glyphe: [{x, y, d, note}]}, en millièmes, d le diamètre."""
+    police = _ouvre(octets)
+    jeu, unite, textes = police.getGlyphSet(), _unite(police), _textes(police)
+    rond = lambda v: round(v) if abs(v - round(v)) < 1e-6 else round(v, 2)  # noqa: E731
+    signes = {}
+    for nom, poses in cercles.items():
+        plume = DecomposingRecordingPen(jeu)
+        jeu[nom].draw(plume)
+        points, contour = [], -1
+        for geste, arguments in plume.value:
+            if geste == "moveTo":
+                contour, debut = contour + 1, len(points)
+            elif geste == "closePath" and len(points) - debut > 1 and points[-1][0] == points[debut][0]:
+                points.pop()  # le tracé revient à son départ : c'est le même point
+            for k, q in enumerate(arguments):
+                if q is not None:
+                    points.append((q, "sommet" if k == len(arguments) - 1 else "poignee", contour))
+        fiche = dict(
+            texte=textes.get(nom, ""), code=f"U+{ord(textes[nom]):04X}" if nom in textes else None,
+            pieces=police["glyf"][nom].getComponentNames(police["glyf"]) if "glyf" in police else [], cercles=[],
+        )
+        for c in poses:
+            x, y, d = (c[k] * unite for k in "xyd")
+            fiche["cercles"].append(dict(
+                centre=[round(x), round(y)], diametre=round(d), note=c["note"],
+                points=[dict(en=[rond(q[0]), rond(q[1])], sorte=sorte, contour=n) for q, sorte, n in points if (q[0] - x) ** 2 + (q[1] - y) ** 2 <= d * d / 4],
+            ))
+        signes[nom] = fiche
+    return dict(unites_par_em=police["head"].unitsPerEm, signes=signes)
