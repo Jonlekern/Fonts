@@ -2,7 +2,7 @@
 
 La cuisine de [Kern-Lab](../outils/kern-lab/), avec une salle : on pose ses polices, on goûte, on repart avec. Tout se calcule dans l'appareil. Aucune police n'est envoyée nulle part.
 
-**[Ouvrir Kern-Lab](https://jonlekern.github.io/Fonts/kern-lab/)**
+**[Ouvrir Kern-Lab](https://jonlekern.github.io/Fonts/kern-lab/)** · [Méthode, mesures et limites](https://jonlekern.github.io/Fonts/kern-lab/release/)
 
 ## Deux façons de l'avoir chez soi
 
@@ -54,6 +54,14 @@ pip install -r outils/kern-lab/requirements.txt brotli pillow
 python3 kern-lab/source/fabrique.py
 python3 -m pytest kern-lab/source/tests
 python3 kern-lab/source/tests/navigateur/essaie.py
+```
+
+La page de release a ses propres sources, dans [`release/source/`](release/source/). Ses figures et son tableau principal sont recalculés depuis l'épreuve, jamais recopiés :
+
+```
+python3 kern-lab/release/source/mesures.py TRAVAIL     # le dossier de l'entraînement, après l'épreuve et FontForge
+python3 kern-lab/release/source/specimens.py TRAVAIL   # quatre polices crénées par un œil qui ne les connaît pas
+python3 kern-lab/release/source/page.py                # écrit kern-lab/release/index.html
 ```
 
 La marche à suivre complète est dans [`MARCHE-A-SUIVRE.md`](../MARCHE-A-SUIVRE.md), partie 9. La fabrique recopie la version pure telle quelle. Il faut la relancer après chaque changement de la version pure.

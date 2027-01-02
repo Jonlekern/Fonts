@@ -33,7 +33,7 @@ def main():
         with open(os.path.join(dossier, "autres", "<img src=x onerror=window.PIRATE=1>.otf"), "w") as fichier:
             fichier.write("pas une police")
         rate = False
-        for groupe in (("ordi",), ("hors_ligne", "telephone"), ("sante souris", "sante doigt")):
+        for groupe in (("ordi", "release"), ("hors_ligne", "telephone"), ("sante souris", "sante doigt")):
             marche = [(n, subprocess.Popen(["node", os.path.join(ICI, n.split()[0] + ".js"), *n.split()[1:]], cwd=dossier, stdout=subprocess.PIPE,
                                            stderr=subprocess.STDOUT, text=True)) for n in groupe]
             for nom, essai in marche:

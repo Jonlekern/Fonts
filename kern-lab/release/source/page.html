@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kern-Lab 1.0 : un crénage calculé d'après le dessin des lettres</title>
+<meta name="description" content="Kern-Lab calcule le crénage d'une police d'après le dessin de ses signes. Méthode, données, mesures sur des familles jamais vues, limites. Gratuit.">
+<meta property="og:title" content="Kern-Lab 1.0">
+<meta property="og:description" content="Un crénage calculé d'après le dessin des lettres. Méthode, données, mesures, limites.">
+<link rel="icon" href="../icone.svg">
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header class="top"><div class="w"><a class="b" href="../../">LAFLEURSTUDIO</a><a href="../">Ouvrir l'outil</a><a href="https://github.com/Jonlekern/Fonts/tree/main/outils/kern-lab">Code source</a><a class="sm" href="#citer">Citer</a></div></header>
+<div class="w">
+<div class="hero">
+<h1>@@LOGO@@</h1>
+<p class="sous">Un crénage calculé d'après le dessin des lettres</p>
+<p class="aut">Jonathan Kern, LaFleurStudio</p>
+<dl class="meta">
+<div><dt>Version</dt><dd>1.0, 2 janvier 2027</dd></div>
+<div><dt>Modèle</dt><dd>708 polices, 183 familles</dd></div>
+<div><dt>Fichiers acceptés</dt><dd>OTF et TTF, latin et cyrillique</dd></div>
+<div><dt>Licence</dt><dd>Gratuit, crédit demandé</dd></div>
+</dl>
+</div>
+<div class="corps">
+<nav class="som" aria-label="Sommaire"><details open><summary>Sommaire</summary><ol>
+<li><a href="#resume">Résumé</a><li><a href="#probleme">1. Le problème</a><li><a href="#methode">2. Méthode</a><li><a href="#donnees">3. Données</a><li><a href="#protocole">4. Protocole</a><li><a href="#resultats">5. Résultats</a><li><a href="#controles">6. Contrôles</a><li><a href="#limites">7. Limites</a><li><a href="#logiciel">8. Le logiciel</a><li><a href="#refaire">9. Refaire les mesures</a><li><a href="#citer">10. Licence et citation</a><li><a href="#references">Références</a><li><a href="#versions">Versions</a>
+</ol></details></nav>
+<main>
+
+<section id="resume">
+<h2>Résumé</h2>
+<p>Kern-Lab calcule le crénage d'une police à partir du seul dessin de ses signes. Il ne connaît le nom d'aucune lettre. Son modèle, trois forêts d'arbres de décision, a appris sur le crénage de {{polices|0}} polices libres, soit {{paires|0}} paires de lettres.</p>
+<p>Chaque famille a été jugée par un modèle qui ne l'avait jamais vue. L'écart moyen avec le crénage du dessinateur est de {{banc.aveugle.erreur|2}} millièmes de cadratin. Il est de {{banc.rien.erreur|2}} sans crénage, de {{banc.ff_mieux.erreur|2}} avec le meilleur réglage de FontForge, choisi après coup, et de {{banc.consensus.erreur|2}} en recopiant la moyenne des autres familles.</p>
+<p>Kern-Lab rapproche du dessinateur {{par_police.mieux_que_rien|0}} polices sur {{polices|0}}, et en éloigne {{par_police.pire_que_rien|0}}. Il serre moins que les dessinateurs sur les paires les plus profondes.</p>
+<div class="act"><a class="bt un" href="../">Ouvrir l'outil</a><a class="bt" href="https://github.com/Jonlekern/Fonts/tree/main/outils/kern-lab">Code source et modèle</a></div>
+
+<figure class="pl" style="margin-bottom:0">
+<div class="cmd">@@BOUTONS@@</div>
+<div id="mes"></div>
+<dl class="rel"><div><dt>Approche de la police</dt><dd id="vr"></dd></div><div><dt>Creux de la paire</dt><dd id="vc"></dd></div><div><dt>Dessinateur</dt><dd id="vd"></dd></div><div><dt>Kern-Lab</dt><dd id="vk"></dd></div><div><dt>Écart entre les deux</dt><dd id="ve"></dd></div></dl>
+</figure>
+<figcaption><b>Figure 1. Ce que mesure Kern-Lab.</b> Le blanc entre deux lettres, lu dans 38 bandes. En gris, le blanc normal de la police. En rouge, ce qui dépasse : le creux à reprendre. Valeurs en millièmes de cadratin. Aucune de ces quatre familles n'a servi à entraîner le modèle employé ici.</figcaption>
+</section>
+
+<section id="probleme">
+<h2>1. Le problème</h2>
+<p>Chaque lettre d'une police porte un blanc fixe à gauche et à droite. Ce blanc convient à la plupart des rencontres, mais pas à toutes : sous la barre d'un T, contre le flanc d'un V, il reste un trou. Le crénage corrige ces paires une par une.</p>
+<p>Un alphabet latin accentué forme des dizaines de milliers de paires. Les créner à la main demande un œil exercé et beaucoup de temps. Les méthodes automatiques courantes égalisent une distance ou une surface ; elles ne savent pas ce qu'un dessinateur aurait laissé tel quel.</p>
+<p>Kern-Lab pose la question autrement : devant ces deux formes, qu'aurait fait un dessinateur ? La réponse est apprise sur des polices déjà crénées, puis vérifiée sur d'autres.</p>
+</section>
+
+<section id="methode">
+<h2>2. Méthode</h2>
+<h3>2.1. Lire les formes</h3>
+<p>Chaque signe est coupé en 38 bandes horizontales calées sur la police : 8 sous la ligne de base, 16 dans la hauteur d'x, 8 jusqu'à la hauteur des capitales, 6 au-dessus. Dans chaque bande, l'outil relève où s'arrête l'encre à gauche et à droite. Une italique est d'abord redressée, d'après la pente mesurée sur ses fûts.</p>
+<p>Les distances sont comptées en hauteurs d'x, à partir de l'approche de la police. Pour les minuscules, c'est le blanc entre les fûts de deux « n ». Pour les capitales, celui que laissent les capitales droites. Un Thin et un Black se lisent donc de la même façon.</p>
+<p>Le <b>creux</b> <i>c</i> d'une paire est le blanc qu'elle a en trop par rapport à cette approche, en moyenne sur les bandes où les deux signes se font face. Il est nul entre deux n, grand entre T et o.</p>
+<h3>2.2. Juger une paire</h3>
+<p>Une paire est décrite par 164 mesures de forme, son creux et trois habitudes de dessinateur : la part des paires qu'il crène, l'ampleur de ses valeurs, la part du creux qu'il reprend. Trois forêts de 500 arbres lisent ces 168 nombres <i>x</i>. La première estime la valeur directement. La deuxième estime la probabilité <i>p</i> qu'un dessinateur crène la paire, et la troisième de combien. Le crénage <i>k</i> est la moyenne des deux avis :</p>
+<div class="eq"><math display="block"><mi>k</mi><mo>=</mo><mfrac><mrow><mi>s</mi><mo>(</mo><mi>c</mi><mo>)</mo></mrow><mn>2</mn></mfrac><mo>[</mo><msub><mi>f</mi><mn>1</mn></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo><mspace width=".2em"/><msub><mi>f</mi><mn>3</mn></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>]</mo></math>
+<math display="block" style="margin-top:16px"><mi>s</mi><mo>(</mo><mi>c</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>min</mi><mo>(</mo><mn>1</mn><mo>,</mo><mspace width=".3em"/><mi>max</mi><mo>(</mo><mi>c</mi><mo>,</mo><mspace width=".3em"/><mn>0,15</mn><mo>)</mo><mo>)</mo></mrow><mn>0,15</mn></mfrac></math></div>
+<p>Le facteur <i>s</i> fait répondre le modèle en parts du creux dès que celui-ci dépasse 0,15 hauteur d'x. Sans lui, un arbre de décision ne dépasserait jamais les valeurs rencontrées à l'entraînement, et les crénages profonds seraient plafonnés. Il vaut 1 quand les deux signes ne se font face dans aucune bande.</p>
+<h3>2.3. Du jugement au fichier</h3>
+<ol class="et">
+<li><b>Mise au propre.</b> Les signes de même flanc partagent leur valeur, une lettre accentuée suit sa lettre nue, rien n'est posé sous 12 millièmes, le reste est arrondi à 5.</li>
+<li><b>Blanc minimum.</b> Aucun rapprochement ne laisse moins de 10 à 20 millièmes entre deux encres, mesurés en deux dimensions.</li>
+<li><b>Garde-fous du studio.</b> Deux contrôles desserrent les paires trop proches, surtout autour des apostrophes.</li>
+<li><b>Collisions.</b> Une quatrième forêt dit quelles encres qui se touchent doivent être écartées, comme « f) », et lesquelles se fondent exprès, comme « fl ».</li>
+<li><b>Anciens écarts.</b> Si la police tenait déjà deux encres à distance, elles ne sont pas rapprochées sous le blanc minimum.</li>
+<li><b>Écriture et relecture.</b> Le crénage est écrit dans une seule table, puis relu. Si le fichier ne contient pas exactement ce qui était prévu, l'original est remis en place.</li>
+</ol>
+</section>
+
+<section id="donnees">
+<h2>3. Données</h2>
+<p>Les polices d'entraînement viennent de Fontsource, qui distribue des familles libres. Le crénage de chaque dessinateur est lu en composant les paires avec HarfBuzz, comme le ferait un logiciel de mise en page. Les familles presque sans crénage sont écartées.</p>
+<div class="tab"><p><b>Tableau 1.</b> Le jeu de données.</p><div class="def"><table class="g"><tbody>
+<tr><th scope="row">Familles téléchargées<td>207
+<tr><th scope="row">Familles gardées<td>{{familles|0}}, soit au moins 1,5 % de paires de lettres crénées
+<tr><th scope="row">Polices<td>{{polices|0}} : 580 latines, 128 cyrilliques, dont 119 italiques
+<tr><th scope="row">Paires mesurées<td>8,0 millions, dont 1,4 million crénées par leur dessinateur
+<tr><th scope="row">Exemples retenus<td>{{paires|0}} : toutes les paires crénées, une paire non crénée sur quatre
+</tbody></table></div></div>
+<p>Chaque police pèse autant qu'une autre. Un zéro n'est pas toujours un choix : beaucoup de dessinateurs n'ont rien posé entre une minuscule et une capitale, faute d'y avoir regardé. Les paires sont donc rangées en 16 blocs, et seuls comptent les blocs que le dessinateur a travaillés.</p>
+<p>Aucune police de LaFleurStudio n'a servi à l'entraînement. Le modèle publié ne contient que des arbres de décision, aucune valeur de crénage des familles étudiées.</p>
+</section>
+
+<section id="protocole">
+<h2>4. Protocole</h2>
+<p>Les familles sont réparties en cinq lots. Les familles sœurs, comme Roboto et Roboto Slab, restent ensemble. Cinq fois de suite, un modèle apprend sur quatre lots et juge le cinquième. Toutes les valeurs de la section 5 sont donc des prédictions sur des familles jamais vues.</p>
+<p>L'<b>erreur</b> est l'écart moyen avec le crénage du dessinateur, en millièmes de cadratin. L'<b>accord</b> est la corrélation entre les deux crénages : 1 quand ils varient exactement ensemble, 0 quand ils n'ont aucun rapport.</p>
+<p>Le modèle est jugé dans deux conditions. <b>À l'aveugle</b>, il ne sait rien du dessinateur et suit les habitudes médianes : c'est le réglage par défaut de l'outil. <b>Habitudes connues</b>, il reçoit les trois habitudes de ce dessinateur, calculées sur son crénage.</p>
+<p>Les intervalles à 95 % viennent de {{tirages|0}} rééchantillonnages des {{groupes|0}} groupes de familles. Tirer des familles entières, et non des paires, tient compte du fait que les graisses d'une même famille se ressemblent.</p>
+<p>Trois références servent de comparaison :</p>
+<ul>
+<li><b>FontForge, calibré</b> : son crénage automatique, réglé pour laisser « nn » et « HH » à zéro. C'est ce que ferait un utilisateur soigneux.</li>
+<li><b>FontForge, réglé après coup</b> : pour chaque police, le réglage qui colle le mieux à la réponse. Impossible en pratique, c'est son plafond.</li>
+<li><b>Consensus des lettres</b> : la moyenne de ce que les autres familles ont posé sur la même paire, sans regarder le dessin.</li>
+</ul>
+</section>
+
+<section id="resultats">
+<h2>5. Résultats</h2>
+<h3>5.1. Face aux références</h3>
+<p>À l'aveugle, Kern-Lab réduit l'erreur de {{ecarts.aveugle - rien.moyenne|2a}} millième par rapport à l'absence de crénage. Face au consensus des lettres, le gain est plus petit mais net : {{ecarts.aveugle - consensus.moyenne|2a}}, avec un intervalle à 95 % de {{ecarts.aveugle - consensus.ic.1|2a}} à {{ecarts.aveugle - consensus.ic.0|2a}}. Le consensus a besoin du nom des lettres, Kern-Lab non.</p>
+<figure>@@FIG_ERREUR@@<figcaption><b>Figure 2. Erreur moyenne sur des familles jamais vues.</b> Traits : intervalles à 95 %. L'axe commence à 3,5. Les intervalles se recouvrent parce que certaines familles sont plus difficiles que d'autres pour toutes les méthodes ; les écarts donnés dans le texte sont calculés famille contre famille. FontForge calibré, à {{banc.ff_calibre.erreur|1}}, sort du cadre.</figcaption></figure>
+<div class="tab"><p><b>Tableau 2.</b> Le banc complet. Erreurs en millièmes de cadratin, {{polices|0}} polices.</p>@@TABLEAU_BANC@@<p>Paires crénées : l'erreur sur les seules paires que le dessinateur a crénées. Texte courant : chaque paire pèse selon sa fréquence dans huit langues. Crénées à tort : part des paires laissées à zéro par le dessinateur et crénées quand même. Oubliées : part des paires qu'il a crénées d'au moins 20 millièmes, et laissées à zéro.</p></div>
+<h3>5.2. Valeur contre valeur</h3>
+<p>Kern-Lab est prudent. Là où un dessinateur pose environ −80, il propose {{carte.quartiles.11.2|0}} en médiane. L'écart se creuse avec la profondeur : sur les paires serrées de 120 millièmes ou plus, −139 en moyenne, il propose −60. Il ne reprend presque pas non plus les valeurs positives. L'étape des collisions en rétablit une partie.</p>
+<figure>@@FIG_VALEURS@@<figcaption><b>Figure 3. Dessinateur et Kern-Lab, paire par paire.</b> {{carte.paires|0}} paires crénées, à l'aveugle, avant mise au propre. Gris : densité des paires, échelle compressée. Points rouges : médiane. Traits rouges : la moitié centrale des paires. Tirets : accord parfait. {{carte.dehors|0}} paires sortent du cadre.</figcaption></figure>
+<h3>5.3. Police par police</h3>
+<p>L'erreur baisse dans {{par_police.mieux_que_rien|0}} polices et monte dans {{par_police.pire_que_rien|0}}. Les plus fortes hausses touchent des polices que leur dessinateur a très peu crénées, comme Arimo et Tinos : Kern-Lab, réglé sur l'habitude médiane, y pose plus que lui. Il fait mieux que le consensus des lettres dans {{par_police.mieux_que_consensus|0}} polices.</p>
+<figure>@@FIG_POLICES@@<figcaption><b>Figure 4. Chaque point est une police.</b> Sous les tirets, Kern-Lab rapproche du dessinateur. Au-dessus, en rouge, il en éloigne.</figcaption></figure>
+<h3>5.4. Le programme entier</h3>
+<p>Les mesures précédentes portent sur le jugement seul. Le programme complet, lancé sur les fichiers des 130 polices du premier lot, en a créné 126 et refusé 4, dont le crénage n'est pas fait de simples paires. L'erreur passe de 5,70 sans crénage à 4,55, garde-fous compris.</p>
+<div class="figs">@@SPECIMENS@@</div>
+<figcaption style="margin-bottom:0"><b>Figure 5. Le programme entier sur quatre familles jamais vues.</b> Sans crénage, avec celui du dessinateur, avec celui de Kern-Lab. Le crénage d'origine a été effacé avant le calcul, et rien n'a été retouché. Ce sont les quatre exemples déjà publiés avec la version Python ; ils n'ont pas été choisis pour cette page.</figcaption>
+</section>
+
+<section id="controles">
+<h2>6. Contrôles</h2>
+<h3>6.1. Des capitales déplacées</h3>
+<p>Un bon crénage ne dépend que de l'écart à l'approche. On a donc écarté ou resserré toutes les capitales de 130 polices, sans toucher au dessin : la bonne réponse ne change pas. La version précédente du modèle échouait. L'actuelle rend le même crénage dans les trois cas.</p>
+<div class="tab"><p><b>Tableau 3.</b> Erreur après déplacement des capitales.</p><div class="def"><table><thead><tr><th><th>Telles quelles<th>Écartées<th>Resserrées</tr></thead><tbody>
+<tr><th scope="row">Aucun crénage<td>6,03<td>6,03<td>6,03
+<tr><th scope="row">Modèle précédent<td>4,76<td>14,64<td>5,12
+<tr class="n"><th scope="row">Modèle actuel<td>4,74<td>4,74<td>4,74
+</tbody></table></div></div>
+<h3>6.2. Ce que chaque choix apporte</h3>
+<p>Le modèle a été choisi sur 124 polices mises de côté, avant l'entraînement définitif. Connaître les habitudes du dessinateur apporte le plus. Ajouter le nom des lettres n'apporte rien : l'outil reste donc aveugle aux noms.</p>
+<div class="tab"><p><b>Tableau 4.</b> Essais de conception. Sans crénage, l'erreur sur ces polices était de 7,16.</p><div class="def"><table><thead><tr><th>Essai<th>Accord<th>Erreur</tr></thead><tbody>
+<tr><th scope="row">A. Une forêt, tous les zéros comptés comme des choix<td>0,620<td>6,00
+<tr><th scope="row">B. A, sur les seuls blocs travaillés<td>0,641<td>6,00
+<tr><th scope="row">C. B, avec deux habitudes du dessinateur<td>0,748<td>5,06
+<tr><th scope="row">D. Deux questions : faut-il créner, puis de combien<td>0,754<td>4,91
+<tr class="n"><th scope="row">E. C et D ensemble, retenu<td>0,758<td>4,90
+<tr><th scope="row">C, avec le nom des lettres<td>0,754<td>4,98
+<tr><th scope="row">C, avec un réseau de neurones au lieu de la forêt<td>0,724<td>5,20
+<tr><th scope="row">E, avec le réseau en plus<td>0,759<td>4,87
+</tbody></table></div><p>Essais antérieurs à la mesure du creux et à la lecture séparée des capitales. Leurs valeurs ne se comparent pas à celles du tableau 2.</p></div>
+<h3>6.3. Savoir quand se méfier</h3>
+<p>L'outil prend neuf mesures de chaque police : proportions, graisse, contraste, pente, empattement, approches. Quand l'une sort de ce qu'il a rencontré à l'entraînement, il le signale.</p>
+<div class="tab"><p><b>Tableau 5.</b> L'alarme, éprouvée sur des polices jamais vues.</p><div class="def"><table><thead><tr><th>Mesures hors des bornes<th>Polices<th>Erreur<th>Part de l'erreur sans crénage</tr></thead><tbody>
+<tr><th scope="row">Aucune<td>665<td>4,52<td>80 %
+<tr><th scope="row">Une au moins<td>43<td>5,89<td>94 %
+<tr><th scope="row">Deux au moins<td>12<td>7,38<td>100 %
+</tbody></table></div><p>Avec deux mesures hors des bornes, Kern-Lab n'apporte plus rien en moyenne.</p></div>
+</section>
+
+<section id="limites">
+<h2>7. Limites</h2>
+<ul>
+<li><b>L'accord avec un dessinateur n'est pas la qualité.</b> Deux bons dessinateurs ne crènent pas pareil. Aucun panel de typographes n'a jugé les résultats.</li>
+<li><b>Les crénages profonds restent trop courts.</b> Un titrage demande souvent de pousser les réglages.</li>
+<li><b>Des paires sont oubliées.</b> À l'aveugle, {{banc.aveugle.oubliees|0%}} des paires crénées d'au moins 20 millièmes sont laissées à zéro.</li>
+<li><b>Une police déjà bien crénée peut y perdre.</b> Il faut comparer avant de remplacer.</li>
+<li><b>Seuls le latin et le cyrillique ont été appris.</b> Les manuscrites, pochoirs et dessins modulaires passent dans l'outil, mais la qualité n'y a pas été mesurée.</li>
+<li><b>L'alarme ne voit pas tout.</b> Une police peut tenir dans les neuf bornes et ne ressembler à rien de connu. Une gothique brisée du studio est dans ce cas.</li>
+<li><b>Certains fichiers sont refusés</b> : polices variables, à chasse fixe, écritures liées, WOFF, anciennes tables <code>kern</code>. L'outil donne la raison et ne les modifie pas.</li>
+</ul>
+<p>Le résultat se regarde avant d'être livré.</p>
+</section>
+
+<section id="logiciel">
+<h2>8. Le logiciel</h2>
+<p>Kern-Lab existe sous deux formes, avec le même code de calcul et le même modèle. Sans retouche, elles donnent les mêmes valeurs.</p>
+<div class="tab"><p><b>Tableau 6.</b> Les deux versions.</p><div class="def"><table class="g"><thead><tr><th><th>Application<th>Pure Version</tr></thead><tbody>
+<tr><th scope="row">Pour qui<td>Dessinateurs<td>Utilisateurs avancés et agents IA
+<tr><th scope="row">Où<td>Navigateur, ordinateur et téléphone<td>Python, dans un terminal
+<tr><th scope="row">Installation<td>Aucune, ou en appli<td>Quatre commandes
+<tr><th scope="row">Hors ligne<td>Oui, après une première visite<td>Oui
+<tr><th scope="row">Vitesse<td>Environ 40 s pour 320 signes<td>Environ quatre fois plus vite
+<tr><th scope="row">Vos polices<td>Ne quittent pas l'appareil<td>Ne quittent pas l'appareil
+</tbody></table></div></div>
+<figure><img class="cap" src="application.webp" width="2040" height="1275" loading="lazy" alt="L'application : le mot LYCHEE, la valeur de la paire LY à moins 170, et la liste des paires à vérifier"><figcaption><b>Figure 6. L'application.</b> Relecture d'Overshoot Gale après calcul : la paire, sa valeur, les autres graisses de la famille et les paires à vérifier.</figcaption></figure>
+<div class="tab"><p><b>Tableau 7.</b> Les modes de l'application. Leurs noms viennent de la cuisine.</p><div class="def"><table class="g"><tbody>
+<tr><th scope="row" class="n2">Batch Cooking<td>Crène jusqu'à 150 polices, avec ou sans relecture
+<tr><th scope="row" class="n2">Recipe<td>Règle l'outil, avec un aperçu en direct
+<tr><th scope="row" class="n2">Chef<td>Montre où regarder et laisse poser les valeurs à la main
+<tr><th scope="row" class="n2">Blind Tasting<td>Déduit un réglage de douze comparaisons à l'aveugle
+<tr><th scope="row" class="n2">Food Critic<td>Note le crénage que porte déjà une police
+<tr><th scope="row" class="n2">Health Inspection<td>Inspecte le dessin lettre par lettre et produit un rapport
+</tbody></table></div></div>
+<h3>Installer la Pure Version</h3>
+<div class="cop"><pre>git clone --depth 1 --filter=blob:none --sparse https://github.com/Jonlekern/Fonts.git
+cd Fonts
+git sparse-checkout set outils
+pip install -r outils/kern-lab/requirements.txt
+
+python3 outils/kern-lab/kern_lab.py --vers essai/ ma-police.otf</pre><button type="button" data-cop>Copier les commandes</button></div>
+<p>L'option <code>--vers</code> écrit une copie. Sans elle, le fichier est modifié sur place.</p>
+</section>
+
+<section id="refaire">
+<h2>9. Refaire les mesures</h2>
+<p>Le code d'entraînement, la liste des familles et le banc d'essai sont publics. Les polices ne sont pas redistribuées : un script les reprend à la source. Il faut compter 3 Go de disque et quelques heures sur quatre cœurs.</p>
+<div class="cop"><pre>cd outils/kern-lab
+bash    entrainement/telecharge.sh TRAVAIL
+python3 entrainement/maitres.py TRAVAIL
+python3 entrainement/frequences.py TRAVAIL
+python3 entrainement/entraine.py exemples TRAVAIL
+python3 entrainement/entraine.py epreuve TRAVAIL
+python3 entrainement/banc.py fontforge TRAVAIL
+python3 entrainement/banc.py juge TRAVAIL</pre><button type="button" data-cop>Copier les commandes</button></div>
+<p>Les figures 2 à 4, leurs intervalles et le tableau 2 sont recalculés par <a href="https://github.com/Jonlekern/Fonts/tree/main/kern-lab/release/source">le code de cette page</a>. Empreinte SHA-256 du modèle publié :</p>
+<p><code>@@EMPREINTE@@</code></p>
+</section>
+
+<section id="citer">
+<h2>10. Licence et citation</h2>
+<p>Kern-Lab est gratuit pour tout usage, y compris commercial. Une seule condition : le créditer dans le projet qui s'en sert. Une police crénée avec Kern-Lab reste à son auteur.</p>
+<div class="cop"><pre>Crénage : Kern Lab, Jonathan Kern, LaFleurStudio — https://github.com/Jonlekern/Fonts</pre><button type="button" data-cop>Copier le crédit</button></div>
+<p>Dans une publication :</p>
+<div class="cop"><pre>@software{kern_lab_2027,
+  author    = {Kern, Jonathan},
+  title     = {Kern-Lab : un crénage calculé d'après le dessin des lettres},
+  version   = {1.0},
+  year      = {2027},
+  publisher = {LaFleurStudio},
+  url       = {https://jonlekern.github.io/Fonts/kern-lab/release/}
+}</pre><button type="button" data-cop>Copier la référence</button></div>
+<p>Texte complet : <a href="https://github.com/Jonlekern/Fonts/blob/main/outils/kern-lab/LICENCE.txt">licence de Kern-Lab</a>, <a href="../LICENCES.txt">licences des composants de l'application</a>.</p>
+</section>
+
+<section id="references">
+<h2>Références</h2>
+<p>Travaux dont Kern-Lab reprend une idée. Aucun code n'en a été copié.</p>
+<ul>
+<li><b>HT Letterspacer</b>, Huerta Tipográfica. Mesurer le blanc le long de lignes horizontales et plafonner les creux profonds.</li>
+<li><b>BubbleKern</b>, Toshi Omagari. Entourer chaque lettre d'une zone et faire se toucher les zones.</li>
+<li><b>Kern On</b>, Tim Ahrens. Partir des choix du dessinateur et les étendre au reste de la police.</li>
+<li><b>iKern</b>, Igino Marini. Calculer les approches et le crénage par un modèle.</li>
+</ul>
+<p>Outils et données :</p>
+<ul>
+<li><b>LightGBM</b>. G. Ke et al., « LightGBM: A Highly Efficient Gradient Boosting Decision Tree », NeurIPS, 2017.</li>
+<li><b>fontTools</b>, <b>HarfBuzz</b>, <b>NumPy</b> et <b>FontForge</b>.</li>
+<li><b>Pyodide</b>, qui fait tourner le calcul Python dans le navigateur.</li>
+<li><b>Fontsource</b>, et les dessinateurs des {{familles|0}} familles étudiées.</li>
+</ul>
+</section>
+
+<section id="versions" style="margin-bottom:0">
+<h2>Versions</h2>
+<div class="tab" style="margin:0"><div class="def"><table class="g"><thead><tr><th>Date<th>Changement<th style="text-align:right">Erreur à l'aveugle</tr></thead><tbody>
+<tr class="n"><th scope="row">2 janvier 2027<td>Version 1.0. Application et Pure Version, cette page<td style="text-align:right">{{banc.aveugle.erreur|2}}
+<tr><th scope="row">1er janvier 2027<td>Capitales lues sur leur propre approche, alarme, blanc minimum<td style="text-align:right">4,84
+<tr><th scope="row">31 décembre 2026<td>Crénages profonds, styles<td style="text-align:right">4,88
+<tr><th scope="row">30 décembre 2026<td>Première publication<td style="text-align:right">4,90
+</tbody></table></div></div>
+</section>
+</main>
+</div>
+</div>
+<footer><div class="w"><span>Kern-Lab, LaFleurStudio</span><a href="../">Ouvrir l'outil</a><a href="https://github.com/Jonlekern/Fonts/tree/main/outils/kern-lab">Code source</a><a href="../../">Toutes les polices</a></div></footer>
+<div id="bul" hidden></div>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

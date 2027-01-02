@@ -73,6 +73,8 @@ Un outil du studio, gratuit : il crène une police d'après le dessin de ses sig
 
 **Kern-Lab, la page.** La même cuisine dans le navigateur, sur ordi et sur téléphone, même sans réseau : **[jonlekern.github.io/Fonts/kern-lab](https://jonlekern.github.io/Fonts/kern-lab/)**. Les polices ne quittent pas l'appareil. Tout est dans [kern-lab/](kern-lab/).
 
+**La page de release.** Méthode, données, mesures, limites, citation : **[jonlekern.github.io/Fonts/kern-lab/release](https://jonlekern.github.io/Fonts/kern-lab/release/)**.
+
 ## Organisation
 
 ```
