@@ -104,6 +104,7 @@ footer{max-width:1600px;margin:0 auto;padding:0 24px 34px;font-size:13px;color:v
 .gh:disabled{color:var(--mu);border-color:#33312e;cursor:default}
 .tri button:disabled{opacity:.4;cursor:default}
 @media(max-width:760px){.app[data-m=sante] aside{display:none}.poids{flex:1 1 100%}.poids select{font-size:16px}.tri{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;margin:0 -14px;padding:0 14px}#vitre{height:min(48vh,400px)}.loupe{margin:10px 0}.tete small{overflow-wrap:anywhere}.defais button{padding:5px 9px}}
+.coche{padding:0;display:flex;gap:12px;align-items:center;min-height:44px;width:100%}.coche small{display:block}.coche i{flex:none;width:42px;height:24px;border-radius:12px;background:#3a3836;position:relative}.coche i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--ink)}.coche[aria-checked=true] i{background:var(--r)}.coche[aria-checked=true] i::after{left:21px}
 </style>
 </head>
 <body>
@@ -184,12 +185,12 @@ postMessage({ debout: true });
 </script>
 <!--PAQUETS-->
 <script>
-const PAQUETS = {"moteur": ["moteur-32ce85300f.bin", 12194150], "outil": ["outil-b03b943a8a.bin", 1463513]};
+const PAQUETS = {"moteur": ["moteur-32ce85300f.bin", 12194150], "outil": ["outil-66f81a3c93.bin", 1463830]};
 "use strict";
 // Health Inspection, le contrôle sanitaire : les lettres une par une à la loupe, des cercles sur les défauts,
 // et un fichier pour celui qui corrige. Chargé avant appli.js, dont il se sert : rien ne s'y exécute au chargement.
 const SORTES = [["tout", "All", "Tout"], ["cap", "Caps", "Majuscules"], ["bas", "Lowercase", "Minuscules"], ["accent", "Accents", "Lettres accentuées"], ["chiffre", "Figures", "Chiffres"], ["special", "Specials", "Ponctuation, symboles"], ["autre", "Alternates", "Ligatures, variantes"], ["cercle", "Marked", "Déjà annotées"]];
-const V = { nom: null, sorte: "tout", famille: false, sel: -1, d: 120, z: 1, c: null, notes: null, perdu: false, passe: [], geste: null, menu: false, outil: "rond", g: 12, st: -1 };
+const V = { nom: null, sorte: "tout", famille: false, sel: -1, d: 120, z: 1, c: null, notes: null, perdu: false, passe: [], geste: null, menu: false, outil: "rond", g: 12, st: -1, seules: null };
 // Au téléphone, la lettre prend tout l'écran : les filtres et l'export passent derrière Menu.
 const TEL = matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) < 600; // la vitre
 // Le curseur règle la taille du cercle ou l'épaisseur du feutre, selon l'outil pris.
@@ -259,9 +260,10 @@ async function sante() {
 }
 function cotePlat() {
   const L = P.filter((p) => p.etal).flatMap((p) => entoures(p).map((s) => ({ p, s, n: cercles(p, s.nom).length + traits(p, s.nom).length }))), a = compte(), b = compte("traits"), n = a + b;
-  $("#side").innerHTML = `<div class="p stack"><div><h3>The report</h3><small>${n ? `${[a && des(a, "cercle"), b && des(b, "trait")].filter(Boolean).join(" et ")} en tout, sur les polices du comptoir` : "Touche un défaut : un cercle se pose dessus."}</small></div>${n ? `<div class="pv">${L.slice(0, 60).map((x) => `<button data-va="${x.p.id} ${h(x.s.nom)}"><span>${h(x.s.texte || x.s.nom)}<small>${h(titre(x.p))}</small></span><b class="num">${x.n}</b></button>`).join("")}</div>` : ""}<button class="go" data-pdf ${n ? "" : "disabled"}>For the designer, PDF</button><button class="gh" data-ia ${n ? "" : "disabled"}>For an AI, zip</button><small>Le PDF montre chaque lettre avec ses cercles et ses traits, et chaque défaut en gros. Le zip y ajoute les points exacts du tracé et les polices, pour qu'une IA puisse corriger.</small></div>
+  $("#side").innerHTML = `<div class="p stack"><div><h3>The report</h3><small>${n ? `${[a && des(a, "cercle"), b && des(b, "trait")].filter(Boolean).join(" et ")} en tout, sur les polices du comptoir` : "Touche un défaut : un cercle se pose dessus."}</small></div>${n ? `<div class="pv">${L.slice(0, 60).map((x) => `<button data-va="${x.p.id} ${h(x.s.nom)}"><span>${h(x.s.texte || x.s.nom)}<small>${h(titre(x.p))}</small></span><b class="num">${x.n}</b></button>`).join("")}</div>` : ""}<button class="go" data-pdf ${n ? "" : "disabled"}>For the designer, PDF</button><button class="gh" data-ia ${n ? "" : "disabled"}>For an AI, zip</button><button class="coche" role="switch" data-seules aria-checked="${seules()}"><i></i><span>Marked letters only<small>Le zip ne donne que les lettres annotées, pas toute la police</small></span></button><small>Le PDF ne montre que les lettres annotées, avec chaque défaut en gros. Le zip y ajoute les points exacts du tracé et ${seules() ? "un extrait de la police" : "la police entière"}, pour qu'une IA puisse corriger.</small></div>
   <div class="p"><h3>How to inspect</h3><small style="margin-top:4px">Glisse à gauche ou à droite pour changer de lettre. Touche un défaut pour l'entourer. Attrape un cercle par son bord pour le déplacer.</small><small style="margin-top:8px">Prends Blue pen pour dessiner en bleu sur la lettre. Pour changer de lettre, prends alors les flèches.</small><small style="margin-top:8px">Undo annule ton dernier geste. Remove enlève le cercle ou le trait choisi : touche-le pour le choisir.</small><small style="margin-top:8px">${TEL ? "Pince pour voir de plus près. Une fois grossi, glisser promène la lettre : touche la pastille pour revenir à la taille d'origine." : "Prends + et −, ou la molette, pour voir de plus près. Une fois grossi, glisser promène la lettre : pour changer, prends les flèches."}</small><small style="margin-top:8px">${V.perdu ? "Ce navigateur ne garde rien : exporte avant de fermer la page." : "Tout reste gardé sur cet appareil."}</small></div>`;
 }
+const seules = () => V.seules ??= garde.lis("sante-seules") === true;
 const compteur = () => { cotePlat(); $("[data-sorte=cercle]").disabled = V.sorte !== "cercle" && vides("cercle"); };
 const compte = (quoi = "ronds") => P.reduce((n, p) => n + Object.values(carnet(quoi)[cle(p)] || {}).reduce((m, l) => m + l.length, 0), 0);
 
@@ -415,6 +417,7 @@ const INSPECTE = {
   },
   outil: (v) => { V.outil = v; V.sel = V.st = -1; V.geste = null; for (const b of $$("[data-outil]")) b.setAttribute("aria-pressed", b.dataset.outil === v); tire(); },
   efface: () => { change((l) => l.splice(V.outil === "trait" ? V.st : V.sel, 1)); V.sel = V.st = -1; compteur(); tire(); },
+  seules: () => { V.seules = !seules(); garde.ecris("sante-seules", V.seules); cotePlat(); $("[data-seules]").focus({ preventScroll: true }); },
   pdf: async () => { toast("Je rédige le rapport."); const d = await dossier(); donne(`${nomRapport(d)}.pdf`, await enPdf(d.flatMap(feuilles)), "application/pdf"); },
   ia: async () => { toast("Je rédige le rapport."); const d = await dossier(); donne(`${nomRapport(d)}.zip`, await pourIA(d)); },
 };
@@ -534,9 +537,10 @@ async function enPdf(pages) {
 }
 async function pourIA(d) {
   const te = new TextEncoder(), l = [], propre = (s) => s.replace(/[^\p{L}\p{N}._-]+/gu, "-"), json = { outil: "Kern-Lab, Health Inspection", polices: [] };
-  let md = `# Health Inspection\n\nDes défauts de dessin, entourés à la main dans des polices. À corriger dans les fichiers du dossier \`polices\`.\n\n## Comment lire\n\n- Les mesures sont dans les unités de la police, x vers la droite, y vers le haut, depuis l'origine du glyphe sur la ligne de base.\n- Chaque cercle a un centre, un diamètre, parfois une note, et les points du tracé qu'il entoure. Aucun point : le défaut est sur un trait entre deux points, ou c'est un vide.\n- Les traits bleus sont dessinés à main levée : ils montrent ce que la forme devrait faire. Suis l'intention, pas le tremblement du doigt.\n- \`inspection.json\` donne la même chose, avec tous les points, ceux des traits bleus compris. \`images\` montre chaque lettre avec ses cercles, et chaque défaut en gros.\n\n## Comment corriger\n\n- Ne touche qu'à ce qui est entouré ou redessiné en bleu. Le reste du dessin, la chasse, le crénage et les noms ne bougent pas.\n- Si la lettre est composée, corrige la pièce fautive : la correction servira à toutes les lettres qui l'utilisent.\n- Regarde l'image avant de corriger, et redessine la lettre après pour comparer.\n- Si un cercle ne montre aucun défaut évident et n'a pas de note, demande au lieu d'inventer.\n- Enregistre dans un nouveau fichier, et dis ce que tu as changé, lettre par lettre.\n`;
+  let md = `# Health Inspection\n\nDes défauts de dessin, entourés à la main dans des polices. À corriger dans les fichiers du dossier \`polices\`.\n\n## Comment lire\n\n- Les mesures sont dans les unités de la police, x vers la droite, y vers le haut, depuis l'origine du glyphe sur la ligne de base.\n- Chaque cercle a un centre, un diamètre, parfois une note, et les points du tracé qu'il entoure. Aucun point : le défaut est sur un trait entre deux points, ou c'est un vide.\n- Les traits bleus sont dessinés à main levée : ils montrent ce que la forme devrait faire. Suis l'intention, pas le tremblement du doigt.\n- \`inspection.json\` donne la même chose, avec tous les points, ceux des traits bleus compris. \`images\` montre chaque lettre avec ses cercles, et chaque défaut en gros.\n\n## Comment corriger\n\n- Ne touche qu'à ce qui est entouré ou redessiné en bleu. Le reste du dessin, la chasse, le crénage et les noms ne bougent pas.\n- Si la lettre est composée, corrige la pièce fautive : la correction servira à toutes les lettres qui l'utilisent.\n- Regarde l'image avant de corriger, et redessine la lettre après pour comparer.\n- Si un cercle ne montre aucun défaut évident et n'a pas de note, demande au lieu d'inventer.\n- Enregistre dans un nouveau fichier, et dis ce que tu as changé, lettre par lettre.\n${seules() ? "- Chaque police est un extrait : seulement les lettres annotées et leurs pièces, sans crénage. Garde les noms des glyphes, les lettres corrigées retourneront dans la police entière.\n" : ""}`;
   for (const x of d) {
-    const fichier = `polices/${x.p.nom.replaceAll("/", "_")}`, signes = []; l.push([fichier, x.p.octets]); md += `\n## ${titre(x.p)}\n\nFichier : \`${fichier}\`, ${x.r.unites_par_em} unités par em.\n`;
+    const nom = x.p.nom.replaceAll("/", "_"), fichier = `polices/${seules() ? nom.replace(/(\.\w+)?$/, "-extrait$1") : nom}`, signes = [];
+    l.push([fichier, seules() ? (await demande("extrait", [x.p.octets, Object.keys(x.r.signes)], { rang: 0 })).octets : x.p.octets]); md += `\n## ${titre(x.p)}\n\nFichier : \`${fichier}\`, ${x.r.unites_par_em} unités par em.\n`;
     for (const f of feuilles(x)) {
       const k = plumeImage(2); f.dessine(k); const b = await new Promise((ok) => k.g.canvas.toBlob(ok, "image/png")), s = x.r.signes[f.nom];
       const image = `images/${propre(x.p.nom.replace(/\.\w+$/, ""))}/${propre(f.nom)}-${x.p.etal.findIndex((y) => y.nom === f.nom)}${f.n ? `-${f.n + 1}` : ""}.png`; l.push([image, new Uint8Array(await b.arrayBuffer())]);
@@ -544,7 +548,7 @@ async function pourIA(d) {
       signes.push({ glyphe: f.nom, ...s, images: [image] });
       md += `\n### ${f.nom}${s.texte ? ` (${s.texte}, ${s.code})` : ""}\n\nImage : \`${image}\`${s.pieces.length ? `. Composée de ${s.pieces.join(", ")}` : ""}\n\n${s.cercles.map((c, i) => `${i + 1}. Centre ${c.centre.join(", ")}, diamètre ${c.diametre}. ${c.note ? `Note : ${c.note.replace(/\s+/g, " ")}` : "Sans note"}. ${c.points.length ? `Points : ${c.points.slice(0, 12).map((q) => `(${q.en.join(", ")})`).join(" ")}${c.points.length > 12 ? `, et ${c.points.length - 12} autres` : ""}` : "Aucun point dedans"}.`).join("\n")}${s.traits.length ? `${s.cercles.length ? "\n\n" : ""}${s.traits.map((q, i) => `- Trait bleu ${lettre(i)}. ${q.note ? `Note : ${q.note.replace(/\s+/g, " ")}` : "Sans note"}. Épaisseur ${q.epaisseur}, de (${q.points[0].join(", ")}) à (${q.points.at(-1).join(", ")}), ${q.points.length} points dans le JSON.`).join("\n")}` : ""}\n`;
     }
-    json.polices.push({ police: titre(x.p), fichier, unites_par_em: x.r.unites_par_em, signes });
+    json.polices.push({ police: titre(x.p), fichier, extrait: seules(), unites_par_em: x.r.unites_par_em, signes });
   }
   l.unshift(["Inspection.md", te.encode(md)], ["inspection.json", te.encode(JSON.stringify(json, null, 1))]);
   return zip(l);

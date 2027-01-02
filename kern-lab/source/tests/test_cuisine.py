@@ -13,6 +13,7 @@ import sys
 import numpy as np
 import pytest
 from fontTools import subset
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -369,6 +370,30 @@ def test_le_rapport_sur_une_police_cff(pilatus):
     fiche = cuisine.rapport(pilatus, {"A": [dict(x=0, y=0, d=5000, note="")]})["signes"]["A"]
     assert fiche["pieces"] == [] and len(fiche["cercles"][0]["points"]) > 5
     assert {"en", "sorte", "contour"} == set(fiche["cercles"][0]["points"][0])
+
+
+@pytest.mark.parametrize("fonte", ["pilatus", "truetype"])
+def test_l_extrait_ne_garde_que_les_lettres_demandees(fonte, request):
+    """Envoyer ses défauts sans envoyer toute sa police. Ce qui part ne bouge pas d'un point."""
+    octets = request.getfixturevalue(fonte)
+    avant, apres = TTFont(io.BytesIO(octets)), TTFont(io.BytesIO(cuisine.extrait(octets, ["A", "V"])[0]))
+    # une police en couleur garde aussi les couches de ses lettres : A.aplat, A.trait
+    assert {n.split(".")[0] for n in apres.getGlyphOrder()} == {"", "A", "V"} and len(apres.getGlyphOrder()) <= 7
+    assert apres["head"].unitsPerEm == avant["head"].unitsPerEm and set(apres.getBestCmap()) == {ord("A"), ord("V")}
+    assert not {"GPOS", "GSUB", "kern"} & set(apres.keys())
+    for nom in "AV":
+        a, b = DecomposingRecordingPen(avant.getGlyphSet()), DecomposingRecordingPen(apres.getGlyphSet())
+        avant.getGlyphSet()[nom].draw(a), apres.getGlyphSet()[nom].draw(b)
+        assert a.value == b.value and avant["hmtx"][nom] == apres["hmtx"][nom]
+
+
+def test_l_extrait_garde_les_pieces_d_une_lettre_accentuee(truetype):
+    """Le défaut du « é » est peut-être dans le « e » : il faut pouvoir le corriger là."""
+    police = TTFont(io.BytesIO(truetype))
+    cmap, glyf = police.getBestCmap(), police["glyf"]
+    nom = next(cmap[ord(c)] for c in "éàèÉçñ" if ord(c) in cmap and glyf[cmap[ord(c)]].isComposite())
+    extrait = TTFont(io.BytesIO(cuisine.extrait(truetype, [nom])[0]))
+    assert extrait["glyf"][nom].isComposite() and set(glyf[nom].getComponentNames(glyf)) <= set(extrait.getGlyphOrder())
 
 
 # --- tout passe en JSON ----------------------------------------------------

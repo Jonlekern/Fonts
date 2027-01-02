@@ -33,7 +33,7 @@ Le bouton *Test with Overshoot* pose cinq graisses d'Overshoot et les crène. Ce
 On glisse d'une lettre à l'autre, on touche un défaut pour l'entourer, un curseur règle la taille du cercle. Le feutre bleu (*Blue pen*) dessine par-dessus, pour montrer la bonne forme ; le même curseur règle son épaisseur. *Undo* annule le dernier geste, *Remove* enlève ce qu'on a choisi. Au téléphone, la lettre prend tout l'écran : les filtres et l'export sont derrière *Menu*. On peut ne passer en revue qu'une graisse, ou que les majuscules, les minuscules, les accents, les chiffres, les signes spéciaux ou les variantes. Chaque cercle et chaque trait peut porter une note.
 
 - **For the designer** donne un PDF : une feuille par lettre, avec ses cercles et ses traits bleus, chaque défaut en gros et les notes.
-- **For an AI** donne un zip : les mêmes feuilles en images, les points exacts du tracé dans chaque cercle, les traits bleus, des consignes de correction, et les polices concernées.
+- **For an AI** donne un zip : les mêmes feuilles en images, les points exacts du tracé dans chaque cercle, les traits bleus, des consignes de correction, et les polices concernées. Avec *Marked letters only*, les polices du zip ne contiennent que les lettres annotées et leurs pièces : les lettres corrigées sont à remettre ensuite dans la police entière.
 
 L'outil ne cherche pas les défauts tout seul et ne corrige rien : c'est l'œil de celui qui regarde. Les annotations restent gardées dans le navigateur, sur l'appareil.
 

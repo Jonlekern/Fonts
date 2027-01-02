@@ -583,3 +583,19 @@ def rapport(octets, cercles, traits=None):
             ))
         signes[nom] = fiche
     return dict(unites_par_em=police["head"].unitsPerEm, signes=signes)
+
+
+def extrait(octets, noms):
+    """La police réduite à ces glyphes et à leurs pièces, pour montrer un défaut
+    sans donner toute la police. Les dessins, les chasses et les noms ne bougent pas."""
+    from fontTools import subset  # long à charger, et rarement utile
+    police = _ouvre(octets)
+    choix = subset.Options()
+    choix.set(glyph_names=True, notdef_outline=True, name_IDs=["*"], name_languages=["*"], layout_features=[], hinting=True, recalc_timestamp=False)
+    choix.drop_tables += ["GPOS", "GSUB", "GDEF", "kern"]
+    coupe = subset.Subsetter(choix)
+    coupe.populate(glyphs=noms)
+    coupe.subset(police)
+    sortie = io.BytesIO()
+    police.save(sortie)
+    return sortie.getvalue(), dict(glyphes=police.getGlyphOrder())
