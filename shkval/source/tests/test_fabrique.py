@@ -4,6 +4,7 @@ import pytest
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import RecordingPen
 from mesures import GRAISSES, NOMS, police
+from crenage import kern
 from pieces import glyphe, transforme, egaux
 
 SORTIE = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..', 'fonts'))
@@ -56,15 +57,6 @@ def test_contenu(g, n, it):
     p = RecordingPen(); gs['.notdef'].draw(p); assert p.value
     assert f['hmtx']['multiply'][0] == f['hmtx']['plus'][0] == f['hmtx']['less'][0] == f['hmtx']['greater'][0]
     assert len(f['STAT'].table.AxisValueArray.AxisValue) == 2
-
-
-def kern(f, L, R):
-    for st in f['GPOS'].table.LookupList.Lookup[0].SubTable:
-        if L not in st.Coverage.glyphs:
-            continue
-        v = st.Class1Record[st.ClassDef1.classDefs.get(L, 0)].Class2Record[st.ClassDef2.classDefs.get(R, 0)].Value1
-        return getattr(v, 'XAdvance', 0) if v else 0
-    return 0
 
 
 def test_crenage():

@@ -41,6 +41,7 @@ L'échelle du vent, en russe.
 - `SHKVAL.zip` : les 18 fichiers (OTF) + la licence
 - `LICENCE.txt` : la licence
 - `source/` : les scripts qui construisent le russe et fabriquent les fichiers (`python3 source/build_all.py`, à partir des fichiers d'Overshoot)
+- `source/reporter.py` : reporte une correction d'Overshoot dans ШКВАЛ en gardant le crénage et les espaces (version 1.004 : les joints de К, Ж, к, ж, е, ё, у et des signes latins)
 
 ## Licence
 

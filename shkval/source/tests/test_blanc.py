@@ -7,6 +7,7 @@ import pytest
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import RecordingPen
 from mesures import GRAISSES, NOMS
+from crenage import kern
 
 SORTIE = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..', 'fonts', 'otf'))
 PAIRES = ['ст', 'ет', 'то', 'от', 'те', 'тс', 'тб', 'тэ', 'ну', 'пу', 'му', 'ду', 'лу', 'цу', 'ша', 'ня',
@@ -48,15 +49,6 @@ def profil(fichier, nom):
         if xs:
             out[y] = (min(xs), max(xs))
     return out
-
-
-def kern(f, L, R):
-    for st in f['GPOS'].table.LookupList.Lookup[0].SubTable:
-        if L not in st.Coverage.glyphs:
-            continue
-        v = st.Class1Record[st.ClassDef1.classDefs.get(L, 0)].Class2Record[st.ClassDef2.classDefs.get(R, 0)].Value1
-        return getattr(v, 'XAdvance', 0) if v else 0
-    return 0
 
 
 def blanc(fichier, a, b):
