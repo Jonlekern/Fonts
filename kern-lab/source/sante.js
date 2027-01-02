@@ -134,13 +134,16 @@ let t = null; const doigts = new Map();
 document.addEventListener("pointerdown", (e) => {
   if (!e.target.closest?.("#vitre") || e.button) return;
   e.preventDefault(); document.activeElement?.blur?.();
-  if (e.isPrimary) doigts.clear(); // un doigt dont le lever s'est perdu ne doit pas compter
-  $("#vitre").setPointerCapture(e.pointerId); doigts.set(e.pointerId, [e.clientX, e.clientY]);
+  const v = $("#vitre");
+  if (e.isPrimary) { doigts.clear(); t = V.cours = null; glisseLame(0); } // un doigt dont le lever s'est perdu ne doit pas compter
+  // Changer de lettre refait la vitre. Sur iPhone, le doigt encore posé continue de parler à l'ancienne : on l'écoute aussi.
+  v.onpointermove = (x) => v.isConnected || doigtBouge(x); v.onpointerup = v.onpointercancel = (x) => v.isConnected || doigtLeve(x);
+  v.setPointerCapture(e.pointerId); doigts.set(e.pointerId, [e.clientX, e.clientY]);
   if (doigts.size === 2) { glisseLame(0); V.cours = null; const [a, b] = [...doigts.values()]; t = { pince: Math.hypot(a[0] - b[0], a[1] - b[1]), milieu: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; tire(); return; }
   if (doigts.size > 2) return;
-  if (V.outil === "trait") { t = { x: e.clientX, y: e.clientY, trait: true, q: point(e.clientX, e.clientY) }; return; }
+  if (V.outil === "trait") { t = { x: e.clientX, y: e.clientY, trait: true, v: V.v, q: point(e.clientX, e.clientY) }; return; }
   const q = point(e.clientX, e.clientY), i = prise(q, true), c = cercles(V.v.p, V.v.nom)[i];
-  t = { x: e.clientX, y: e.clientY, q, i, de: c && [c.x, c.y], c: V.c, u: px(), t: e.timeStamp };
+  t = { x: e.clientX, y: e.clientY, q, i, de: c && [c.x, c.y], c: V.c, v: V.v, u: px(), t: e.timeStamp };
 });
 // Le feutre : un point tous les deux points d'écran, c'est assez pour une courbe lisse.
 function trace(e) {
@@ -161,31 +164,38 @@ function leve(g) {
   tire();
 }
 const glisseLame = (x) => { for (const s of ["#lame", "#ronds"]) $(s)?.setAttribute("transform", x ? `translate(${x} 0)` : ""); };
-document.addEventListener("pointermove", (e) => {
+// La lettre a changé, ou va changer, depuis que le doigt est posé : il peut encore glisser, mais plus rien écrire.
+const passee = (g) => g.v !== V.v || !V.c;
+function doigtBouge(e) {
   if (!t || !doigts.has(e.pointerId) || !$("#vitre")) return;
   doigts.set(e.pointerId, [e.clientX, e.clientY]);
-  if (t.pince) { const [a, b] = [...doigts.values()]; if (!b) return; const n = Math.hypot(a[0] - b[0], a[1] - b[1]); const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], u = px(); V.c = [V.c[0] - (m[0] - t.milieu[0]) * u, V.c[1] + (m[1] - t.milieu[1]) * u]; cadre(); grossis(n / t.pince, point(...m)); t.pince = n; t.milieu = m; return; }
-  if (t.trait) return trace(e);
+  if (t.pince) { const [a, b] = [...doigts.values()]; if (!b || !V.c) return; const n = Math.hypot(a[0] - b[0], a[1] - b[1]); const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], u = px(); V.c = [V.c[0] - (m[0] - t.milieu[0]) * u, V.c[1] + (m[1] - t.milieu[1]) * u]; cadre(); grossis(n / t.pince, point(...m)); t.pince = n; t.milieu = m; return; }
+  if (t.trait) return passee(t) ? void (V.cours = null) : trace(e);
   const dx = e.clientX - t.x, dy = e.clientY - t.y;
   if (!t.va && Math.hypot(dx, dy) < 8) return;
   t.va = true;
+  if (passee(t)) return;
   if (t.i >= 0) { V.sel = t.i; change((l) => Object.assign(l[t.i], { x: Math.round(t.de[0] + dx * t.u), y: Math.round(t.de[1] - dy * t.u) }), t); tire(); }
   else if (V.z > 1) { V.c = [t.c[0] - dx * t.u, t.c[1] + dy * t.u]; cadre(); tire(); }
   else glisseLame(dx * t.u);
-});
-for (const n of ["pointerup", "pointercancel"]) document.addEventListener(n, (e) => {
+}
+function doigtLeve(e) {
   if (!doigts.delete(e.pointerId) || !t) return;
   if (!$("#vitre")) { t = null; return; }
-  const g = t, dx = e.clientX - g.x, dy = e.clientY - g.y; if (g.pince) { if (!doigts.size) t = null; return; }
+  const g = t, dx = e.clientX - g.x, dy = e.clientY - g.y; if (g.pince) { if (!doigts.size) t = null; if (V.c && V.z > 1 && V.z < 1.12) grossis(1 / V.z); return; } // à peine grossi : on revient à × 1, où glisser change de lettre
   t = null; glisseLame(0);
-  if (n === "pointercancel") { V.cours = null; return tire(); }
-  if (g.trait) return leve(g);
+  if (e.type === "pointercancel") { V.cours = null; return tire(); }
+  if (g.trait) return passee(g) ? void (V.cours = null) : leve(g);
   if (g.va) { if (g.i < 0 && V.z === 1 && Math.abs(dx) > Math.abs(dy) && (Math.abs(dx) > 70 || (Math.abs(dx) > 25 && e.timeStamp - g.t < 260))) saute(dx < 0 ? 1 : -1); return; }
+  if (passee(g)) return;
   const i = prise(g.q, false);
   if (i >= 0) V.sel = i; else { change((l) => l.push({ x: Math.round(g.q[0]), y: Math.round(g.q[1]), d: V.d, note: "" })); V.sel = cercles(V.v.p, V.v.nom).length - 1; compteur(); }
   tire();
-});
-document.addEventListener("wheel", (e) => { if (!e.target.closest?.("#vitre")) return; e.preventDefault(); grossis(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0022)), point(e.clientX, e.clientY)); }, { passive: false });
+}
+document.addEventListener("pointermove", doigtBouge); document.addEventListener("pointerup", doigtLeve); document.addEventListener("pointercancel", doigtLeve);
+// Safari grossit la page entière au pincement, quoi que dise la page : ici, c'est la lettre qui grossit.
+for (const n of ["gesturestart", "gesturechange"]) document.addEventListener(n, (e) => { if (e.target.closest?.("#vitre, .plein")) e.preventDefault(); }, { passive: false });
+document.addEventListener("wheel", (e) => { if (!e.target.closest?.("#vitre")) return; e.preventDefault(); if (V.c) grossis(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0022)), point(e.clientX, e.clientY)); }, { passive: false });
 document.addEventListener("input", (e) => {
   if (e.target.id === "diam") { const f = V.outil === "trait", i = f ? V.st : V.sel, v = diam(+e.target.value); if (f) V.g = v; else V.d = v; if (i >= 0) change((l) => l[i][f ? "g" : "d"] = v, `taille ${i}`); tire(i < 0); }
   if (e.target.id === "note") { const i = V.outil === "trait" ? V.st : V.sel; change((l) => l[i].note = e.target.value, `note ${i}`); tire(); }
@@ -205,7 +215,7 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("focusout", (e) => { if (e.target.id === "note") $("#choisi").classList.remove("ouvert"); });
 addEventListener("resize", () => { if ($("#vitre") && S.m === "sante") tire(); });
 const INSPECTE = {
-  saute: (v) => saute(+v), zoom: (v) => +v ? grossis(+v) : grossis(1 / V.z), menu: (v) => { V.menu = v === "1"; scrollTo(0, 0); return sante(); }, sorte: (v) => { V.sorte = v; neuve(); return sante(); },
+  saute: (v) => saute(+v), zoom: (v) => !V.c ? 0 : +v ? grossis(+v) : grossis(1 / V.z), menu: (v) => { V.menu = v === "1"; scrollTo(0, 0); return sante(); }, sorte: (v) => { V.sorte = v; neuve(); return sante(); },
   va: (v) => { const [id, ...n] = v.split(" "), p = P.find((q) => q.id === +id); S.p = p.id; V.nom = n.join(" "); const s = p.etal.find((x) => x.nom === V.nom); if (!garde_t_on(p, s)) V.sorte = "tout"; V.menu = false; neuve(); cote(); return sante(); },
   defais, note: () => { // rien de choisi : la note va à la dernière annotation, du même outil d'abord
     const { p, nom } = V.v, l = { rond: cercles(p, nom), trait: traits(p, nom) }, autre = V.outil === "rond" ? "trait" : "rond";

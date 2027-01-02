@@ -15,6 +15,17 @@ dit(n+'la lettre se voit sans descendre, le filtre vide est éteint',(doigt||awa
 let [x,y,l,h]=await boite();const m=[x+l/2,y+h/2],e0=await ou();
 await glisse([m[0]+90,m[1]],[m[0]-90,m[1]]);const e1=await ou();await glisse([m[0]-90,m[1]],[m[0]+90,m[1]]);const e2=await ou();
 dit(n+'glisser passe à la lettre suivante, puis revient',e0[1]!==e1[1]&&e2[1]===e0[1]&&!(await ronds()).length,[e0,e1,e2]);
+if(doigt){ // Un doigt dont l'iPhone ne dit jamais qu'il s'est levé ne doit rien bloquer.
+await p.evaluate(async()=>{const s=SVGElement.prototype.setPointerCapture;SVGElement.prototype.setPointerCapture=function(i){try{s.call(this,i)}catch{}};const v=document.querySelector('#vitre'),e=t=>new PointerEvent(t,{pointerId:77,isPrimary:true,pointerType:'touch',bubbles:true,clientX:120,clientY:300});v.dispatchEvent(e('pointerdown'));await sante();v.dispatchEvent(e('pointerup'))});
+dit(n+'un doigt perdu est oublié',await p.evaluate(()=>doigts.size===0&&t===null));await touche([m[0]-60,m[1]-40]);dit(n+'après un doigt perdu, on pose encore un cercle',(await ronds()).length===1);await p.click('[data-defais]');
+// Dix swipes d'affilée, sans attendre : aucun ne se perd.
+const vite=async(a,b)=>{await envoie('touchStart',[a]);await envoie('touchMove',[[(a[0]+b[0])/2,a[1]]]);await envoie('touchMove',[b]);await envoie('touchEnd',[])};
+for(let i=0;i<10;i++)await vite([m[0]+90,m[1]],[m[0]-90,m[1]]);await p.waitForTimeout(600);const loin=await ou();for(let i=0;i<10;i++)await vite([m[0]-90,m[1]],[m[0]+90,m[1]]);await p.waitForTimeout(600);dit(n+'dix swipes rapides, aucun perdu',loin[2].startsWith('11 /')&&(await ou())[2].startsWith('1 /'),[loin,await ou()]);
+// Pincer ou toucher pendant que la lettre suivante arrive ne casse rien et n'écrit rien.
+await envoie('touchStart',[[m[0]-50,m[1]],[m[0]+50,m[1]]]);await p.evaluate(()=>{neuve()});await envoie('touchMove',[[m[0]-90,m[1]],[m[0]+90,m[1]]]);await envoie('touchEnd',[]);await touche([m[0],m[1]-60]);dit(n+'un geste pendant le chargement est ignoré',!(await ronds()).length);await p.evaluate(()=>sante());
+// Un pincement à peine commencé ne laisse pas la lettre coincée en × 1,03.
+await envoie('touchStart',[[m[0]-50,m[1]],[m[0]+50,m[1]]]);await envoie('touchMove',[[m[0]-52,m[1]],[m[0]+52,m[1]]]);await envoie('touchEnd',[]);dit(n+'un pincement minuscule revient à × 1',await p.evaluate(()=>V.z)===1&&!(await ronds()).length);
+dit(n+'Safari ne zoome pas la page',await p.evaluate(()=>{const e=new Event('gesturestart',{bubbles:true,cancelable:true});document.querySelector('#vitre').dispatchEvent(e);return e.defaultPrevented&&getComputedStyle(document.querySelector('[data-saute]')).touchAction==='manipulation'&&getComputedStyle(document.querySelector('.plein')).touchAction==='none'}))}
 await regle('#diam',20);await touche([m[0]-60,m[1]-40]);await regle('#diam',70);let r=await ronds();dit(n+'toucher pose un cercle, le curseur change sa taille',r.length===1&&r[0].d===await p.evaluate(()=>diam(70)),r);
 await touche([m[0]-60,m[1]-40]);await regle('#diam',10);r=await ronds();dit(n+'un petit cercle dans un grand',r.length===2&&r[0].d>5*r[1].d,r);
 const de=r[1];await glisse([m[0]-60,m[1]-40],[m[0]+20,m[1]+40]);r=await ronds();dit(n+'un cercle se déplace, la lettre ne change pas',r[1].x>de.x+50&&r[1].y<de.y-50&&r[0].x&&(await ou())[1]===e0[1],[de,r[1]]);
