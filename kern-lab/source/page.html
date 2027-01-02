@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kern-Lab, le crénage d'après le dessin des lettres</title>
+<meta name="description" content="Kern-Lab crène tes polices dans ton navigateur : jusqu'à 150 d'un coup, ou paire par paire, à la main. Rien ne quitte ton appareil.">
+<meta name="theme-color" content="#0e0e0d">
+<!--EN LIGNE-->
+<link rel="manifest" href="kern-lab.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<!--/EN LIGNE-->
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header>@@LOGO@@<nav role="tablist" aria-label="Les modes"><button role="tab" data-m="batch">Batch Cooking</button><button role="tab" data-m="recipe">Recipe</button><button role="tab" data-m="chef">Chef</button><button role="tab" data-m="blind">Blind Tasting</button><button role="tab" data-m="critic">Food Critic</button><button role="tab" data-m="sante">Health Inspection</button></nav><span class="etat" id="etat" role="status"></span></header>
+<div class="app">
+<aside><div class="p"><h3>The Counter</h3><small class="s" style="margin:3px 0 12px" id="combien">Tes polices, 150 au plus</small><div class="list" id="list"></div><button class="add" data-add>Add fonts <svg width="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg></button></div></aside>
+<main id="main"></main>
+<div class="side" id="side"></div>
+</div>
+<footer><span>Kern-Lab, LaFleurStudio. Gratuit : on demande juste le crédit.</span><a href="https://jonlekern.github.io/Fonts/kern-lab/release/">Méthode et mesures</a><a href="https://github.com/Jonlekern/Fonts/tree/main/outils/kern-lab">Pure Version, en Python</a><a href="https://jonlekern.github.io/Fonts/kern-lab/LICENCES.txt">Licences</a></footer>
+<input type="file" id="fichiers" multiple accept=".otf,.ttf,font/otf,font/ttf,application/x-font-otf,application/x-font-ttf,application/octet-stream" hidden>
+<div id="toast" role="status" hidden></div>
+<script type="text/plain" id="fourneau">@@FOURNEAU@@</script>
+<!--PAQUETS-->
+<script>
+const PAQUETS = @@PAQUETS@@;
+@@APPLI@@
+</script>
+</body>
+</html>

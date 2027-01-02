@@ -104,3 +104,21 @@ Pour une police faite pour écrire le russe (comme ШКВАЛ) :
 - Commits au nom de **Jonlekern**.
 - **On pousse seulement quand Johnny dit « Pousse »** : d'abord `git push origin page-fusard:main`, puis `git push origin page-fusard`.
 - **Ne jamais supprimer la branche `fusard-132`.**
+
+## 9. Mettre à jour Kern-Lab
+
+Kern-Lab existe en deux : **la version pure** (`outils/kern-lab/`, en Python) et **la page** (`kern-lab/`), qui en embarque une copie exacte. On ne touche pas à la version pure pour arranger la page. Dans l'autre sens, **chaque changement de la version pure demande de refabriquer la page**, sinon elle garde l'ancien crénage sans rien dire.
+
+1. On change ce qu'il faut : la version pure, ou la page dans `kern-lab/source/`. Jamais `kern-lab/index.html` ni les `.bin` : ils sont fabriqués.
+2. `python3 kern-lab/source/fabrique.py` : refait la page, les paquets, les icônes et les licences. La fabrique prend aussi `outils/stay_away.py`, `outils/something_in_the_way.py`, le logo, Escapement (le texte de la page) et Overshoot (le bouton *Test*) : si l'un d'eux change, on relance.
+3. `python3 -m pytest kern-lab/source/tests -n 4` : le pont entre la page et la version pure.
+4. `python3 kern-lab/source/tests/navigateur/essaie.py` : la vraie page, sur ordi, hors ligne, en fichier unique et à la taille d'un téléphone, puis comparée à la version pure. Pas un seul RATÉ.
+5. On montre à Johnny, puis « Pousse ». On commite tout `kern-lab/`, anciens `.bin` supprimés compris (leur nom change avec leur contenu).
+
+À savoir :
+
+- **Chez les gens, la page en ligne et l'appli se mettent à jour seules** à la visite suivante avec du réseau. **Le fichier `Kern-Lab.html`, non** : il faut le retélécharger.
+- **Le moteur** (Python pour navigateur, `moteur-….bin`, 12 Mo) est figé dans `kern-lab/source/moteur.json` : adresse et empreinte de chaque fichier. On n'y touche que pour une bonne raison : chaque nouvelle version alourdit le dépôt de 12 Mo. Pyodide, numpy et shapely changent ensemble ; penser aussi aux versions écrites dans `licences()` et à `UHARFBUZZ`, dans `fabrique.py`.
+- **Un nouveau style** dans `outils/kern-lab/styles/` entre dans le paquet tout seul, mais pas dans la carte : l'ajouter à `CARTE`, `LIBRES` et `CAND` dans `appli.js`.
+- **Si l'œil est réentraîné**, les seuils du Food Critic (dans `cuisine.py`) sont à remesurer sur des maîtres qu'il n'a jamais vus.
+- Ce qui a été décidé, et pourquoi : `kern-lab/source/CONCEPTION.md`.

@@ -19,9 +19,18 @@ def rectangle(x0, y0, x1, y1):
 
 
 EN_CYRILLIQUE = {"H": "Н", "I": "П", "N": "И", "E": "Е", "T": "Т", "A": "А", "V": "У", "O": "О", "n": "п", "o": "о", "v": "х"}
+# Les chiffres reprennent le dessin d'une capitale : (le chiffre, son nom, la capitale).
+CHIFFRES = (
+    ("0", "zero", "O"), ("1", "one", "I"), ("2", "two", "N"), ("3", "three", "E"), ("4", "four", "A"),
+    ("5", "five", "H"), ("6", "six", "O"), ("7", "seven", "T"), ("8", "eight", "H"), ("9", "nine", "V"),
+)
+CHASSE_TABULAIRE = 600  # aucune capitale ni aucun chiffre proportionnel de la police ne fait cette chasse
 
 
-def police_d_essai(pas=0, rivets=False, sortie=0, tout_en_capitales=False, cyrillique=False, accents=False):
+def police_d_essai(
+    pas=0, rivets=False, sortie=0, tout_en_capitales=False, cyrillique=False, accents=False, chiffres=False,
+    chasse_tabulaire=CHASSE_TABULAIRE, souligne=False,
+):
     """Une police de douze signes.
 
     `pas` : de combien on écarte toutes les capitales, de chaque côté.
@@ -31,6 +40,19 @@ def police_d_essai(pas=0, rivets=False, sortie=0, tout_en_capitales=False, cyril
     `cyrillique` : les mêmes dessins, sous des lettres cyrilliques.
     `accents` : en plus, un É et un é faits de composants (la lettre et son
     accent), comme dans la plupart des polices.
+    `chiffres` : en plus, dix chiffres proportionnels (« seven ») et leurs dix
+    pendants tabulaires, sans code (« seven.tf »), tous de la même chasse. Le
+    dessin d'un chiffre tabulaire est centré dans sa chasse, sauf trois qui
+    gardent un flanc du chiffre proportionnel : le 4 son approche gauche, le 7
+    et le 9 leur approche droite.
+    `chasse_tabulaire` : la chasse de ces chiffres tabulaires. À 400, le 2, le
+    5 et le 8 remplissent toute leur chasse : ils se touchent l'un l'autre.
+    `souligne` : en plus, un souligné qui déborde de sa chasse, 60 sous la
+    ligne de base. Il passe sous le pied du A qui le précède ou le suit : il
+    reste 60 de blanc entre eux, avec ou sans crénage. Avec "marche", son
+    dessus a une marche d'une unité : à gauche, il est à 61 sous la ligne de
+    base. Après un A, il reste 61 de blanc sans crénage, 60,5 à −15, et 60
+    quand la partie haute passe sous le pied du A, à partir de −23.
     """
     deux_futs = [rectangle(0, 0, 80, 700), rectangle(320, 0, 400, 700)]
     # nom : (caractère, formes, largeur entre les deux approches, approche gauche, approche droite)
@@ -48,6 +70,10 @@ def police_d_essai(pas=0, rivets=False, sortie=0, tout_en_capitales=False, cyril
         "v": ("v", [[(0, 500), (300, 500), (150, 0)]], 300, 10, 10),
         "period": (".", [rectangle(0, 0, 80, 80)], 80, 40, 40),
     }
+    if souligne == "marche":
+        signes["underscore"] = ("_", [rectangle(0, -120, 63, -61), rectangle(63, -120, 500, -60)], 500, -50, -50)
+    elif souligne:
+        signes["underscore"] = ("_", [rectangle(0, -120, 500, -60)], 500, -50, -50)
     if rivets:
         for nom in "HIN":
             caractere, formes, largeur, gauche, droite = signes[nom]
@@ -61,6 +87,13 @@ def police_d_essai(pas=0, rivets=False, sortie=0, tout_en_capitales=False, cyril
         caractere, formes, largeur, gauche, droite = signes["n"]
         signes["n"] = (caractere, formes + [rectangle(300, 0, 300 + sortie, 40)], largeur, gauche, droite)
 
+    if chiffres:
+        for chiffre, nom, capitale in CHIFFRES:
+            _, formes, largeur, gauche, droite = signes[capitale]
+            signes[nom] = (chiffre, formes, largeur, gauche, droite)
+            reste = chasse_tabulaire - largeur
+            a_gauche = gauche if nom == "four" else reste - droite if nom in ("seven", "nine") else reste // 2
+            signes[nom + ".tf"] = (None, formes, largeur, a_gauche, reste - a_gauche)
     if tout_en_capitales:
         for minuscule, capitale in (("n", "N"), ("o", "O"), ("v", "V")):
             signes[minuscule] = (minuscule, *signes[capitale][1:])
@@ -69,7 +102,7 @@ def police_d_essai(pas=0, rivets=False, sortie=0, tout_en_capitales=False, cyril
 
     glyphes, chasses = {".notdef": TTGlyphPen(None).glyph()}, {".notdef": (500, 0)}
     for nom, (caractere, formes, largeur, gauche, droite) in signes.items():
-        if caractere.isupper():
+        if caractere is not None and caractere.isupper():
             gauche, droite = gauche + pas, droite + pas
         plume = TTGlyphPen(None)
         for forme in formes:
@@ -80,7 +113,7 @@ def police_d_essai(pas=0, rivets=False, sortie=0, tout_en_capitales=False, cyril
         glyphes[nom] = plume.glyph()
         chasses[nom] = (gauche + largeur + droite, gauche + min(x for forme in formes for x, _ in forme))
 
-    codes = {ord(caractere): nom for nom, (caractere, *_) in signes.items()}
+    codes = {ord(caractere): nom for nom, (caractere, *_) in signes.items() if caractere is not None}
     if accents:
         plume = TTGlyphPen(None)
         plume.moveTo((0, 760))

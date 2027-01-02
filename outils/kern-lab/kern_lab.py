@@ -82,15 +82,14 @@ ECARTEMENT_DU_JUGEMENT = 0.15  # en hauteurs d'x : le jugement n'écarte jamais 
 SEUIL_POUR_ECARTER = 0.5  # on écarte si la forêt « ecarter » dit qu'un maître sur deux au moins le ferait
 BLANC_A_RENDRE = 0.15  # en fûts à fût : le blanc que les maîtres laissent quand ils écartent…
 BLANC_A_RENDRE_MAX = 25  # … sans dépasser 25 millièmes de cadratin
-BLANC_A_TENIR = 0.20  # en fûts à fût : sous ce blanc, un écart que portait l'ancien crénage est gardé…
-BLANC_A_TENIR_MIN = 6  # … jamais sous 6 millièmes de cadratin…
-BLANC_A_TENIR_MAX = 20  # … ni au-dessus de 20 : c'est la mesure d'alerte de stay_away.py
 ECARTEMENT_MAX = 120  # millièmes : on n'écarte jamais plus
 ACCENT_QUI_DEPASSE = 40  # un accent qui touche au moins 40 voisins du même côté : on le signale
-# Ce que le crénage rapproche trop (voir desserre_ce_qui_est_trop_pres) : la mesure de stay_away.py.
+# Ce que le crénage rapproche trop (voir blanc_mini_par_defaut et desserre_ce_qui_est_trop_pres).
 TROP_PRES = 0.20  # en blancs entre deux n : sous ce blanc, deux signes rapprochés se gênent…
-TROP_PRES_MIN = 6  # … jamais sous 6 millièmes de cadratin…
-TROP_PRES_MAX = 20  # … ni au-dessus de 20. On desserre alors jusqu'au double de ce blanc.
+TROP_PRES_MIN = 10  # … jamais sous 10 millièmes de cadratin (stay_away.py, lui, descend à 6)…
+TROP_PRES_MAX = 20  # … ni au-dessus de 20. C'est le blanc minimum d'une police, à moins qu'on en donne un autre.
+POUSSIERE = 1e-6  # en unités de la police : sous cette différence, deux blancs sont le même, au reste de calcul près
+TROP_TIMIDE = 0.40  # sans réglage, garder moins de cette part du rapprochement que portait la police vaut un conseil
 SERRE_EXPRES = 0.15  # plus de 15 % des paires de minuscules se touchent sans crénage : c'est voulu, on n'écarte rien
 LETTRES_LIEES = 0.30  # plus de 30 % : une écriture liée ou une gothique serrée, l'outil la refuse
 LETTRES_SONDEES = 40  # le nombre de minuscules nues qu'on sonde pour le savoir
@@ -469,6 +468,18 @@ def garde_corps_pour(profondeur):
     return GARDE_CORPS + (GARDE_CORPS_PROFOND - GARDE_CORPS) * float(np.clip((profondeur - debut) / (fin - debut), 0, 1))
 
 
+def chiffres_tabulaires(vue):
+    """Les chiffres faits pour s'aligner en colonnes : ceux qui ont la chasse
+    la plus courante parmi les chiffres, s'ils sont huit au moins à l'avoir.
+    Rend leurs numéros dans la vue (aucun si la police n'en a pas)."""
+    chiffres = np.where(vue["cat"] == oeil.CHIFFRE)[0]
+    if len(chiffres) >= 8:
+        largeurs, effectifs = np.unique(vue["adv"][chiffres], return_counts=True)
+        if effectifs.max() >= 8:
+            return chiffres[vue["adv"][chiffres] == largeurs[effectifs.argmax()]]
+    return chiffres[:0]
+
+
 def met_au_propre(crenage, vue, textes, unite, garde_corps=GARDE_CORPS, plafond=None, quota=None):
     """Du jugement brut au crénage qu'on écrit.
 
@@ -482,16 +493,6 @@ def met_au_propre(crenage, vue, textes, unite, garde_corps=GARDE_CORPS, plafond=
     xh = vue["xh"]
     casses = vue["cat"]
     chasses = vue["adv"]
-    nombre = len(casses)
-
-    # Des chiffres tous de même chasse sont faits pour s'aligner en colonnes :
-    # on ne crène pas entre eux.
-    chiffres = np.where(casses == oeil.CHIFFRE)[0]
-    if len(chiffres) >= 8:
-        largeurs, effectifs = np.unique(chasses[chiffres], return_counts=True)
-        if effectifs.max() >= 8:
-            tabulaires = chiffres[chasses[chiffres] == largeurs[effectifs.argmax()]]
-            crenage[np.ix_(tabulaires, tabulaires)] = 0
 
     # Garde-corps contre un jugement aberrant : jamais plus qu'une part de la
     # chasse du plus étroit des deux signes (la moitié, sauf à imiter un
@@ -521,6 +522,14 @@ def met_au_propre(crenage, vue, textes, unite, garde_corps=GARDE_CORPS, plafond=
                 crenage[g, :] = crenage[base, :]
             else:
                 crenage[:, g] = crenage[:, base]
+
+    # Des chiffres tous de même chasse sont faits pour s'aligner en colonnes :
+    # on ne crène pas entre eux. Ce zéro se pose après les moyennes : un
+    # chiffre tabulaire et son pendant proportionnel ont souvent le même flanc,
+    # et posé avant, il se mêlait à la moyenne de leur classe, qui en rendait
+    # une part aux chiffres tabulaires et en ôtait autant aux autres.
+    tabulaires = chiffres_tabulaires(vue)
+    crenage[np.ix_(tabulaires, tabulaires)] = 0
 
     # Rien sous la zone morte, le reste arrondi.
     crenage = np.where(np.abs(crenage) < ZONE_MORTE * unite, 0, crenage)
@@ -617,7 +626,11 @@ def ecarte_ce_qui_se_cogne(crenage, vue, textes, de_l_encre, modele, part, ample
             return crenage, [], "ses minuscules se touchent souvent sans crénage : c'est voulu"
 
     # Deux fois le même signe : des tirets qui se suivent doivent se toucher.
-    cognent = de_l_encre.qui_se_cognent(crenage, cogne, parmi=~np.eye(nombre, dtype=bool))
+    # Deux chiffres tabulaires : les écarter casserait leur colonne.
+    a_regarder = ~np.eye(nombre, dtype=bool)
+    tabulaires = chiffres_tabulaires(vue)
+    a_regarder[np.ix_(tabulaires, tabulaires)] = False
+    cognent = de_l_encre.qui_se_cognent(crenage, cogne, parmi=a_regarder)
     if not cognent:
         return crenage, [], None
     traits_de = {i: oeil.traits(vue, i) for i in sorted({i for i, _ in cognent})}
@@ -662,68 +675,174 @@ def blanc_entre_deux_n(vue, de_l_encre, codes):
     return float(vue["d"])
 
 
-def desserre_ce_qui_est_trop_pres(crenage, vue, de_l_encre, unite, blanc_des_n=None):
+def blanc_mini_par_defaut(blanc_des_n, unite):
+    """Le blanc sous lequel deux encres rapprochées se gênent, en unités de la
+    police : un cinquième du blanc entre deux n, jamais sous 10 millièmes de
+    cadratin, jamais au-dessus de 20.
+
+    C'est la mesure d'alerte de stay_away.py, le garde-fou du studio, à son
+    plancher près : lui descend à 6 millièmes dans les graisses fortes, où
+    deux encres presque collées passaient alors sans que rien ne les desserre.
+    Le plancher à 10 vient des maîtres. Dans leurs polices grasses (moins de
+    50 millièmes entre deux n), tenir 10 plutôt que 6 rapproche de ce que le
+    dessinateur avait posé trois fois sur quatre ; à 12, les paires qu'on
+    ajoute s'en éloignent plus souvent qu'elles ne s'en rapprochent. Les
+    comptes sont au README."""
+    return min(max(TROP_PRES_MIN * unite, TROP_PRES * blanc_des_n), TROP_PRES_MAX * unite)
+
+
+def deja_aussi_pres(de_l_encre, i, j, valeur, blanc_mini):
+    """La police tient déjà ces deux encres sous le blanc minimum, et le
+    crénage n'y change rien, à une demi-unité près : un souligné qui passe
+    sous le pied de la lettre, un ogonek sous sa voisine. Desserrer une telle
+    paire ne lui rendrait aucun blanc."""
+    sans_crenage = de_l_encre.blanc(i, j)
+    return sans_crenage < blanc_mini and de_l_encre.blanc(i, j, valeur) >= sans_crenage - 0.5
+
+
+def desserre_ce_qui_est_trop_pres(crenage, de_l_encre, unite, blanc_mini):
     """Desserre les paires que le crénage rapproche jusqu'à ce que leurs encres se gênent.
 
-    C'est la règle de stay_away.py, le garde-fou du studio, reprise ici pour
-    deux raisons. Il ne regarde que les signes qu'on peut taper : une variante
-    de dessin (ss01, swsh…) n'a pas de code, l'outil la crène comme les autres
-    et rien ne desserrait ce qu'il avait trop rapproché. Et hors du dépôt, sans
-    les garde-fous, rien ne le desserrait pour les autres signes non plus.
-
     Pour chaque paire rapprochée (une valeur négative) : si le blanc entre les
-    deux encres passe sous un cinquième du blanc entre deux n (6 millièmes de
-    cadratin au moins, 20 au plus), on desserre, cran par cran, jusqu'au double
-    de cette mesure, sans jamais dépasser le blanc de la police sans crénage. On n'écarte pas : au pire, la paire revient à zéro. Deux encres
-    qui se chevauchent déjà sans crénage ne bougent pas, c'est l'affaire de
-    ecarte_ce_qui_se_cogne.
+    deux encres passe sous le blanc minimum, on desserre, cran par cran, juste
+    ce qu'il faut pour le retrouver, sans jamais demander plus que le blanc de
+    la police sans crénage. On n'écarte pas : au pire, la paire revient à
+    zéro, et elle y revient aussi quand il ne lui resterait qu'une valeur sous
+    la zone morte. Deux encres qui se chevauchent déjà sans crénage ne bougent
+    pas, c'est l'affaire de ecarte_ce_qui_se_cogne.
+
+    Juste ce qu'il faut : l'outil revenait d'un coup au double de la mesure
+    d'alerte, comme le fait stay_away.py. Une paire tombée juste sous l'alerte
+    ressortait alors jusqu'à vingt millièmes plus large que sa voisine restée
+    juste au-dessus. Sur des polices de maîtres que l'œil n'a jamais vues, ce
+    retour au double éloignait du dessinateur plus souvent qu'il n'en
+    rapprochait ; s'arrêter au blanc minimum fait un peu mieux, et ne laisse
+    plus de marche.
+
+    L'outil passe avant les garde-fous du studio. stay_away.py mesure le blanc
+    de la même façon : derrière un blanc minimum au moins égal à sa mesure
+    d'alerte, il ne trouve plus rien à retoucher entre deux signes jugés.
 
     `crenage` : la matrice des signes de la vue, en unités de la police.
-    `blanc_des_n` : voir blanc_entre_deux_n ; par défaut, le fût à fût de l'œil.
+    `blanc_mini` : le blanc à tenir, en unités (voir blanc_mini_par_defaut, et
+    crene pour celui qu'on donne ou qu'on relève sur l'ancien crénage).
     Rend (le crénage corrigé, les paires desserrées).
     """
-    mesure = float(vue["d"]) if blanc_des_n is None else blanc_des_n
-    alerte = min(max(TROP_PRES_MIN * unite, TROP_PRES * mesure), TROP_PRES_MAX * unite)
-    cible = 2 * alerte
     pas = PAS * unite
     crenage = crenage.copy()
     desserrees = []
-    for i, j in de_l_encre.qui_se_frolent(crenage, alerte, np.argwhere(crenage < 0)):
+    blanc_mini = blanc_mini - POUSSIERE
+    for i, j in de_l_encre.qui_se_frolent(crenage, blanc_mini, np.argwhere(crenage < 0)):
         valeur = float(crenage[i, j])
-        besoin = min(de_l_encre.blanc(i, j), cible) - 0.5  # à une demi-unité près
-        if de_l_encre.blanc(i, j, valeur) >= besoin:
+        if deja_aussi_pres(de_l_encre, i, j, valeur, blanc_mini):
             continue
-        essai = (math.floor(valeur / pas) + 1) * pas
-        while essai < 0 and de_l_encre.blanc(i, j, essai) < besoin:
-            essai += pas
-        if essai > -ZONE_MORTE * unite:
-            essai = 0.0
-        crenage[i, j] = int(round(essai))
+        besoin = min(de_l_encre.blanc(i, j), blanc_mini)
+        cran = math.floor(valeur / pas) + 1
+        while cran < 0 and de_l_encre.blanc(i, j, int(round(cran * pas))) < besoin:
+            cran += 1
+        essai = int(round(cran * pas))
+        crenage[i, j] = essai if essai <= -ZONE_MORTE * unite else 0
         desserrees.append((int(i), int(j)))
     return crenage, desserrees
 
 
-def ecarts_a_garder(crenage, avant, vue, de_l_encre, unite):
-    """Ce que l'ancien crénage tenait écarté reste écarté.
+def au_plus_pres(crenage, de_l_encre, blanc_mini):
+    """Où les encres que le crénage rapproche finissent le plus près.
+
+    Rend deux choses :
+    - (le blanc, la paire) de la paire rapprochée la plus proche, parmi
+      celles que le crénage rapproche vraiment ; (None, None) s'il n'y en a
+      aucune ;
+    - (leur nombre, le blanc, la paire) des paires rapprochées que la police
+      tient déjà sous le blanc minimum sans crénage (voir deja_aussi_pres) :
+      leur nombre, et la plus proche ; (0, None, None) s'il n'y en a aucune.
+      desserre_ce_qui_est_trop_pres les laisse, et sans ce tri la première
+      réponse parlerait d'elles : on lirait un blanc plus petit que le blanc
+      minimum, sans que le crénage y soit pour rien.
+
+    `crenage` : la matrice des signes de la vue, en unités de la police.
+    `blanc_mini` : le blanc tenu, tel qu'on l'a donné à
+    desserre_ce_qui_est_trop_pres.
+    """
+    blanc_mini = blanc_mini - POUSSIERE
+    rapprochees = [(int(i), int(j)) for i, j in np.argwhere(crenage < 0)]
+    deja = [
+        (i, j)
+        for i, j in de_l_encre.qui_se_frolent(crenage, blanc_mini, rapprochees)
+        if deja_aussi_pres(de_l_encre, i, j, float(crenage[i, j]), blanc_mini)
+    ]
+    if not deja:
+        return de_l_encre.le_plus_petit_blanc(crenage, rapprochees), (0, None, None)
+    a_part = set(deja)
+    le_plus_pres = de_l_encre.le_plus_petit_blanc(crenage, [paire for paire in rapprochees if paire not in a_part])
+    return le_plus_pres, (len(deja), *de_l_encre.le_plus_petit_blanc(crenage, deja))
+
+
+def tient_les_ecarts(crenage, avant, vue, de_l_encre, unite, blanc_mini):
+    """Ce que l'ancien crénage tenait écarté ne se rapproche pas trop.
 
     Quand la police écartait deux signes (une valeur positive) et que le
     nouveau crénage les laisse plus près, on regarde le blanc qui reste. S'il
-    passe sous 20 % du fût à fût (6 millièmes de cadratin au moins, 20 au
-    plus : la mesure d'alerte de stay_away.py), l'ancienne valeur est reprise.
-    Le dessinateur avait vu que ces deux encres se gênaient, et rien dans le
-    jugement de l'œil ne dit le contraire. Sans cette règle, une police dont
-    le crénage sert à tenir les lettres séparées (une gothique, un titrage
-    très gras) ressortait soudée : la forêt de ce qui se cogne laisse les
-    fusions que les maîtres laissent, et les garde-fous du studio ne regardent
-    que les paires rapprochées.
+    passe sous le blanc minimum, on desserre la paire, cran par cran, juste ce
+    qu'il faut pour le retrouver, sans jamais dépasser l'ancienne valeur ni
+    demander plus de blanc qu'elle n'en donnait. Le dessinateur avait vu que
+    ces deux encres se gênaient, et rien dans le jugement de l'œil ne dit le
+    contraire. Sans cette règle, une police dont le crénage sert à tenir les
+    lettres séparées (une gothique, un titrage très gras) ressortait soudée :
+    la forêt de ce qui se cogne laisse les fusions que les maîtres laissent.
+
+    Juste ce qu'il faut : l'outil reprenait l'ancienne valeur en entier. Entre
+    une paire tombée juste sous le seuil et sa voisine restée juste au-dessus,
+    il y avait alors tout l'ancien écart : le même « LA », jugé à −15 dans
+    deux graisses d'une famille, ressortait à +20 dans l'une et à −15 dans
+    l'autre, pour trois dixièmes de millième de blanc.
+
+    Un seul seuil, le blanc minimum. La règle a eu le sien : un cinquième du
+    fût à fût, de 6 à 20 millièmes. Dans une gothique, il dépasse le blanc
+    minimum (20 contre 14 dans Toteninsel Black). Une paire que le dessinateur
+    écartait, jugée entre les deux, était desserrée juste ce qu'il faut, et
+    finissait à zéro ou en dessous. Au second passage, plus rien ne disait
+    qu'elle avait été écartée : elle revenait à la valeur jugée, et l'outil
+    passé deux fois ne rendait pas le même crénage. Sous le blanc minimum,
+    les paires rapprochées sont déjà desserrées (desserre_ce_qui_est_trop_pres).
+
+    Cette règle ne fait donc qu'écarter. Quand la paire, sans aucun crénage, a
+    déjà le blanc que donnait l'ancien écart, il n'y a rien à tenir : ce qui
+    reste est un rapprochement que le blanc minimum a laissé exprès (la police
+    tient déjà ces deux encres aussi près). Une paire tenue ressort ainsi avec
+    une valeur positive, et le passage suivant la retrouve.
+
+    Entre deux chiffres tabulaires, on ne fabrique aucune valeur : une colonne
+    ne supporte pas de crénage nouveau. L'ancien écart y est repris tel quel.
 
     `crenage`, `avant` : les matrices des signes de la vue, en unités de la
-    police. Rend les paires (premier, second) dont l'ancienne valeur est à
-    reprendre.
+    police ; `blanc_mini` : le blanc minimum, en unités, tel qu'on l'a donné
+    à desserre_ce_qui_est_trop_pres.
+    Rend (le crénage corrigé, les paires tenues).
     """
-    resserrees = np.argwhere((avant > 0) & (crenage < avant))
-    seuil = min(max(BLANC_A_TENIR_MIN * unite, BLANC_A_TENIR * vue["d"]), BLANC_A_TENIR_MAX * unite)
-    return de_l_encre.qui_se_frolent(crenage, seuil, resserrees)
+    pas = PAS * unite
+    tabulaires = set(chiffres_tabulaires(vue).tolist())
+    crenage = crenage.copy()
+    tenus = []
+    seuil = blanc_mini - POUSSIERE
+    for i, j in de_l_encre.qui_se_frolent(crenage, seuil, np.argwhere((avant > 0) & (crenage < avant))):
+        ancienne = int(avant[i, j])
+        valeur = float(crenage[i, j])
+        besoin = min(de_l_encre.blanc(i, j, ancienne) - POUSSIERE, seuil)
+        if de_l_encre.blanc(i, j, valeur) >= besoin:
+            continue  # l'ancien écart ne donnait pas plus de blanc
+        if valeur < 0 and de_l_encre.blanc(i, j) >= besoin:
+            continue  # sans aucun crénage, la paire a déjà ce blanc : il n'y a rien à écarter
+        if i in tabulaires and j in tabulaires:
+            crenage[i, j] = ancienne
+        else:
+            cran = math.floor(valeur / pas) + 1
+            while cran * pas < ancienne and de_l_encre.blanc(i, j, int(round(cran * pas))) < besoin:
+                cran += 1
+            essai = min(int(round(cran * pas)), ancienne)
+            crenage[i, j] = 0 if -ZONE_MORTE * unite < essai < 0 else essai
+        tenus.append((int(i), int(j)))
+    return crenage, tenus
 
 
 # ---------------------------------------------------------------------------
@@ -866,22 +985,60 @@ def ouvre(chemin):
 
 
 def lecon_d_une_police(chemin):
-    """Ce qu'apprend le crénage que porte une police (lecon_de), et son nom.
+    """Ce qu'apprend le crénage que porte une police (lecon_de), son nom, et
+    le plus petit blanc que ce crénage laisse entre deux encres qu'il
+    rapproche, en millièmes de cadratin (None s'il ne rapproche rien), avec
+    le blanc entre deux n pour le rapporter à une autre graisse.
     PasPourMoi si l'outil ne sait pas la lire, ou si elle n'a presque pas de crénage."""
     police = ouvre(chemin)
+    unite = police["head"].unitsPerEm / 1000
     numero = police.getReverseGlyphMap()
     glyphes = inventaire(police)
     vue = oeil.regarde(police, glyphes=[(nom, texte[0]) for nom, texte in glyphes.items()])
     juges = np.array([numero[nom] for nom in vue["noms"]], dtype=int)
     crenage = ancien_crenage(police)[np.ix_(juges, juges)]
-    lecon = lecon_de(crenage, vue["cat"], police["head"].unitsPerEm / 1000, vue["xh"], creux_des_paires(vue))
+    lecon = lecon_de(crenage, vue["cat"], unite, vue["xh"], creux_des_paires(vue))
     if lecon["habitudes"] is None:
         raise PasPourMoi(
             "elle n'a pas assez de crénage pour qu'on en relève les habitudes"
             + (" (elle porte une ancienne table kern, que l'outil ne lit pas)" if "kern" in police else "")
         )
     lecon["police"] = os.path.basename(chemin)
+    de_l_encre = encre.Encre(vue, police.getGlyphSet())
+    le_plus_petit, _ = de_l_encre.le_plus_petit_blanc(crenage, np.argwhere(crenage < 0))
+    lecon["blanc_mini"] = None if le_plus_petit is None else float(le_plus_petit / unite)
+    lecon["blanc_des_n"] = blanc_entre_deux_n(vue, de_l_encre, police.getBestCmap()) / unite
     return lecon
+
+
+def blanc_mini_d_apres(lecon, blanc_des_n, unite):
+    """Le blanc minimum qu'une leçon donne à une autre police, en unités de
+    cette police, et d'où il vient. (None, None) si la leçon n'en porte pas.
+
+    C'est le plus petit blanc que laisse le crénage de la police de référence,
+    repris tel quel, en millièmes de cadratin ; ou rapporté au blanc entre
+    deux n, si cela donne moins : une graisse plus forte a moins de blanc
+    partout. Jamais plus : d'un gras à un maigre, le blanc entre deux n
+    triple, et l'on ne demande pas trois fois plus de blanc sous un T.
+
+    Sur des polices de maîtres que l'œil n'a jamais vues, le plus petit blanc
+    d'une autre graisse de la famille, pris ainsi, change 25 paires de plus
+    que le seul blanc par défaut, dans 8 polices sur 123 : 24 se rapprochent
+    de ce que le dessinateur avait posé. Repris toujours tel
+    quel : 62 paires, dont 47. Toujours rapporté au blanc entre deux n : 30
+    paires, dont 27.
+
+    `blanc_des_n` : le blanc entre deux n de la police qu'on crène, en unités.
+    """
+    if lecon.get("blanc_mini") is None:
+        return None, None
+    blanc = lecon["blanc_mini"] * unite
+    d_ou = f"le plus petit que laisse {lecon['police']}"
+    if lecon.get("blanc_des_n"):
+        rapporte = lecon["blanc_mini"] / lecon["blanc_des_n"] * blanc_des_n
+        if rapporte < blanc - POUSSIERE:
+            return rapporte, d_ou + ", rapporté au blanc entre deux n"
+    return blanc, d_ou
 
 
 def habitudes_a_imiter(modele, minutie=None, vigueur=None, profondeur=None, style=None):
@@ -924,7 +1081,7 @@ def plafond_donne(milliemes, forme, unite):
 
 def crene(
     chemin, modele, minutie=None, vigueur=None, profondeur=None, comme_avant=False, garde_fous=True, essai=False,
-    table_rase=False, style=None, plafond=None, comme=None,
+    table_rase=False, style=None, plafond=None, comme=None, blanc_mini=None,
 ):
     """Crène une police sur place. Rend un compte rendu (dictionnaire).
 
@@ -934,19 +1091,30 @@ def crene(
 
     `comme` : la leçon d'une autre police (lecon_d_une_police), une autre
     graisse de la même famille : on reprend ses habitudes, sans jamais serrer
-    plus qu'elle ni créner plus de paires. `comme_avant` fait la même chose
-    avec le crénage que la police porte déjà.
+    plus qu'elle, ni créner plus de paires, ni laisser moins de blanc entre
+    deux encres. `comme_avant` fait la même chose avec le crénage que la
+    police porte déjà.
 
     `plafond` : on ne serre jamais plus que ça, en millièmes de cadratin (110
     ou −110, c'est pareil). Il passe avant celui du style, s'il en a un. Il
     tient pour les paires que l'outil juge ; une paire où entre un signe qu'il
     ne juge pas garde sa valeur d'avant.
 
+    `blanc_mini` : le plus petit blanc qu'un rapprochement peut laisser entre
+    deux encres, en millièmes de cadratin. Sans ce réglage, c'est un cinquième
+    du blanc entre deux n, de 10 à 20 millièmes (blanc_mini_par_defaut) ; avec
+    `comme_avant` ou `comme`, c'est le plus petit blanc que laisse le crénage
+    qu'on imite, s'il est plus grand. Une paire qui passerait dessous est
+    desserrée juste ce qu'il faut pour le tenir (voir
+    desserre_ce_qui_est_trop_pres).
+
     `table_rase` : ne garde rien de l'ancien crénage, pas même les écarts qui
-    tenaient deux encres séparées (voir ecarts_a_garder). Le banc d'essai s'en
+    tenaient deux encres séparées (voir tient_les_ecarts). Le banc d'essai s'en
     sert : il crène des copies qui portent le crénage de leur maître, et sans
     table rase l'outil reprendrait une partie de la réponse qu'on lui demande.
     """
+    if blanc_mini is not None and not (math.isfinite(blanc_mini) and blanc_mini >= 0):
+        raise ValueError(f"le blanc minimum vaut {blanc_mini}, or c'est un nombre de millièmes de cadratin, zéro ou plus")
     police = ouvre(chemin)
     if "kern" in police:
         raise PasPourMoi("la police porte une ancienne table kern, que l'outil ne sait pas réécrire")
@@ -971,9 +1139,16 @@ def crene(
     ancien = ancien_crenage(police)
     avant = ancien[np.ix_(juges, juges)]
 
+    # Sans aucun réglage, sur une police qui portait déjà son crénage, le
+    # compte rendu dira si l'on en a perdu l'essentiel (voir le bilan, plus bas).
+    sans_reglage = (
+        style is None and comme is None and not comme_avant and not table_rase
+        and all(reglage is None for reglage in (minutie, vigueur, profondeur, plafond, blanc_mini))
+    )
+
     # Les habitudes à imiter.
     part, ampleur, profondeur, source = habitudes_a_imiter(modele, minutie, vigueur, profondeur, style)
-    limite = quota = None
+    limite = quota = relevees = None
     if comme_avant or comme is not None:
         relevees = comme["habitudes"] if comme is not None else habitudes_de(avant, vue["cat"], vue["xh"], creux_des_paires(vue))
         if relevees is None:
@@ -1064,6 +1239,36 @@ def crene(
         compte_rendu["paires_apres"] = int((entre_juges != 0).sum())
         compte_rendu["part_apres"] = float((entre_juges != 0).mean())
         compte_rendu["plus_serre"] = int(round(min(0, entre_juges.min()) / unite)) if entre_juges.size else 0
+        (blanc, paire), (nombre, blanc_deja, paire_deja) = au_plus_pres(entre_juges, de_l_encre, a_tenir)
+        if paire is not None:
+            compte_rendu["au_plus_pres"] = (float(blanc / unite), textes[paire[0]], textes[paire[1]])
+        if nombre:
+            compte_rendu["deja_sous_le_blanc"] = (
+                nombre, float(blanc_deja / unite), textes[paire_deja[0]], textes[paire_deja[1]]
+            )
+        # Ce qui reste du rapprochement que portait la police. Sans réglage,
+        # l'outil crène comme le maître médian : un titrage créné plus ample en
+        # ressort timide, et le compte rendu le dit. Sur 130 polices de maîtres
+        # que l'œil n'a jamais vues : quand le réglage par défaut garde moins
+        # de 40 % du rapprochement de leur dessinateur (27 polices), reprendre
+        # ses habitudes ramène l'erreur de 7,2 à 5,9 millièmes de cadratin, le
+        # style genereux à 6,1, le style profond à 6,6. Quand il en garde
+        # davantage (103 polices), ces deux styles font pire que lui (5,4 et
+        # 4,6 contre 4,0) : là, on ne conseille rien.
+        d_avant = -np.minimum(avant, 0).sum()
+        if d_avant > 0:
+            gardee = float(-np.minimum(entre_juges, 0).sum() / d_avant)
+            compte_rendu["rapprochement_garde"] = gardee
+            if (
+                sans_reglage
+                and gardee < TROP_TIMIDE
+                and habitudes_de(avant, vue["cat"], vue["xh"], creux_des_paires(vue)) is not None
+            ):
+                compte_rendu["conseil"] = (
+                    f"ce réglage ne garde que {100 * gardee:.0f} % du rapprochement que portait la police. "
+                    "Pour retrouver la main de l'ancien crénage : --comme-avant. "
+                    "Pour un crénage plus ample sans le suivre : --style genereux ou --style profond (--styles les décrit)."
+                )
         cmap = police.getBestCmap()
         for paire in PAIRES_TEMOINS:
             if all(ord(c) in cmap for c in paire):
@@ -1099,13 +1304,43 @@ def crene(
                     compte_rendu["accents_qui_depassent"].append(f"« {textes[g]} » touche {n} des signes {titre}")
         return matrice
 
+    # Le blanc minimum : aucun rapprochement ne laisse moins de blanc entre
+    # deux encres. Qui refait un crénage « comme avant » ne va pas plus près
+    # que lui : ses habitudes et son plafond ne disent pas qu'il s'arrêtait à
+    # trente millièmes du contact. Sur des polices de maîtres que l'œil n'a
+    # jamais vues, tenir le plus petit blanc de leur dessinateur plutôt que le
+    # seul blanc par défaut change 21 paires, dans 9 polices sur 130 : 20 se
+    # rapprochent de ce qu'il avait posé. Avec la leçon d'une autre police,
+    # voir blanc_mini_d_apres.
     blanc_des_n = blanc_entre_deux_n(vue, de_l_encre, police.getBestCmap())
+    tenu = blanc_mini_par_defaut(blanc_des_n, unite)
+    d_ou = f"un cinquième du blanc entre deux n, de {TROP_PRES_MIN} à {TROP_PRES_MAX} millièmes"
+    d_un_crenage = False
+    if blanc_mini is not None:
+        tenu, d_ou = blanc_mini * unite, "demandé"
+    elif relevees is not None:
+        if comme is not None:
+            le_plus_petit, celui_de = blanc_mini_d_apres(comme, blanc_des_n, unite)
+        else:
+            le_plus_petit, _ = de_l_encre.le_plus_petit_blanc(avant, np.argwhere(avant < 0))
+            celui_de = "le plus petit que laissait l'ancien crénage"
+        if le_plus_petit is not None and le_plus_petit > tenu:
+            tenu, d_ou, d_un_crenage = le_plus_petit, celui_de, True
+    compte_rendu["blanc_mini"] = (float(tenu / unite), d_ou)
+    # Aucune paire ne reste pile sur le blanc minimum : on le tient d'un rien
+    # plus haut. Le garde-fou du studio, stay_away.py, compare sans tolérance.
+    # Une paire à 20 de blanc, mesurée 19,999999999999996 pour un reste de
+    # calcul, il la voit sous son alerte de 20 et la renvoie d'un coup au
+    # double : la marche revenait par là. Elle est donc desserrée d'un cran de
+    # plus. Une exception : quand le blanc minimum est le plus petit blanc
+    # d'un crénage qu'on imite, la paire qui le tenait peut le tenir encore.
+    a_tenir = tenu if d_un_crenage else tenu + 2 * POUSSIERE
 
     def desserre(matrice):
         """Desserre, entre signes jugés, ce que le crénage rapproche trop, et
         le note au compte rendu."""
         entre_juges, desserrees = desserre_ce_qui_est_trop_pres(
-            matrice[np.ix_(juges, juges)], vue, de_l_encre, unite, blanc_des_n
+            matrice[np.ix_(juges, juges)], de_l_encre, unite, a_tenir
         )
         compte_rendu["desserrees"] = len(desserrees)
         compte_rendu["desserrees_sans_code"] = sum(
@@ -1117,24 +1352,24 @@ def crene(
         matrice[np.ix_(juges, juges)] = entre_juges
         return matrice
 
-    def garde_les_ecarts(matrice):
-        """Reprend l'ancienne valeur des paires que la police tenait écartées
-        et que le nouveau crénage laisserait se rapprocher trop."""
+    def tient(matrice):
+        """Desserre juste ce qu'il faut les paires que la police tenait
+        écartées et que le nouveau crénage laisserait se rapprocher trop."""
         if table_rase:
             return matrice
-        entre_juges = matrice[np.ix_(juges, juges)]
-        paires = ecarts_a_garder(entre_juges, avant, vue, de_l_encre, unite)
-        compte_rendu["ecarts_gardes"] = len(paires)
-        if not paires:
+        entre_juges, tenus = tient_les_ecarts(matrice[np.ix_(juges, juges)], avant, vue, de_l_encre, unite, a_tenir)
+        compte_rendu["ecarts_tenus"] = len(tenus)
+        if not tenus:
             return matrice
-        for i, j in paires:
-            entre_juges[i, j] = avant[i, j]
         matrice = matrice.copy()
         matrice[np.ix_(juges, juges)] = entre_juges
         return matrice
 
+    # Le blanc minimum se tient tout de suite, avant les garde-fous du studio :
+    # eux desserrent d'un coup jusqu'au double de leur mesure d'alerte.
+    nouveau = desserre(nouveau)
     if essai:
-        note(garde_les_ecarts(ecarte(desserre(nouveau))))
+        note(tient(ecarte(nouveau)))
         compte_rendu["garde_fous"].append("pas passés : en essai, rien n'est écrit")
         return compte_rendu
 
@@ -1145,8 +1380,9 @@ def crene(
     if gardes and nouveau.any():
         # Les deux garde-fous du dépôt travaillent sur le fichier : on écrit
         # d'abord ce que l'œil a jugé. Ils mesurent l'encre en deux dimensions
-        # et desserrent ce que le crénage a trop rapproché (apostrophes,
-        # accents qui cognent).
+        # et desserrent ce que le crénage a trop rapproché : autour des
+        # apostrophes pour l'un ; pour l'autre, ce qui passe sous sa mesure
+        # d'alerte, et il n'en reste plus entre deux signes jugés.
         range_dans_la_police(police, nouveau)
         police.save(chemin)
         for nom, garde in gardes:
@@ -1179,7 +1415,7 @@ def crene(
         definitif[retouche] = np.round(valeurs).astype(int)
 
     # Dernières retouches, puis tout le crénage dans une seule table.
-    definitif = garde_les_ecarts(ecarte(desserre(definitif)))
+    definitif = tient(ecarte(definitif))
     range_dans_la_police(police, definitif)
     police.save(chemin)
     note(definitif)
@@ -1259,20 +1495,40 @@ def affiche(compte_rendu):
         print("  avant → après : " + "  ".join(f"{p} {a} → {b}" for p, (a, b) in r["temoins"].items()))
     if r.get("plus_serre"):
         print(f"  la paire la plus serrée : {r['plus_serre']}")
-    for ligne in r["garde_fous"]:
-        print("  garde-fous, " + ligne)
+    if "blanc_mini" in r:
+        blanc, d_ou = r["blanc_mini"]
+        print(f"  blanc minimum : {blanc:.0f} millièmes de cadratin entre deux encres rapprochées ({d_ou})")
     if r.get("desserrees"):
         variantes = r.get("desserrees_sans_code", 0)
         print(
-            f"  paires desserrées parce que le crénage les rapprochait trop : {r['desserrees']}"
-            + (f", dont {variantes} avec une variante de dessin (sans code : les garde-fous ne la voient pas)" if variantes else "")
+            f"  paires desserrées pour tenir ce blanc : {r['desserrees']}"
+            + (f", dont {variantes} avec une variante de dessin, sans code" if variantes else "")
         )
+    for ligne in r["garde_fous"]:
+        print("  garde-fous, " + ligne)
     if "ecartees" in r:
         print(f"  paires écartées parce qu'elles se cognaient : {r['ecartees']}")
-    if r.get("ecarts_gardes"):
-        print(f"  écarts de l'ancien crénage gardés : {r['ecarts_gardes']} paires (sans eux, leurs encres se rapprochaient trop)")
+    if r.get("ecarts_tenus"):
+        un = r["ecarts_tenus"] == 1
+        print(
+            f"  écarts de l'ancien crénage tenus : {r['ecarts_tenus']} paire{'' if un else 's'} "
+            f"(desserrée{'' if un else 's'} juste ce qu'il faut : sans ça, {'ses' if un else 'leurs'} encres se rapprochaient trop)"
+        )
+    if "au_plus_pres" in r:
+        blanc, premier, second = r["au_plus_pres"]
+        print(f"  au plus près : {blanc:.0f} millièmes de blanc, entre « {premier} » et « {second} »")
+    if "deja_sous_le_blanc" in r:
+        nombre, blanc, premier, second = r["deja_sous_le_blanc"]
+        une = nombre == 1
+        print(
+            f"  déjà sous ce blanc sans crénage : {nombre} paire{'' if une else 's'} rapprochée{'' if une else 's'} "
+            f"({'' if une else 'au plus près, '}{blanc:.0f} millièmes entre « {premier} » et « {second} ») ; "
+            f"le crénage ne change pas {'son' if une else 'leur'} blanc"
+        )
     for ligne in r["accents_qui_depassent"]:
         print(f"  accent qui dépasse : {ligne}, même sans crénage. L'outil les écarte un par un ; élargir son approche le ferait d'un coup.")
+    if "conseil" in r:
+        print(f"  conseil : {r['conseil']}")
     if "octets" in r:
         print(f"  fichier : {r['octets'] / 1000:.0f} ko", flush=True)
 
@@ -1313,13 +1569,19 @@ def principal():
         help="on ne serre jamais plus que ça, en millièmes de cadratin (110 : aucune paire sous −110)",
     )
     lecteur.add_argument(
+        "--blanc-mini", type=float, default=None, metavar="MILLIEMES",
+        help="le plus petit blanc qu'un rapprochement peut laisser entre deux encres, en millièmes de cadratin "
+        f"(sans ce réglage : un cinquième du blanc entre deux n, de {TROP_PRES_MIN} à {TROP_PRES_MAX})",
+    )
+    lecteur.add_argument(
         "--comme-avant", action="store_true",
-        help="reprend les habitudes du crénage existant, sans jamais serrer plus que lui ni créner plus de paires",
+        help="reprend les habitudes du crénage existant, sans jamais serrer plus que lui, "
+        "ni créner plus de paires, ni laisser moins de blanc entre deux encres",
     )
     lecteur.add_argument(
         "--comme", metavar="POLICE",
         help="reprend les habitudes du crénage d'une autre police (une autre graisse de la famille), "
-        "sans jamais serrer plus qu'elle ni créner plus de paires",
+        "sans jamais serrer plus qu'elle, ni créner plus de paires, ni laisser moins de blanc entre deux encres",
     )
     lecteur.add_argument("--table-rase", action="store_true", help="ne garde rien de l'ancien crénage, pas même ses écarts")
     lecteur.add_argument("--vers", metavar="DOSSIER", help="écrit des copies dans ce dossier")
@@ -1337,6 +1599,8 @@ def principal():
         lecteur.error("il faut au moins une police (ou --styles, pour voir les styles)")
     if choix.plafond is not None and not math.isfinite(choix.plafond):
         lecteur.error("--plafond attend un nombre de millièmes de cadratin (110 : aucune paire sous −110)")
+    if choix.blanc_mini is not None and not (math.isfinite(choix.blanc_mini) and choix.blanc_mini >= 0):
+        lecteur.error("--blanc-mini attend un nombre de millièmes de cadratin, zéro ou plus")
     sources = [nom for nom, donnee in (("--style", choix.style), ("--comme", choix.comme), ("--comme-avant", choix.comme_avant)) if donnee]
     if len(sources) > 1:
         lecteur.error(f"{' et '.join(sources)} ne vont pas ensemble : il faut choisir d'où viennent les habitudes")
@@ -1387,6 +1651,7 @@ def principal():
         style=style,
         plafond=choix.plafond,
         comme=lecon,
+        blanc_mini=choix.blanc_mini,
     )
     taches = [(chemin, reglages) for chemin in chemins]
     with ProcessPoolExecutor(min(len(taches), os.cpu_count() or 1)) as fils:

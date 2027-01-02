@@ -115,8 +115,7 @@ def test_une_paire_trop_rapprochee_est_desserree_et_elle_seule(tmp_path):
     alerte = alerte_de(vue, de_l_encre, unite, police)
     assert de_l_encre.blanc(t, o, crenage[t, o]) < alerte
 
-    blanc_des_n = kern_lab.blanc_entre_deux_n(vue, de_l_encre, cmap)
-    corrige, desserrees = kern_lab.desserre_ce_qui_est_trop_pres(crenage, vue, de_l_encre, unite, blanc_des_n)
+    corrige, desserrees = kern_lab.desserre_ce_qui_est_trop_pres(crenage, de_l_encre, unite, alerte)
 
     assert desserrees == [(t, o)]
     assert crenage[t, o] == -600 * unite  # la matrice donnée n'est pas modifiée
@@ -125,6 +124,6 @@ def test_une_paire_trop_rapprochee_est_desserree_et_elle_seule(tmp_path):
     assert de_l_encre.blanc(t, o, corrige[t, o]) >= alerte
     # … et pas plus desserrée qu'il ne faut : un cran plus serré, elle était encore trop près
     un_cran = corrige[t, o] - kern_lab.PAS * unite
-    assert de_l_encre.blanc(t, o, un_cran) < min(de_l_encre.blanc(t, o), 2 * alerte)
+    assert de_l_encre.blanc(t, o, un_cran) < min(de_l_encre.blanc(t, o), alerte)
     corrige[t, o] = crenage[t, o]
     assert np.array_equal(corrige, crenage)
