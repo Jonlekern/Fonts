@@ -50,6 +50,7 @@ Chaque graisse a son italique, penchée de 12° : même dessin, mêmes chasses, 
 - `fonts/woff2/` : les 9 graisses et leurs italiques pour le web
 - `Overshoot.zip` : les 9 graisses et leurs italiques (OTF) + la licence
 - `LICENCE.txt` : la licence
+- `source/retouches.py` : les retouches de la version 1.004 (les joints mal raccordés de Q, Y, e, f, k, y, 1, 2, 4, &, des virgules et des guillemets, et des lettres faites avec les mêmes morceaux)
 
 ## Licence
 
